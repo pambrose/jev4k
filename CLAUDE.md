@@ -292,7 +292,7 @@ without them keep compiling.
 
 ## Build
 
-- Gradle 9.9.2 via the wrapper, single module (`rootProject.name = "jev4k"`). `group` and `version` live in
+- Gradle 9.9.3 via the wrapper, single module (`rootProject.name = "jev4k"`). `group` and `version` live in
   `gradle.properties`; the version is always a release number, and `-PoverrideVersion=...` replaces it for snapshots.
 - Kotlin Multiplatform (`kotlin-multiplatform` plugin; `java-library` is incompatible with it). Targets: `jvm`,
   `js { nodejs() }`, `wasmJs { nodejs() }`, `macosArm64`, `iosArm64`, `iosX64`, `iosSimulatorArm64`, `tvosArm64`,
@@ -339,8 +339,8 @@ without them keep compiling.
 - `ktor-client-core`, `kotlinx-serialization-json`, `kotlinx-coroutines-core` and `kotlinx-io-core` are `api`
   dependencies because their types appear in the public API (`HttpClientEngine`, `JsonElement`, suspend functions and
   inline `runBlocking` wrappers, and the kotlinx-io `Path` that `JevImage.read` takes). kotlinx-io is kept at or above
-  the version `ktor-io` brings: 0.9.3 is declared for its fixes, ahead of Ktor 3.6.1's 0.9.1, so the POM raises a
-  consumer's kotlinx-io too. Never declare one below Ktor's.
+  the version `ktor-io` brings: 0.9.3 was declared for its fixes while Ktor 3.6.1 brought 0.9.1, and Ktor 3.6.2 now
+  brings 0.9.3 itself. Never declare one below Ktor's.
 - The catalog carries two JVM versions, because the build JDK and the shipped bytecode deliberately differ:
     - `jvm-toolchain = "25"` is what compiles the project (`jvmToolchain(...)`). The foojay resolver plugin in
       `settings.gradle.kts` downloads a matching JDK automatically if one isn't installed. That plugin keeps an inline

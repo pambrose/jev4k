@@ -8,25 +8,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [0.4.2] — unreleased
 
-A maintenance release. The library's API is unchanged from 0.4.1. Two `api` dependencies move: kotlinx.serialization
-to 1.13.0, which brings back 0.4.0's handling of an exception thrown by a caller's own serializer, and kotlinx-io to
-0.9.3. Everything else below is build, release and documentation tooling.
+A maintenance release. The library's API is unchanged from 0.4.1. Three `api` dependencies move: kotlinx.serialization
+to 1.13.0, which brings back 0.4.0's handling of an exception thrown by a caller's own serializer, kotlinx-io to 0.9.3,
+and Ktor to 3.6.2. Everything else below is build, release and documentation tooling.
 
 ### Changed
 
-- kotlinx.serialization is 1.13.0 (from 1.12.0) and kotlinx-io is 0.9.3 (from 0.9.1). Both are `api` dependencies,
-  so an application's classpath moves with them. Ktor stays at 3.6.1 and kotlinx.coroutines at 1.11.0.
-- kotlinx-io is now ahead of the 0.9.1 that Ktor 3.6.1 brings, for its fixes: 0.9.2 reimplemented the native
-  `FileSource` and `FileSink` that `JevImage.read` uses off the JVM, and 0.9.3 fixes integer overflows, argument
-  checks, and how a closed `Source` or `Sink` behaves. The build keeps it at or above Ktor's version, never below.
+- kotlinx.serialization is 1.13.0 (from 1.12.0), kotlinx-io is 0.9.3 (from 0.9.1), and Ktor is 3.6.2 (from 3.6.1), a
+  patch release, for `ktor-client-core` and every engine (CIO on the JVM, Darwin, Curl and WinHttp). All three are
+  `api` dependencies, so an application's classpath moves with them. kotlinx.coroutines stays at 1.11.0.
+- kotlinx-io 0.9.3 brings fixes jev4k relies on: 0.9.2 reimplemented the native `FileSource` and `FileSink` that
+  `JevImage.read` uses off the JVM, and 0.9.3 fixes integer overflows, argument checks, and how a closed `Source` or
+  `Sink` behaves. Ktor 3.6.2 brings the same version, and the build keeps jev4k's at or above Ktor's, never below.
 - kotlinx.serialization 1.13.0 reverts 1.12.0's wrapping of almost every exception a serializer throws in a
   `JsonException`. When `jsonEntry`, or `query`/`ask` with a `@Serializable` state, runs a serializer of the caller's
   own that throws something other than a `SerializationException`, the caller again gets that exception as thrown, as
   in 0.4.0. 0.4.1 reported it as a `JevValidationException`. A `SerializationException` still becomes one.
-- The build runs on Gradle 9.9.2 (from 9.9.0), with KSP 2.3.14 (from 2.3.13) and Kotest 6.2.7 (from 6.2.6) for the
-  tests.
-- The documentation site builds with Zensical 0.1.3 (from 0.1.0), `zensical-ui` 0.0.43 (from 0.0.41),
-  pymdown-extensions 13.1.2 (from 13.0) and PyYAML 6.0.4 (from 6.0.3).
+- The build runs on Gradle 9.9.3 (from 9.9.0), with KSP 2.3.14 (from 2.3.13) and Kotest 6.2.7 (from 6.2.6) for the
+  tests, and the author's convention plugins at 1.1.10 (from 1.1.9).
+- The documentation site builds with Zensical 0.1.4 (from 0.1.0), `zensical-ui` 0.0.44 (from 0.0.41),
+  pymdown-extensions 13.1.2 (from 13.0), PyYAML 6.0.4 (from 6.0.3) and Markdown 3.11.4 (from 3.11.3).
 - CI uses `actions/setup-java` 6.2.0 (from 6.1.0), `gradle/actions/setup-gradle` 6.4.1 (from 6.4.0),
   `astral-sh/setup-uv` 10.3.3 (from 10.3.0) and `zizmorcore/zizmor-action` 0.8.1 (from 0.7.1), which runs zizmor
   1.32.0 (from 1.31.1).

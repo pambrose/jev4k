@@ -5,9 +5,9 @@ Narrative notes for each jev4k release, newest first. The itemized list of chang
 
 ## v0.4.2 — unreleased
 
-A maintenance release. The library's API is the same as in 0.4.1. Two `api` dependencies move, kotlinx.serialization
-to 1.13.0 and kotlinx-io to 0.9.3, so an application that depends on jev4k picks them up too. Upgrading means
-changing the version number:
+A maintenance release. The library's API is the same as in 0.4.1. Three `api` dependencies move, kotlinx.serialization
+to 1.13.0, kotlinx-io to 0.9.3 and Ktor to 3.6.2, a patch release, so an application that depends on jev4k picks them
+up too. Upgrading means changing the version number:
 
 - Gradle builds: `com.pambrose.jev4k:jev4k:0.4.2`
 - Maven builds: `com.pambrose.jev4k:jev4k-jvm:0.4.2`
@@ -15,10 +15,10 @@ changing the version number:
 kotlinx.serialization 1.13.0 undoes a change made in 1.12.0, and with it the one thing 0.4.1 did differently from
 0.4.0. Suppose a serializer of your own throws something other than a `SerializationException` while jev4k encodes
 your state or an entry. You get that exception back as thrown, as in 0.4.0; 0.4.1 wrapped it in a
-`JevValidationException`. kotlinx-io 0.9.3 is ahead of the 0.9.1 that Ktor brings, for fixes to native file reading,
-which `JevImage.read` uses off the JVM, and to integer overflows.
+`JevValidationException`. kotlinx-io 0.9.3, which Ktor 3.6.2 also brings, fixes native file reading, which
+`JevImage.read` uses off the JVM, and integer overflows.
 
-The rest is tooling: Gradle 9.9.2, KSP 2.3.14 and Kotest 6.2.7 in the build, Zensical 0.1.3 for the site, newer
+The rest is tooling: Gradle 9.9.3, KSP 2.3.14 and Kotest 6.2.7 in the build, Zensical 0.1.4 for the site, newer
 actions in CI, and Maven Central credentials read from the macOS keychain when publishing. The changelog lists each
 change.
 
