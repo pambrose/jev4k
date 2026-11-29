@@ -57,7 +57,7 @@ jobs:
             # Build the Zensical documentation site from website/uv.lock, the same resolution `make site`
             # uses locally. uv reads website/.python-version and installs that Python itself. --strict turns
             # warnings, such as a link to a missing anchor, into failures.
-            -   uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+            -   uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
                 with:
                     # Pinned, so a new uv release can't reach the job that builds the deployed site the day it ships;
                     # unpinned, setup-uv installs the newest. Bump it by hand, after the same 7-day wait Dependabot
