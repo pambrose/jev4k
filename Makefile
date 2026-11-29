@@ -41,11 +41,10 @@ GRADLE_DIST_URL := https://services.gradle.org/distributions
 WEBSITE_DIR := website
 SITE_DIR := $(WEBSITE_DIR)/jev4k
 
-# Signing credentials for Maven Central: the GPG key comes from the local keyring
-# (GPG_SIGNING_KEY_ID) and its passphrase from the macOS keychain. Maven Central's credentials come from the keychain
-# too (MAVEN_CENTRAL_ENV, below). Every process the build starts
-# inherits these variables, and a daemon keeps them until it stops, so the release checklist stops the Gradle and
-# Kotlin daemons after a publish.
+# Signing credentials for Maven Central: the GPG key comes from the local keyring (GPG_SIGNING_KEY_ID) and its
+# passphrase from the macOS keychain. Maven Central's credentials come from the keychain too (MAVEN_CENTRAL_ENV,
+# below). Every process the build starts inherits these variables, and a daemon keeps them until it stops, so the
+# release checklist stops the Gradle and Kotlin daemons after a publish.
 GPG_ENV = \
 	ORG_GRADLE_PROJECT_signingInMemoryKey="$$(gpg --armor --export-secret-keys "$$GPG_SIGNING_KEY_ID")" \
 	ORG_GRADLE_PROJECT_signingInMemoryKeyId="$$GPG_SIGNING_KEY_ID" \

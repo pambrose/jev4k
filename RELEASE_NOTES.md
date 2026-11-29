@@ -18,13 +18,18 @@ your state or an entry. You get that exception back as thrown, as in 0.4.0; 0.4.
 `JevValidationException`. kotlinx-io 0.9.3, which Ktor 3.6.2 also brings, fixes native file reading, which
 `JevImage.read` uses off the JVM, and integer overflows.
 
-The rest is tooling: Gradle 9.9.3, KSP 2.3.14 and Kotest 6.2.7 in the build, Zensical 0.1.4 for the site, newer
-actions in CI, and Maven Central credentials read from the macOS keychain when publishing. The changelog lists each
-change.
+On [jev4k.com](https://jev4k.com/), links and the current page in the navigation are easier to read: their accent color
+now meets WCAG AA contrast in both the light and dark schemes. The rest is tooling: Gradle 9.9.3, KSP 2.3.14 and Kotest
+6.2.7 in the build, Zensical 0.1.4 for the site, newer actions in CI, and Maven Central credentials read from the macOS
+keychain when publishing. The changelog lists each change.
 
 **Full Changelog**: https://github.com/pambrose/jev4k/compare/0.4.1...0.4.2
 
 ## v0.4.1 — 2026-11-09
+
+> **Correction:** kotlinx.serialization 1.12.0 also changed how an exception thrown by a caller's own serializer is
+> reported: 0.4.1 wraps one that isn't a `SerializationException` in a `JevValidationException`, where 0.4.0 let it
+> through. 0.4.2 restores 0.4.0's behavior; see its notes.
 
 A maintenance release. The library's API and behavior are exactly as in 0.4.0. Two dependencies move: Ktor to 3.6.1,
 a patch release, and kotlinx.serialization to 1.12.0. Both are `api` dependencies, so an application that depends on

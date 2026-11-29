@@ -28,9 +28,14 @@ and Ktor to 3.6.2. Everything else below is build, release and documentation too
   tests, and the author's convention plugins at 1.1.10 (from 1.1.9).
 - The documentation site builds with Zensical 0.1.4 (from 0.1.0), `zensical-ui` 0.0.44 (from 0.0.41),
   pymdown-extensions 13.1.2 (from 13.0), PyYAML 6.0.4 (from 6.0.3) and Markdown 3.11.4 (from 3.11.3).
+- The documentation site's indigo accent, which colors the current page in the navigation and every hovered or
+  focused link, is lighter on the dark scheme (`#768afe`) and darker on the light one (`#2041fe`), so its text clears
+  WCAG AA's 4.5:1 contrast on every background it's drawn on. The theme's `#526cfe` measured as low as 3.5:1.
 - CI uses `actions/setup-java` 6.3.0 (from 6.1.0), `gradle/actions/setup-gradle` 6.4.1 (from 6.4.0),
   `astral-sh/setup-uv` 10.3.3 (from 10.3.0) and `zizmorcore/zizmor-action` 0.8.1 (from 0.7.1), which runs zizmor
   1.32.0 (from 1.31.1).
+- The js and wasmJs test toolchains pin serialize-javascript 7.1.3 (from 7.0.5) for its security fixes, which closes
+  two Dependabot alerts. It runs only in the tests and never ships in jev4k's artifacts.
 - CI's JDK matrix passes `--rerun` to `jvmTest`, so each row runs the JVM tests on its JDK even when the build cache
   holds master's results for the same inputs, as it does for a change to the workflows alone.
 - Publishing reads Maven Central's credentials, a user token from central.sonatype.com, from the macOS keychain, as it
@@ -39,6 +44,10 @@ and Ktor to 3.6.2. Everything else below is build, release and documentation too
   entries exist, naming a missing one without printing any value, and the release checklist says how to add them.
 
 ## [0.4.1] - 2026-11-09
+
+> **Correction:** kotlinx.serialization 1.12.0 also changed how an exception thrown by a caller's own serializer is
+> reported: 0.4.1 wraps one that isn't a `SerializationException` in a `JevValidationException`, where 0.4.0 let it
+> through. 0.4.2 restores 0.4.0's behavior; see its entry.
 
 A maintenance release. The library's API and behavior are unchanged from 0.4.0. Two dependencies that reach consumers
 move: Ktor to 3.6.1 and kotlinx.serialization to 1.12.0. Everything else below is build, CI and documentation

@@ -223,9 +223,11 @@ without them keep compiling.
 - **Layout.** A Zensical site lives in `website/jev4k`, configured by `zensical.toml` with pages under `docs/`. Its
   Python environment is `website/pyproject.toml` + `uv.lock`, Python 3.14 per `website/.python-version`. Dark mode (the
   `slate` palette) is the default. `docs/stylesheets/extra.css` widens the page grid from 61rem to 90rem so 120-column
-  examples fit without horizontal scrolling. Emoji and icons come from Zensical's own extension, so `mkdocs-material`
-  isn't needed. `overrides/main.html` (the theme's `custom_dir`) appends the Context7 docs chat widget's `<script>` to
-  every page's `scripts` block; `extra_javascript` can't carry the `data-library` attribute it reads.
+  examples fit without horizontal scrolling, and overrides the theme's indigo accent, `#526cfe`, which fails WCAG AA as
+  text in both schemes: `#768afe` on slate, with a dark `--md-accent-bg-color` for the text drawn on it, and `#2041fe`
+  on white. Emoji and icons come from Zensical's own extension, so `mkdocs-material` isn't needed. `overrides/main.html`
+  (the theme's `custom_dir`) appends the Context7 docs chat widget's `<script>` to every page's `scripts` block;
+  `extra_javascript` can't carry the `data-library` attribute it reads.
 - **Context7 and Docs7.** Two settings live on Context7, not in the repository, under the owner's Personal teamspace:
     - The widget answers only while it is enabled in the `/pambrose/jev4k` library's owner settings, for the domains
       listed there (`jev4k.com`, `*.jev4k.com` and `localhost`). Otherwise every question gets "The chat widget is not

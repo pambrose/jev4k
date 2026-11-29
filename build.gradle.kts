@@ -289,7 +289,7 @@ extensions.configure<KotestGradleExtension> {
 val yarnResolutions =
     mapOf(
         "ws" to "8.21.0",
-        "serialize-javascript" to "7.0.5",
+        "serialize-javascript" to "7.1.3",
         "diff" to "8.0.3",
         "brace-expansion" to "2.1.7",
         "js-yaml" to "4.3.2",

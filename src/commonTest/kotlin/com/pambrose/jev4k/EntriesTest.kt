@@ -2,8 +2,18 @@ package com.pambrose.jev4k
 
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.StringSpec
+import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.types.shouldBeSameInstanceAs
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.descriptors.PrimitiveKind
+import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 
@@ -91,5 +101,51 @@ class EntriesTest : StringSpec() {
             shouldThrow<JevValidationException> { jsonOf(doubleArrayOf(1.0, Double.NaN)) }
                 .message shouldContain "NaN"
         }
+
+        // A serializer of the caller's own can throw anything. A SerializationException becomes a
+        // JevValidationException, and anything else reaches the caller as thrown, as in 0.4.0 and 0.4.2.
+        // kotlinx.serialization 1.12.0 wrapped almost every exception in a JsonException, so 0.4.1 reported both
+        // as JevValidationException; these cases catch the next version that changes it either way.
+        "a caller's serializer throwing a SerializationException fails jsonEntry with JevValidationException" {
+            val failure = SerializationException("no refunds after 30 days")
+            val e = shouldThrow<JevValidationException> { jsonEntry(Refused(failure)) }
+            e.cause shouldBeSameInstanceAs failure
+            e.message shouldContain "Refused"
+            e.message shouldContain "no refunds after 30 days"
+        }
+
+        "a caller's serializer throwing anything else fails jsonEntry with that exception, as thrown" {
+            val failure = IllegalArgumentException("amount must be positive")
+            shouldThrow<IllegalArgumentException> { jsonEntry(Refused(failure)) } shouldBeSameInstanceAs failure
+        }
+
+        // On Linux and Windows a bare IllegalStateException is how the engine reports a refused connection, and
+        // is retried. One from the caller's serializer must not be: the state is encoded before any request.
+        "a @Serializable state whose serializer throws fails before any request is sent" {
+            val jev = triageJev()
+            val failure = IllegalStateException("ledger is locked")
+            val thrown = shouldThrow<IllegalStateException> { jev.client.ask(Triage, state = Refused(failure)) }
+            thrown shouldBeSameInstanceAs failure
+            jev.requests.shouldBeEmpty()
+            jev.delays.shouldBeEmpty()
+        }
     }
+}
+
+/** A value whose serializer, as a caller might write one, throws [failure] instead of encoding it. */
+@Serializable(with = RefusingSerializer::class)
+private class Refused(
+    val failure: Throwable,
+)
+
+private object RefusingSerializer : KSerializer<Refused> {
+    override val descriptor: SerialDescriptor =
+        PrimitiveSerialDescriptor("com.pambrose.jev4k.Refused", PrimitiveKind.STRING)
+
+    override fun serialize(
+        encoder: Encoder,
+        value: Refused,
+    ): Unit = throw value.failure
+
+    override fun deserialize(decoder: Decoder): Refused = error("Refused is only ever encoded")
 }
