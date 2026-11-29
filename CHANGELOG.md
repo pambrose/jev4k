@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Narrative notes for each release are in
 [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
-## [0.4.2] — unreleased
+## [0.4.2] - 2026-11-30
 
 A maintenance release. The library's API is unchanged from 0.4.1. Three `api` dependencies move: kotlinx.serialization
 to 1.13.0, which brings back 0.4.0's handling of an exception thrown by a caller's own serializer, kotlinx-io to 0.9.3,
@@ -14,6 +14,7 @@ and Ktor to 3.6.2. Everything else below is build, release and documentation too
 
 ### Changed
 
+- The default `User-Agent` is `jev4k/0.4.2`.
 - kotlinx.serialization is 1.13.0 (from 1.12.0), kotlinx-io is 0.9.3 (from 0.9.1), and Ktor is 3.6.2 (from 3.6.1), a
   patch release, for `ktor-client-core` and every engine (CIO on the JVM, Darwin, Curl and WinHttp). All three are
   `api` dependencies, so an application's classpath moves with them. kotlinx.coroutines stays at 1.11.0.
@@ -32,8 +33,8 @@ and Ktor to 3.6.2. Everything else below is build, release and documentation too
   focused link, is lighter on the dark scheme (`#768afe`) and darker on the light one (`#2041fe`), so its text clears
   WCAG AA's 4.5:1 contrast on every background it's drawn on. The theme's `#526cfe` measured as low as 3.5:1.
 - CI uses `actions/setup-java` 6.3.0 (from 6.1.0), `gradle/actions/setup-gradle` 6.4.1 (from 6.4.0),
-  `astral-sh/setup-uv` 10.3.3 (from 10.3.0) and `zizmorcore/zizmor-action` 0.8.1 (from 0.7.1), which runs zizmor
-  1.32.0 (from 1.31.1).
+  `astral-sh/setup-uv` 10.4.0 (from 10.3.0) and `zizmorcore/zizmor-action` 0.9.1 (from 0.7.1), which runs zizmor
+  1.33.0 (from 1.31.1).
 - The js and wasmJs test toolchains pin serialize-javascript 7.1.3 (from 7.0.5) for its security fixes, which closes
   two Dependabot alerts. It runs only in the tests and never ships in jev4k's artifacts.
 - CI's JDK matrix passes `--rerun` to `jvmTest`, so each row runs the JVM tests on its JDK even when the build cache

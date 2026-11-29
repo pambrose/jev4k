@@ -475,8 +475,8 @@ without them keep compiling.
     - `.github/workflows/zizmor.yml` audits the workflows and `dependabot.yml` with zizmor, as `make zizmor` does
       locally (with the brew-installed binary, and the gh CLI's token for the online audits). On a pull request
       its `zizmor` job fails on any finding and annotates the diff; pushes to `master`, a weekly run and manual runs
-      upload SARIF to code scanning instead. The action's pinned SHA fixes the zizmor version (1.32.0 at
-      zizmor-action v0.8.1), since the action installs it from a hash-pinned lock in its own tree. The rules it
+      upload SARIF to code scanning instead. The action's pinned SHA fixes the zizmor version (1.33.0 at
+      zizmor-action v0.9.1), since the action installs it from a hash-pinned lock in its own tree. The rules it
       holds every workflow to: `persist-credentials: false` on each checkout (`artipacked`), a 7-day Dependabot
       `cooldown`, actions pinned to SHAs, and least-privilege `permissions`. Run `make zizmor` after editing
       anything under `.github`.
