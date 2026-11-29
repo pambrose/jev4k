@@ -126,10 +126,13 @@ jobs:
             # Gradle doesn't scan the runner's tool cache, so point it at what setup-java installed. The names
             # are setup-java's JAVA_HOME_<major>_<arch> variables, hence X64 for ubuntu-latest. If a lookup ever
             # misses, the foojay resolver in settings.gradle.kts downloads the JDK instead, so this is a
-            # shortcut rather than a requirement.
+            # shortcut rather than a requirement. --rerun executes jvmTest even when its inputs match a cached
+            # run: a pull request's run gets the build cache master's runs saved, so a change to the workflows
+            # alone would otherwise replay master's results and test nothing on the JDKs installed here.
+            # Compilation still comes from the cache, as in `make test-jdk`.
             -   name: Run tests on JDK ${{ matrix.java }}
                 run: >
-                    ./gradlew jvmTest -PtestJavaVersion=${{ matrix.java }}
+                    ./gradlew jvmTest --rerun -PtestJavaVersion=${{ matrix.java }}
                     "-Porg.gradle.java.installations.fromEnv=JAVA_HOME_${{ matrix.java }}_X64,JAVA_HOME_25_X64"
 
             -   name: Upload test reports on failure
