@@ -28,9 +28,11 @@ and Ktor to 3.6.2. Everything else below is build, release and documentation too
   tests, and the author's convention plugins at 1.1.10 (from 1.1.9).
 - The documentation site builds with Zensical 0.1.4 (from 0.1.0), `zensical-ui` 0.0.44 (from 0.0.41),
   pymdown-extensions 13.1.2 (from 13.0), PyYAML 6.0.4 (from 6.0.3) and Markdown 3.11.4 (from 3.11.3).
-- CI uses `actions/setup-java` 6.2.0 (from 6.1.0), `gradle/actions/setup-gradle` 6.4.1 (from 6.4.0),
+- CI uses `actions/setup-java` 6.3.0 (from 6.1.0), `gradle/actions/setup-gradle` 6.4.1 (from 6.4.0),
   `astral-sh/setup-uv` 10.3.3 (from 10.3.0) and `zizmorcore/zizmor-action` 0.8.1 (from 0.7.1), which runs zizmor
   1.32.0 (from 1.31.1).
+- CI's JDK matrix passes `--rerun` to `jvmTest`, so each row runs the JVM tests on its JDK even when the build cache
+  holds master's results for the same inputs, as it does for a change to the workflows alone.
 - Publishing reads Maven Central's credentials, a user token from central.sonatype.com, from the macOS keychain, as it
   already read the signing key's passphrase, instead of from `~/.gradle/gradle.properties`, which every Gradle build
   on the machine is given. `make publish-snapshot` and `make publish-maven-central` first check that both keychain

@@ -481,7 +481,9 @@ without them keep compiling.
     - A `test` job in the same workflow runs `jvmTest` on JDK 17, 21 and 25. Tests otherwise run on the
       toolchain JVM whatever the runner uses, so `-PtestJavaVersion=<n>` repoints `jvmTest`'s `javaLauncher`.
       `-XX:+EnableDynamicAgentLoading` is passed on every JDK: 21 introduced the warning it silences, not the
-      option, which 11 and 17 accept. `make test-jdk JDK=17` reproduces one row, `make all-tests` the whole set.
+      option, which 11 and 17 accept. Each row passes `--rerun` to `jvmTest`: a pull request's run gets the build
+      cache master's runs saved, and a change to the workflows alone would otherwise replay master's results
+      without running a test. `make test-jdk JDK=17` reproduces one row, `make all-tests` the whole set.
     - The `kover {}` block sets line and branch floors (`minLineCoveragePct`, `minBranchCoveragePct`) a few points below
       the measured totals. `koverVerify` is deliberately not wired into `check`, because it would fail every build
       that skips the tests at 0%. Run it with `make coverage-verify`. Raise the floors when coverage has moved up and
