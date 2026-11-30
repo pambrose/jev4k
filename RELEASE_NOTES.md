@@ -3,7 +3,7 @@
 Narrative notes for each jev4k release, newest first. The itemized list of changes is in
 [CHANGELOG.md](CHANGELOG.md).
 
-## v0.4.2 — unreleased
+## v0.4.2 — 2026-11-30
 
 A maintenance release. The library's API is the same as in 0.4.1. Three `api` dependencies move, kotlinx.serialization
 to 1.13.0, kotlinx-io to 0.9.3 and Ktor to 3.6.2, a patch release, so an application that depends on jev4k picks them

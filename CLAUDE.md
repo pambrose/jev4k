@@ -322,13 +322,14 @@ without them keep compiling.
     - `com.pambrose.jev4k:jev4k` is the root module, which Gradle resolves per target; the JVM jar is `jev4k-jvm`,
       which is what Maven consumers name. Every other target gets its own artifact (`jev4k-js`, `jev4k-macosarm64`, …).
     - Releases are published from a Mac, the only host that links and tests the Apple targets as well as compiling
-      them; the publishing Makefile targets refuse to run elsewhere.
+      them; the publishing Makefile targets refuse to run elsewhere. The release checklist publishes after the release
+      PR merges, from its squash commit, and tags that commit once Central serves it.
     - The Dokka HTML is packaged as the javadoc jar, alongside a sources jar and POM metadata (Apache 2.0,
       github.com/pambrose/jev4k).
     - `publishToMavenCentral(automaticRelease = true)`.
     - Signing happens only when `signingInMemoryKey` is supplied. The Makefile's `GPG_ENV` supplies it from
       `GPG_SIGNING_KEY_ID`, and the passphrase from the macOS keychain (`gradle-signing-password` / `gpg-signing`).
-      Every process the build starts inherits `GPG_ENV` and `MAVEN_CENTRAL_ENV`, so step 5 of the release checklist
+      Every process the build starts inherits `GPG_ENV` and `MAVEN_CENTRAL_ENV`, so step 6 of the release checklist
       stops the Gradle and Kotlin daemons after a publish.
     - Maven Central credentials come from the macOS keychain (`maven-central-username` and `maven-central-password`,
       account `maven-central`), through the Makefile's `MAVEN_CENTRAL_ENV`, never `~/.gradle/gradle.properties`.
@@ -412,7 +413,7 @@ without them keep compiling.
       subclass such as `JevRateLimitException` links to `JevApiException` for `status`, `body` and `requestId`.
     - `sourceLink` (rooted at `src/`, so it covers every source set) opens `tree/<jev4k.sourceRef>`, a Gradle
       property that defaults to `master`. A released javadoc jar can't be replaced while `master` moves on, so
-      `docs.yml` passes the tag when it runs on one and `make publish-maven-central` passes the version, which step 6
+      `docs.yml` passes the tag when it runs on one and `make publish-maven-central` passes the version, which step 7
       of the release checklist then tags. `homepageLink` points at `github.com/pambrose/jev4k`.
     - In a class comment, refer to a constructor property as `[name][Class.name]`. A bare `[name]` points at the
       constructor parameter, which Dokka leaves unlinked.
@@ -475,8 +476,8 @@ without them keep compiling.
     - `.github/workflows/zizmor.yml` audits the workflows and `dependabot.yml` with zizmor, as `make zizmor` does
       locally (with the brew-installed binary, and the gh CLI's token for the online audits). On a pull request
       its `zizmor` job fails on any finding and annotates the diff; pushes to `master`, a weekly run and manual runs
-      upload SARIF to code scanning instead. The action's pinned SHA fixes the zizmor version (1.32.0 at
-      zizmor-action v0.8.1), since the action installs it from a hash-pinned lock in its own tree. The rules it
+      upload SARIF to code scanning instead. The action's pinned SHA fixes the zizmor version (1.33.0 at
+      zizmor-action v0.9.1), since the action installs it from a hash-pinned lock in its own tree. The rules it
       holds every workflow to: `persist-credentials: false` on each checkout (`artipacked`), a 7-day Dependabot
       `cooldown`, actions pinned to SHAs, and least-privilege `permissions`. Run `make zizmor` after editing
       anything under `.github`.
