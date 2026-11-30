@@ -88,20 +88,31 @@ Verified 2026-09-20; the release rows on 2026-11-09.
 - [ ] `README.md`: update any version shown in a dependency snippet.
 - [ ] `src/jvmTest/kotlin/website/GettingStarted.txt`: update the released version in the `dependency-gradle`,
   `dependency-kmp`, `dependency-maven` and `exclude-cio` snippets, which the site's Installation page shows. The
-  `composite-dependency` snippet tracks `gradle.properties` instead (step 7).
+  `composite-dependency` snippet tracks `gradle.properties` instead (step 8).
 - [ ] Add a new `## [Unreleased]` section to `CHANGELOG.md` only if work continues before the next release.
 
 ### 4. Commit and open the release PR
 
 - [ ] Commit the version bump and the release documents together, on a branch.
-- [ ] Open a PR and wait for the required checks: `ci-ok` (build, tests, the Kover floors, the JDK matrix and the
-  native jobs), `docs` (Zensical and Dokka) and GitGuardian. Codecov's statuses only report; the Kover floors are the
-  coverage gate. The `zizmor` check isn't required, but should pass
-  too. Don't publish from a tree that CI hasn't accepted.
-- [ ] Don't merge yet. Merging puts the new version's install lines in the README on GitHub, so the artifacts
-  go to Central first (step 5).
+- [ ] Open a PR and wait for the required checks: `ci-ok` (build, tests, the Kover floors, the JDK matrix and the native
+  jobs), `docs` (Zensical and Dokka) and GitGuardian. Codecov's statuses only report; the Kover floors are the coverage
+  gate. The `zizmor` check isn't required, but should pass too. Don't merge until they pass: the squash commit is what
+  step 6 publishes.
 
-### 5. Publish to Maven Central, from the release branch
+### 5. Merge the release PR
+
+The release is published after the merge, from the squash commit on `master`, so the artifacts on Central are built
+from exactly the commit the tag names. Merging puts the new version's install lines in the README on GitHub before
+Central serves the artifacts, so publish straight after: the gap is the publish plus Central's sync, usually under half
+an hour.
+
+- [ ] Squash-merge the release PR, then update `master` locally (`git switch master && git pull`) and delete the
+  release branch. Branch protection only merges a PR that is up to date with `master`, so the squash commit's tree is
+  the one the checks passed on.
+- [ ] Note the squash commit's hash (`git rev-parse HEAD`). Step 6 publishes that commit, and step 7 tags it, even if
+  something else lands on `master` in between.
+
+### 6. Publish to Maven Central, from the squash commit
 
 Signing and credentials, all outside the repository:
 
@@ -116,9 +127,9 @@ Signing and credentials, all outside the repository:
 
 Then:
 
-- [ ] Publish from a Mac, with the release branch checked out at the commit CI accepted. Only macOS builds the
-  Apple targets, and a release that left them out would publish a root module pointing at artifacts that don't
-  exist; the publishing targets refuse to run anywhere else.
+- [ ] Publish from a Mac, with the squash commit checked out: `master` itself, or `git switch --detach <commit>` if
+  anything has merged since. Only macOS builds the Apple targets, and a release that left them out would publish a
+  root module pointing at artifacts that don't exist; the publishing targets refuse to run anywhere else.
 - [ ] `make publish-maven-central`. It runs `publishAndReleaseToMavenCentral`, and
   `publishToMavenCentral(automaticRelease = true)` promotes the staging repository on its own, so there is
   nothing to click in the Central portal.
@@ -137,25 +148,28 @@ Then:
   curl -sI https://repo1.maven.org/maven2/com/pambrose/jev4k/jev4k/<version>/jev4k-<version>.module | head -1
   ```
 
-  Central's indexes take a few minutes to catch up, so the jar may land before search does. Don't merge until
-  both return `200`.
+  Central's indexes take a few minutes to catch up, so the jar may land before search does. Don't tag until both
+  return `200`.
 - [ ] Check the published set. `jev4k` is the root module (`.module`, POM, metadata jar); `jev4k-jvm` carries the
   jar; `jev4k-js`, `jev4k-wasm-js` and one artifact per native target (`jev4k-macosarm64`, `jev4k-linuxx64`,
   `jev4k-mingwx64`, …) carry klibs. Each has a sources jar, a Dokka HTML javadoc jar, a POM, and a `.asc` for
   every file.
+- [ ] If the publish fails, the README already names a version Central doesn't serve, so fix it promptly: merge the
+  fix in a PR of its own and publish from that squash commit instead, which step 7 then tags. A publish that fails
+  before Central releases it (signing, credentials, a rejected upload) leaves nothing behind, so the same version can
+  go again; a released version can never be replaced, and a broken one needs the next patch version.
 
-### 6. Merge, tag and create the GitHub release
+### 7. Tag and create the GitHub release
 
-- [ ] Squash-merge the release PR, then update `master` locally (`git switch master && git pull`) and delete the
-  release branch. The squash commit has the same tree as the commit that was published.
-- [ ] Tag the merge commit on `master` with the bare version number, no `v` prefix:
+- [ ] Tag the published commit with the bare version number, no `v` prefix, then return to `master` if it was
+  checked out detached:
 
   ```bash
-  git tag <version> && git push origin <version>
+  git tag <version> <commit> && git push origin <version>
   ```
 
-  The javadoc jars published in step 5 link their sources to `tree/<version>`, so those links work once this tag
-  exists. The squash commit's tree is the published one, so they open the right lines.
+  The javadoc jars published in step 6 link their sources to `tree/<version>`, so those links work once this tag
+  exists, and open the lines that were published, since the tag is the commit they were built from.
 
 - [ ] Create the release with the `v`-prefixed title and the notes for this version:
 
@@ -172,7 +186,7 @@ Then:
 - [ ] Publishing the release starts `docs.yml`, which deploys jev4k.com from the tag. Watch it finish:
   `gh run list --workflow docs.yml --limit 1`, then `gh run watch <run-id>`.
 
-### 7. After
+### 8. After
 
 - [ ] The `[<version>]` link at the bottom of `CHANGELOG.md` now resolves.
 - [ ] <https://jev4k.com/> and <https://jev4k.com/kdocs/> show the new version.

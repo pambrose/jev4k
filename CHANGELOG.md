@@ -43,6 +43,9 @@ and Ktor to 3.6.2. Everything else below is build, release and documentation too
   already read the signing key's passphrase, instead of from `~/.gradle/gradle.properties`, which every Gradle build
   on the machine is given. `make publish-snapshot` and `make publish-maven-central` first check that both keychain
   entries exist, naming a missing one without printing any value, and the release checklist says how to add them.
+- The release checklist publishes after the release PR merges, from its squash commit, and tags that commit once
+  Central serves it, so the artifacts, the tag and `master` name one commit. It used to publish from the release branch
+  before merging, leaving the tag on a squash commit whose tree matched the published one.
 
 ## [0.4.1] - 2026-11-09
 
