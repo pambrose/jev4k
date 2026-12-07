@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Narrative notes for each release are in
 [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
+## [Unreleased]
+
+### Changed
+
+- Pull requests go to a new `develop` branch, and `master`, the default branch GitHub shows visitors, holds the last
+  release, so the README's install lines and the files the docs site links to never name a version Maven Central
+  doesn't serve. Once Central serves a release and its tag is pushed, `make release-promote` fast-forwards `master` to
+  it, before the GitHub release deploys the site, and `make publish-maven-central` refuses a commit `master` couldn't
+  fast-forward to. CI, the docs build and zizmor run on pushes to both branches, Dependabot's updates go to `develop`,
+  the docs site's edit links open `develop`'s pages, and a new `Base Branch` check fails a pull request into `master`
+  that isn't from a `hotfix/` branch. The release checklist's new Hotfixes section has the path for a fix the last
+  release can't wait for, and `CLAUDE.md`'s new Branches section has the rules.
+
 ## [0.4.2] - 2026-11-30
 
 A maintenance release. The library's API is unchanged from 0.4.1. Three `api` dependencies move: kotlinx.serialization
@@ -584,6 +597,7 @@ First release: a Kotlin DSL and client for [TypeSafe](https://docs.typesafe.ai)'
 - Dokka KDocs for the public API at <https://jev4k.com/kdocs/>.
 - `llms.txt` at <https://jev4k.com/llms.txt>, indexing the site for coding agents.
 
+[Unreleased]: https://github.com/pambrose/jev4k/compare/0.4.2...develop
 [0.4.2]: https://github.com/pambrose/jev4k/compare/0.4.1...0.4.2
 [0.4.1]: https://github.com/pambrose/jev4k/compare/0.4.0...0.4.1
 [0.4.0]: https://github.com/pambrose/jev4k/compare/0.3.0...0.4.0

@@ -1,14 +1,16 @@
 name: CI
 
 on:
+    # Pull requests merge into develop, and master moves only when a release fast-forwards it (see CLAUDE.md's
+    # Branches), so a push to either runs the jobs on its commits.
     push:
-        branches: [ master ]
+        branches: [ develop, master ]
     # A push to a PR branch fires only this event, so nothing runs twice.
     pull_request:
     workflow_dispatch:
 
-# Supersede a PR's earlier run when it is pushed to again. On master nothing is cancelled, but GitHub keeps only one
-# pending run per group, so a burst of pushes can skip a queued middle commit; the latest one is always built.
+# Supersede a PR's earlier run when it is pushed to again. On develop and master nothing is cancelled, but GitHub keeps
+# only one pending run per group, so a burst of pushes can skip a queued middle commit; the latest one is always built.
 concurrency:
     group: ci-${{ github.ref }}
     cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -127,8 +129,8 @@ jobs:
             # are setup-java's JAVA_HOME_<major>_<arch> variables, hence X64 for ubuntu-latest. If a lookup ever
             # misses, the foojay resolver in settings.gradle.kts downloads the JDK instead, so this is a
             # shortcut rather than a requirement. --rerun executes jvmTest even when its inputs match a cached
-            # run: a pull request's run gets the build cache master's runs saved, so a change to the workflows
-            # alone would otherwise replay master's results and test nothing on the JDKs installed here.
+            # run: a pull request's run gets the build cache its base branch's runs saved, so a change to the
+            # workflows alone would otherwise replay that branch's results and test nothing on the JDKs installed here.
             # Compilation still comes from the cache, as in `make test-jdk`.
             -   name: Run tests on JDK ${{ matrix.java }}
                 run: >

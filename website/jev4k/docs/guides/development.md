@@ -40,8 +40,8 @@ To run a single test class:
 - **Workflow audits.** `make zizmor` runs [zizmor](https://docs.zizmor.sh) over the GitHub Actions workflows and
   `dependabot.yml` (`brew install zizmor` first). Its online audits, which catch a known-vulnerable action or a
   pinned SHA that isn't a commit of its action, use `GH_TOKEN` or the gh CLI's login, and are skipped without
-  either. CI runs the same audits: a pull request fails on any finding, while pushes to `master` and a weekly run
-  report to the repository's code scanning alerts.
+  either. CI runs the same audits: a pull request fails on any finding, while pushes to `develop` or `master` and a
+  weekly run report to the repository's code scanning alerts.
 - **No traffic leaves the machine in unit tests.** They exercise the client through Ktor's `MockEngine`, apart from five
   tests that drive the real CIO engine against loopback servers (a timeout, an untrusted certificate, a body cut short,
   an oversized declared body and an unparseable response), and one test per platform that dials a loopback port nothing
@@ -52,6 +52,14 @@ To run a single test class:
 - **`.env` supplies the key.** Copy `.env.example` to `.env` (gitignored) and set `TYPESAFE_API_KEY`. Gradle
   loads it into the JVM test and example tasks, so `make example` and the JVM smoke tests need nothing exported in
   your shell. The js, wasmJs and native test tasks see only the shell's environment.
+
+## Branches
+
+Pull requests go to `develop`, where changes wait for the next release. `master`, the default branch GitHub shows,
+holds the last release: it moves only when a release is published, fast-forwarded to the release commit once Maven
+Central serves it, so the README and the files this site links to on GitHub always describe a version you can install.
+A pull request into `master` fails the `Base Branch` check unless it comes from a `hotfix/` branch, for a fix the last
+release can't wait for.
 
 ## An index for agents
 
@@ -84,12 +92,12 @@ The site is built with [Zensical](https://zensical.org) from `website/jev4k`:
 ### Publishing
 
 The site is published to GitHub Pages at <https://jev4k.com/> by `.github/workflows/docs.yml`. On every pull request
-and push to `master` it builds the site from the locked `website/uv.lock` in strict mode, builds the KDocs with Dokka
-and copies them under `/kdocs`: the same steps as `make site-build`. It deploys the result only when a release is
-published, or when run by hand from the Actions tab, so the site never shows a version that isn't on Maven Central
-yet. The workflow restores nothing from a cache and installs a pinned uv, so neither an entry written by another run nor
-a new uv release can change what gets published. On a release tag, the KDocs' source links open that tag instead of
-`master`, as the published javadoc jars' do.
+and push to `develop` or `master` it builds the site from the locked `website/uv.lock` in strict mode, builds the
+KDocs with Dokka and copies them under `/kdocs`: the same steps as `make site-build`. It deploys the result only when
+a release is published, or when run by hand from the Actions tab, so the site never shows a version that isn't on
+Maven Central yet. The workflow restores nothing from a cache and installs a pinned uv, so neither an entry written by
+another run nor a new uv release can change what gets published. On a release tag, the KDocs' source links open that
+tag instead of `master`, as the published javadoc jars' do.
 
 The repository needs one setting before the first deploy: under **Settings → Pages → Build and deployment**, set
 **Source** to **GitHub Actions**. After a failed deploy, re-run just the failed deploy job; the build job's artifact

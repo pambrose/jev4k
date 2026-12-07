@@ -4,13 +4,13 @@ name: zizmor
 # into a shell command, a checkout that leaves its token behind, a cache a publishing workflow could be poisoned
 # through, a pinned SHA that isn't a commit of the action it names, a known-vulnerable action, permissions wider than a
 # job needs, and Dependabot updates without a cooldown. A pull request fails on any finding, which is annotated on the
-# diff. Pushes to master, the weekly run and manual runs upload the findings to the repository's code scanning alerts
-# instead, so a newly vulnerable action surfaces even when no workflow changed. `make zizmor` runs the same audits
-# locally. No event payload is referenced, so nothing here can be injected.
+# diff. Pushes to develop or master, the weekly run (on master, the default branch) and manual runs upload the findings
+# to the repository's code scanning alerts instead, so a newly vulnerable action surfaces even when no workflow
+# changed. `make zizmor` runs the same audits locally. No event payload is referenced, so nothing here can be injected.
 on:
     pull_request:
     push:
-        branches: [ master ]
+        branches: [ develop, master ]
     schedule:
         -   cron: '23 6 * * 1'
     workflow_dispatch:

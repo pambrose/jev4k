@@ -2,8 +2,9 @@
         site site-build clean-site check-site upgrade-site lint format detekt detekt-baseline zizmor abi-check \
         abi-update coverage coverage-html coverage-xml coverage-log \
         coverage-verify coverage-open coverage-clean versions versions-all api-docs example hotdog-example live-tests \
-        publish-local publish-local-snapshot publish-snapshot publish-maven-central \
-        upgrade-wrapper test-jdk all-tests docker-linux-tests platform-tests _check-gpg-env _check-maven-central-env _require-version \
+        publish-local publish-local-snapshot publish-snapshot publish-maven-central release-promote \
+        upgrade-wrapper test-jdk all-tests docker-linux-tests platform-tests _check-gpg-env _check-maven-central-env \
+        _check-promotable _require-version \
         _require-gradle-version _require-jdk _require-macos _require-docker _require-zizmor
 
 VERSION := $(shell sed -n 's/^version=\(.*\)/\1/p' gradle.properties)
@@ -40,6 +41,11 @@ DOCKER_UP = docker info >/dev/null 2>&1
 GRADLE_DIST_URL := https://services.gradle.org/distributions
 WEBSITE_DIR := website
 SITE_DIR := $(WEBSITE_DIR)/jev4k
+# Pull requests go to develop. The default branch, master, holds the last release, which GitHub shows visitors (the
+# README's install lines, and the files the docs site links to): release-promote fast-forwards it to each release once
+# Central serves it, and nothing else moves it but a hotfix (CLAUDE.md's Branches).
+RELEASE_BRANCH := develop
+RELEASED_BRANCH := master
 
 # Signing credentials for Maven Central: the GPG key comes from the local keyring (GPG_SIGNING_KEY_ID) and its
 # passphrase from the macOS keychain. Maven Central's credentials come from the keychain too (MAVEN_CENTRAL_ENV,
@@ -286,8 +292,27 @@ publish-local-snapshot: _require-version  ## Publish a -SNAPSHOT artifact to the
 publish-snapshot: _require-version _require-macos _check-gpg-env _check-maven-central-env  ## Publish a -SNAPSHOT artifact to Maven Central
 	$(GPG_ENV) $(MAVEN_CENTRAL_ENV) $(GRADLE) -PoverrideVersion=$(VERSION)-SNAPSHOT publishToMavenCentral
 
-publish-maven-central: _require-version _require-macos _check-gpg-env _check-maven-central-env  ## Publish a release artifact to Maven Central
+publish-maven-central: _require-version _require-macos _check-promotable _check-gpg-env _check-maven-central-env  ## Publish a release artifact to Maven Central
 	$(GPG_ENV) $(MAVEN_CENTRAL_ENV) $(GRADLE) -Pjev4k.sourceRef=$(VERSION) publishAndReleaseToMavenCentral
+
+# Step 7 of docs/release-checklist.md, once Central serves the release and its tag is pushed: fast-forwards master to
+# the commit tagged VERSION, whichever commit is checked out. The push is never forced, so a master that moved since the
+# publish is refused, not overwritten; master's protection doesn't bind admins, so its owner's push goes through. A
+# hotfix, released from master, has nothing to push.
+release-promote: _require-version  ## Fast-forward master to the release tagged VERSION (after the tag is pushed)
+	@tagged=$$(git rev-parse -q --verify "refs/tags/$(VERSION)^{commit}") \
+		|| { echo "ERROR: there's no tag $(VERSION); tag the published commit first" >&2; exit 1; }; \
+	git fetch -q origin $(RELEASE_BRANCH) $(RELEASED_BRANCH) || exit 1; \
+	{ git merge-base --is-ancestor "$$tagged" origin/$(RELEASE_BRANCH) \
+		|| git merge-base --is-ancestor "$$tagged" origin/$(RELEASED_BRANCH); } \
+		|| { echo "ERROR: $(VERSION) isn't on origin/$(RELEASE_BRANCH) or origin/$(RELEASED_BRANCH)" >&2; exit 1; }; \
+	git merge-base --is-ancestor origin/$(RELEASED_BRANCH) "$$tagged" \
+		|| { echo "ERROR: origin/$(RELEASED_BRANCH) has commits $(VERSION) lacks, so it can't fast-forward to it;" \
+			"merge it into $(RELEASE_BRANCH) first" >&2; exit 1; }; \
+	[ "$$(git rev-parse origin/$(RELEASED_BRANCH))" != "$$tagged" ] \
+		|| { echo "$(RELEASED_BRANCH) is already at the $(VERSION) release"; exit 0; }; \
+	git push --quiet origin "$$tagged:refs/heads/$(RELEASED_BRANCH)" \
+		&& echo "Fast-forwarded $(RELEASED_BRANCH) to $$(git rev-parse --short "$$tagged"), the $(VERSION) release"
 
 # Gradle's documented upgrade procedure: the first run rewrites gradle-wrapper.properties using the *old*
 # wrapper jar; the second run regenerates the wrapper itself with the new version. Both runs carry the
@@ -319,6 +344,14 @@ _check-maven-central-env:
 			exit 1; \
 		fi; \
 	done
+
+# A release must be one master can fast-forward to (release-promote), so a commit that lacks any of origin/master's,
+# such as a hotfix not yet merged back into develop, is refused before anything is published.
+_check-promotable:
+	@git fetch -q origin $(RELEASED_BRANCH) || { echo "ERROR: could not fetch origin/$(RELEASED_BRANCH)" >&2; exit 1; }
+	@git merge-base --is-ancestor origin/$(RELEASED_BRANCH) HEAD \
+		|| { echo "ERROR: origin/$(RELEASED_BRANCH) has commits HEAD lacks, so it couldn't fast-forward to this release;" \
+			"merge it into $(RELEASE_BRANCH) first (docs/release-checklist.md's Hotfixes)" >&2; exit 1; }
 
 _require-macos:
 	@[ "$(HOST_OS)" = Darwin ] || { echo "ERROR: this target needs macOS, the only host that links and tests every target" >&2; exit 1; }

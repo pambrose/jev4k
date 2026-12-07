@@ -21,6 +21,28 @@ question designs. The raw pages under `jev-docs/pages/` aren't in git, because t
 `make api-docs` (which runs `jev-docs/refresh.sh`) to download them after cloning. The notes are committed. Don't use
 the legacy preview API shape (`/preview/evaluation`, `document`, `prompts`); `jev-api.md` §9 lists every renamed field.
 
+## Branches
+
+Pull requests go to `develop`, never `master`: open them with `gh pr create --base develop`, since GitHub offers
+`master`, the default branch, as the base. Branch from, plan against, and rebase onto `origin/develop`. `master` holds
+the last release, which GitHub shows visitors: the README's install lines and the files the docs site's `blob/master`
+links name, so none of them names a version Maven Central doesn't serve. Only a release moves it: once Central serves
+the release and its tag is pushed, `make release-promote` fast-forwards it to the release commit on `develop` (step 7
+of `docs/release-checklist.md`), so never squash, merge or rebase `develop` into it, which would leave the two histories
+apart. `make publish-maven-central` refuses a commit `master` couldn't fast-forward to (`_check-promotable`). The
+`Base Branch` workflow fails a pull request into `master` from any branch but a `hotfix/` one, and `master`'s branch
+protection requires its `base-branch` check. Both branches' protection requires `ci-ok`, `docs` and GitGuardian,
+strictly, so a pull request goes behind when its base moves.
+
+Dependabot's version updates go to `develop` (`target-branch`), but its security updates always open against `master`,
+whatever the config says: retarget each with `gh pr edit <number> --base develop`. A fix the last release can't wait
+for goes to `master` from a `hotfix/` branch (the checklist's Hotfixes): released from there as a patch, or, for a docs
+fix, deployed with `gh workflow run docs.yml` alone, which runs on `master`. Then `master` is merged into `develop`, so
+`develop` again holds everything `master` does and the next release can fast-forward it: merge `origin/master` into a
+branch of `develop`, and merge that branch's pull request with a merge commit (`gh pr merge --merge`), never a squash.
+Never open that pull request from `master` itself: it's behind `develop`, so it can't merge, and updating its branch
+would merge `develop` into `master`.
+
 ## Architecture
 
 The question types' names follow TypeSafe's JS SDK; the answer types and the `nouls`/`choices`/`scores` views follow
@@ -235,10 +257,12 @@ without them keep compiling.
     - The repository is an agent-only Docs7 site (`website/jev4k/docs`, no hosting) with the PR Review Agent posting
       comments. Its "Docs7 PR Review" check on pull requests isn't a required one.
 - **Publishing.** `.github/workflows/docs.yml` runs the same steps as `make site-build` (Zensical build with
-  `--strict`, Dokka, KDocs copied to `/kdocs`) in its `docs` job on every PR and `master` push, as a required check.
-  It deploys to GitHub Pages only when a release is published, or on manual dispatch, so jev4k.com never shows a
-  version that isn't on Maven Central yet; a separate deploy job can be re-run on its own. A release runs on its
-  tag, so the `github-pages` environment allows tags matching `[0-9]*.[0-9]*.[0-9]*` as well as `master`.
+  `--strict`, Dokka, KDocs copied to `/kdocs`) in its `docs` job on every PR and every push to `develop` or `master`,
+  as a required check. It deploys to GitHub Pages only when a release is published, or on manual dispatch, so
+  jev4k.com never shows a version that isn't on Maven Central yet; a separate deploy job can be re-run on its own. A
+  release runs on its tag, so the `github-pages` environment allows tags matching `[0-9]*.[0-9]*.[0-9]*` as well as
+  `master`, but not `develop`, so a manual run from there can't deploy unreleased pages. The pages' edit links
+  (`edit_uri`) open `develop`, where pull requests go.
   `zensical.toml` sets `site_url`, `repo_url` and `edit_uri`, and Dokka's `homepageLink` points at
   `github.com/pambrose/jev4k`; its source links open the ref in `jev4k.sourceRef` (see Build). The repository's Pages
   source must be set to "GitHub Actions".
@@ -323,7 +347,8 @@ without them keep compiling.
       which is what Maven consumers name. Every other target gets its own artifact (`jev4k-js`, `jev4k-macosarm64`, …).
     - Releases are published from a Mac, the only host that links and tests the Apple targets as well as compiling
       them; the publishing Makefile targets refuse to run elsewhere. The release checklist publishes after the release
-      PR merges, from its squash commit, and tags that commit once Central serves it.
+      PR merges into `develop`, from its squash commit, tags that commit once Central serves it, and fast-forwards
+      `master` to it with `make release-promote` before creating the GitHub release, whose tag the site deploys from.
     - The Dokka HTML is packaged as the javadoc jar, alongside a sources jar and POM metadata (Apache 2.0,
       github.com/pambrose/jev4k).
     - `publishToMavenCentral(automaticRelease = true)`.
@@ -334,8 +359,9 @@ without them keep compiling.
     - Maven Central credentials come from the macOS keychain (`maven-central-username` and `maven-central-password`,
       account `maven-central`), through the Makefile's `MAVEN_CENTRAL_ENV`, never `~/.gradle/gradle.properties`.
       Both publishing targets run `_check-maven-central-env` first, which names a missing entry, never its value.
-    - `make publish-snapshot` and `make publish-maven-central` upload to Maven Central, so never run them unasked.
-      `make publish-local` and `make publish-local-snapshot` publish to `~/.m2`.
+    - `make publish-snapshot` and `make publish-maven-central` upload to Maven Central, and `make release-promote`
+      pushes to `master`, so never run them unasked. `make publish-local` and `make publish-local-snapshot` publish to
+      `~/.m2`.
 - Versions, libraries, and plugins are declared in the version catalog `gradle/libs.versions.toml` and referenced from
   `build.gradle.kts` as `libs.*` (e.g. `alias(libs.plugins.kotlin.serialization)`, `api(libs.ktor.client.core)`). Add
   new dependencies to the catalog, not as inline coordinates. Kotlin-family plugins share `version.ref = "kotlin"`.
@@ -449,23 +475,23 @@ without them keep compiling.
   `make abi-update`, as were 0.3.0's image and Box additions, and 0.4.0's `JevImage.copyBytes`,
   `RetryPolicy.withBackoffMillis` and `QuestionSet.toString`, which only add to the dumps.
 - Coverage uses Kover (`org.jetbrains.kotlinx.kover`).
-    - `.github/workflows/ci.yml` runs on every push to `master`. Its ubuntu `build` job runs `build koverVerify
-      koverXmlReport koverLog` (compile, kotlinter, detekt, the ABI check, and the jvm, js, wasmJs and linuxX64 tests),
-      then `make docker-linux-tests` with QEMU (`docker/setup-qemu-action`), which is the only place CI runs
-      linuxArm64's tests, then uploads `build/reports/kover/report.xml` to Codecov with the `unittests` flag. A JVM test
-      failure leaves no report to upload, since Kover's reports depend on `jvmTest`. The upload needs a `CODECOV_TOKEN`
-      repository secret, and sets `disable_search` so koverLog's `build/kover/coverage.txt` isn't sent too. Codecov only
-      reports: both its statuses are `informational` (the project one flags a drop of more than 1%), branch protection
-      doesn't require them, and the upload can't fail CI, so the Kover floors are the coverage gate. A failed build
-      uploads `build/docker-linux-tests/` with the test reports, since a container run's TeamCity messages are only
-      there. The `binfmt` image QEMU installs runs privileged, so it is pinned by digest, as `LINUX_TEST_IMAGE` is in
-      the Makefile; neither zizmor nor Dependabot tracks image digests, so both are bumped by hand.
+    - `.github/workflows/ci.yml` runs on every push to `develop` or `master`. Its ubuntu `build` job runs `build
+      koverVerify koverXmlReport koverLog` (compile, kotlinter, detekt, the ABI check, and the jvm, js, wasmJs and
+      linuxX64 tests), then `make docker-linux-tests` with QEMU (`docker/setup-qemu-action`), which is the only place CI
+      runs linuxArm64's tests, then uploads `build/reports/kover/report.xml` to Codecov with the `unittests` flag. A JVM
+      test failure leaves no report to upload, since Kover's reports depend on `jvmTest`. The upload needs a
+      `CODECOV_TOKEN` repository secret, and sets `disable_search` so koverLog's `build/kover/coverage.txt` isn't sent
+      too. Codecov only reports: both its statuses are `informational` (the project one flags a drop of more than 1%),
+      branch protection doesn't require them, and the upload can't fail CI, so the Kover floors are the coverage gate. A
+      failed build uploads `build/docker-linux-tests/` with the test reports, since a container run's TeamCity messages
+      are only there. The `binfmt` image QEMU installs runs privileged, so it is pinned by digest, as `LINUX_TEST_IMAGE`
+      is in the Makefile; neither zizmor nor Dependabot tracks image digests, so both are bumped by hand.
     - A `native` matrix job runs the tests Linux can't: the macOS and iOS, tvOS and watchOS simulator tests on
       macos-latest and `mingwX64Test` on windows-latest. The Apple row passes `-Pjev4k.requireSimulators=true`, which
       fails the build when a simulator platform has no device, instead of letting its disabled tests report SKIPPED.
       iosX64 is compiled and published but its tests run nowhere: they need an Intel Mac. A final `ci-ok` job passes
-      only when every other job succeeded; branch protection on `master` requires it, the `docs` check and GitGuardian,
-      so the JDK matrix and the native jobs gate a merge.
+      only when every other job succeeded; branch protection on `develop` and `master` requires it, the `docs` check
+      and GitGuardian (and `master`'s the `base-branch` check too), so the JDK matrix and the native jobs gate a merge.
     - Every job that compiles native code caches `~/.konan`, keyed on the Kotlin version alone (read from the catalog)
       with no `restore-keys`, so an old toolchain is never carried forward. `docs.yml` uses no cache at all, neither
       that one nor setup-gradle's or setup-uv's: it publishes the site, and zizmor's `cache-poisoning` audit accepts
@@ -475,8 +501,8 @@ without them keep compiling.
       JDK's patch floats, for its security fixes. Both jobs set `timeout-minutes`.
     - `.github/workflows/zizmor.yml` audits the workflows and `dependabot.yml` with zizmor, as `make zizmor` does
       locally (with the brew-installed binary, and the gh CLI's token for the online audits). On a pull request
-      its `zizmor` job fails on any finding and annotates the diff; pushes to `master`, a weekly run and manual runs
-      upload SARIF to code scanning instead. The action's pinned SHA fixes the zizmor version (1.33.0 at
+      its `zizmor` job fails on any finding and annotates the diff; pushes to `develop` or `master`, a weekly run and
+      manual runs upload SARIF to code scanning instead. The action's pinned SHA fixes the zizmor version (1.33.0 at
       zizmor-action v0.9.1), since the action installs it from a hash-pinned lock in its own tree. The rules it
       holds every workflow to: `persist-credentials: false` on each checkout (`artipacked`), a 7-day Dependabot
       `cooldown`, actions pinned to SHAs, and least-privilege `permissions`. Run `make zizmor` after editing
@@ -485,8 +511,8 @@ without them keep compiling.
       toolchain JVM whatever the runner uses, so `-PtestJavaVersion=<n>` repoints `jvmTest`'s `javaLauncher`.
       `-XX:+EnableDynamicAgentLoading` is passed on every JDK: 21 introduced the warning it silences, not the
       option, which 11 and 17 accept. Each row passes `--rerun` to `jvmTest`: a pull request's run gets the build
-      cache master's runs saved, and a change to the workflows alone would otherwise replay master's results
-      without running a test. `make test-jdk JDK=17` reproduces one row, `make all-tests` the whole set.
+      cache its base branch's runs saved, and a change to the workflows alone would otherwise replay that branch's
+      results without running a test. `make test-jdk JDK=17` reproduces one row, `make all-tests` the whole set.
     - The `kover {}` block sets line and branch floors (`minLineCoveragePct`, `minBranchCoveragePct`) a few points below
       the measured totals. `koverVerify` is deliberately not wired into `check`, because it would fail every build
       that skips the tests at 0%. Run it with `make coverage-verify`. Raise the floors when coverage has moved up and
@@ -516,6 +542,7 @@ make site                                             # serve the Zensical docs 
 make site-build                                       # build the docs site, with KDocs under /kdocs
 make publish-local-snapshot                           # publish <version>-SNAPSHOT to ~/.m2
 make publish-maven-central                            # sign and release <version> to Maven Central (GPG key + keychain token)
+make release-promote                                  # fast-forward master to the <version> tag, once Central serves it
 make format                                           # auto-format sources with ktlint (formatKotlin)
 make detekt                                           # detekt static analysis only
 make detekt-baseline                                  # regenerate config/detekt/baseline.xml
