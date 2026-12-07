@@ -24,8 +24,9 @@ site_url = "https://jev4k.com/"
 
 repo_url = "https://github.com/pambrose/jev4k"
 repo_name = "pambrose/jev4k"
-# The pages live below the repository root, so the edit/view links need the full path.
-edit_uri = "edit/master/website/jev4k/docs/"
+# The pages live below the repository root, so the edit/view links need the full path. They open develop, where
+# pull requests go, since master holds only the last release.
+edit_uri = "edit/develop/website/jev4k/docs/"
 
 copyright = """
 Copyright &copy; 2026 Paul Ambrose &middot;

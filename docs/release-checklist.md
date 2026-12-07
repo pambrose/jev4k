@@ -6,6 +6,10 @@ follows the steps after them.
 This file is for maintainers and isn't part of any published site: Zensical builds `website/jev4k/docs`, and
 Dokka includes only `docs/packages.md` (the `includes.from("docs/packages.md")` call in `build.gradle.kts`).
 
+Pull requests go to `develop`. `master`, the default branch GitHub shows visitors, holds the last release: only a
+release moves it, fast-forwarded to the release commit with `make release-promote` once Central serves it (step 7),
+and a hotfix (see [Hotfixes](#hotfixes)). `CLAUDE.md`'s Branches section has the rules.
+
 ## Current state
 
 Verified 2026-09-20; the release rows on 2026-11-09.
@@ -18,9 +22,11 @@ Verified 2026-09-20; the release rows on 2026-11-09.
 | Enforce HTTPS                         | ✅ on; `http://` 301s to `https://`                         |
 | `CODECOV_TOKEN` repository secret     | ✅ set                                                      |
 | `master` on the remote                | ✅ pushed, with `ci.yml` green on it                        |
+| `develop` on the remote               | ⬜ not yet created (one-time step 9)                        |
 | Published site                        | ✅ live at <https://jev4k.com/>, KDocs included             |
 | Site deploys                          | on a published GitHub release, or a manual `docs.yml` run   |
-| Required checks on `master`           | `ci-ok`, `docs` and GitGuardian                             |
+| Required checks on `master`           | `ci-ok`, `docs` and GitGuardian; `base-branch` to add       |
+| Required checks on `develop`          | ⬜ to set: `ci-ok`, `docs` and GitGuardian                  |
 | Git tags                              | ✅ `0.1.0` through `0.4.1` (`8f31110`), all released        |
 | `com.pambrose:jev4k` on Maven Central | ✅ 0.1.0 published, signed, and resolvable                  |
 | `com.pambrose.jev4k:jev4k` on Central | ✅ 0.4.1 published, signed, and resolvable                  |
@@ -51,6 +57,15 @@ Verified 2026-09-20; the release rows on 2026-11-09.
 8. [x] **Require every CI job (2026-09-27).** Branch protection on `master` requires `ci-ok`, a `ci.yml` job that
    passes only when every other job (the build, the JDK matrix and both native jobs) did, plus the `docs` build
    and GitGuardian.
+9. [ ] **Hold unreleased work on `develop` (2026-12-06).** Once the change that adds the `Base Branch` workflow and
+   points the workflows, Dependabot and the site's edit links at `develop` has merged to `master`:
+    - [ ] Create `develop` from it: `git push origin origin/master:refs/heads/develop`.
+    - [ ] Protect `develop` as `master` is (Settings → Branches): a pull request before merging, the `ci-ok`, `docs`
+      and GitGuardian checks, required to be up to date, and no force pushes or deletions. Admins aren't bound, as on
+      `master`.
+    - [ ] Add the `base-branch` check to `master`'s required checks, once it has run on a pull request, so GitHub
+      offers it.
+    - [ ] Leave `master` the default branch, so visitors see the last release.
 
 ## Every release
 
@@ -63,6 +78,16 @@ Verified 2026-09-20; the release rows on 2026-11-09.
   fails on any difference, and `make abi-update`, run on a Mac, records an intended one.
 
 ### 2. Verify the tree
+
+From an up-to-date `develop` checkout (`git switch develop && git pull`).
+
+- [ ] `origin/master` is an ancestor of `develop`, so `master` can fast-forward to the release: any hotfix since the
+  last release has been merged back ([Hotfixes](#hotfixes)). `make publish-maven-central` checks this too, but
+  finding out here saves a release PR.
+
+  ```bash
+  git fetch origin && git merge-base --is-ancestor origin/master origin/develop && echo ok
+  ```
 
 - [ ] `make tests` on a Mac — kotlinter, detekt, the ABI check, and the suite on the JVM, Node.js (js and wasmJs),
   macOS and the iOS simulator (and the tvOS and watchOS simulators where a device is installed), forced to re-run.
@@ -93,24 +118,23 @@ Verified 2026-09-20; the release rows on 2026-11-09.
 
 ### 4. Commit and open the release PR
 
-- [ ] Commit the version bump and the release documents together, on a branch.
-- [ ] Open a PR and wait for the required checks: `ci-ok` (build, tests, the Kover floors, the JDK matrix and the native
-  jobs), `docs` (Zensical and Dokka) and GitGuardian. Codecov's statuses only report; the Kover floors are the coverage
-  gate. The `zizmor` check isn't required, but should pass too. Don't merge until they pass: the squash commit is what
-  step 6 publishes.
+- [ ] Commit the version bump and the release documents together, on a branch of `develop`.
+- [ ] Open a PR against `develop` (`gh pr create --base develop`) and wait for the required checks: `ci-ok` (build,
+  tests, the Kover floors, the JDK matrix and the native jobs), `docs` (Zensical and Dokka) and GitGuardian. Codecov's
+  statuses only report; the Kover floors are the coverage gate. The `zizmor` check isn't required, but should pass
+  too. Don't merge until they pass: the squash commit is what step 6 publishes.
 
 ### 5. Merge the release PR
 
-The release is published after the merge, from the squash commit on `master`, so the artifacts on Central are built
-from exactly the commit the tag names. Merging puts the new version's install lines in the README on GitHub before
-Central serves the artifacts, so publish straight after: the gap is the publish plus Central's sync, usually under half
-an hour.
+The release is published after the merge, from the squash commit on `develop`, so the artifacts on Central are built
+from exactly the commit the tag names. Merging into `develop` changes nothing visitors see: the README GitHub shows is
+`master`'s, which moves to the release only in step 7, once Central serves it.
 
-- [ ] Squash-merge the release PR, then update `master` locally (`git switch master && git pull`) and delete the
-  release branch. Branch protection only merges a PR that is up to date with `master`, so the squash commit's tree is
+- [ ] Squash-merge the release PR, then update `develop` locally (`git switch develop && git pull`) and delete the
+  release branch. Branch protection only merges a PR that is up to date with `develop`, so the squash commit's tree is
   the one the checks passed on.
-- [ ] Note the squash commit's hash (`git rev-parse HEAD`). Step 6 publishes that commit, and step 7 tags it, even if
-  something else lands on `master` in between.
+- [ ] Note the squash commit's hash (`git rev-parse HEAD`). Step 6 publishes that commit, and step 7 tags it and
+  fast-forwards `master` to it, even if something else lands on `develop` in between.
 
 ### 6. Publish to Maven Central, from the squash commit
 
@@ -127,10 +151,11 @@ Signing and credentials, all outside the repository:
 
 Then:
 
-- [ ] Publish from a Mac, with the squash commit checked out: `master` itself, or `git switch --detach <commit>` if
+- [ ] Publish from a Mac, with the squash commit checked out: `develop` itself, or `git switch --detach <commit>` if
   anything has merged since. Only macOS builds the Apple targets, and a release that left them out would publish a
   root module pointing at artifacts that don't exist; the publishing targets refuse to run anywhere else.
-- [ ] `make publish-maven-central`. It runs `publishAndReleaseToMavenCentral`, and
+- [ ] `make publish-maven-central`. It first checks that `origin/master` is an ancestor of the checkout, so `master`
+  can fast-forward to the release in step 7. It runs `publishAndReleaseToMavenCentral`, and
   `publishToMavenCentral(automaticRelease = true)` promotes the staging repository on its own, so there is
   nothing to click in the Central portal.
 - [ ] Then stop the processes the publish started. It hands Gradle the signing key, its passphrase and Maven
@@ -154,14 +179,15 @@ Then:
   jar; `jev4k-js`, `jev4k-wasm-js` and one artifact per native target (`jev4k-macosarm64`, `jev4k-linuxx64`,
   `jev4k-mingwx64`, …) carry klibs. Each has a sources jar, a Dokka HTML javadoc jar, a POM, and a `.asc` for
   every file.
-- [ ] If the publish fails, the README already names a version Central doesn't serve, so fix it promptly: merge the
-  fix in a PR of its own and publish from that squash commit instead, which step 7 then tags. A publish that fails
-  before Central releases it (signing, credentials, a rejected upload) leaves nothing behind, so the same version can
-  go again; a released version can never be replaced, and a broken one needs the next patch version.
+- [ ] If the publish fails, nothing visitors see has changed: `master`, and the README GitHub shows, still hold the
+  last release. Merge the fix into `develop` in a PR of its own and publish from that squash commit instead, which
+  step 7 then tags. A publish that fails before Central releases it (signing, credentials, a rejected upload) leaves
+  nothing behind, so the same version can go again; a released version can never be replaced, and a broken one needs
+  the next patch version.
 
-### 7. Tag and create the GitHub release
+### 7. Tag, move `master`, and create the GitHub release
 
-- [ ] Tag the published commit with the bare version number, no `v` prefix, then return to `master` if it was
+- [ ] Tag the published commit with the bare version number, no `v` prefix, then return to `develop` if it was
   checked out detached:
 
   ```bash
@@ -170,6 +196,12 @@ Then:
 
   The javadoc jars published in step 6 link their sources to `tree/<version>`, so those links work once this tag
   exists, and open the lines that were published, since the tag is the commit they were built from.
+
+- [ ] `make release-promote` — fast-forwards `master` to the tagged commit, so GitHub shows visitors the release
+  Central now serves. It pushes the tag's commit, whatever is checked out, and never forces: it refuses a tag that
+  isn't on `develop` or `master`, and a `master` that has commits the release lacks (an unmerged hotfix). `master`'s
+  protection doesn't bind admins, so the owner's push goes through. Do this before the GitHub release, whose docs
+  deploy links to files on `master` (the release notes, for one).
 
 - [ ] Create the release with the `v`-prefixed title and the notes for this version:
 
@@ -193,8 +225,36 @@ Then:
 - [ ] The GitHub release and Maven Central badges in the README show the new number. Both are cached by
   shields.io for a few minutes.
 - [ ] A dependency on the new coordinates resolves from a scratch project.
-- [ ] Bump `gradle.properties` to the next planned version when development resumes, together with the
+- [ ] `master` and the `<version>` tag name the same commit (`git rev-parse origin/master <version>^{commit}`).
+- [ ] Bump `gradle.properties` to the next planned version on `develop` when development resumes, together with the
   `composite-dependency` snippet in `src/jvmTest/kotlin/website/GettingStarted.txt`, which names that version.
 - [ ] Record the release in "Current state" above: the tag row with the release's commit, the Central row, the
   `gradle.properties` and release-document rows, and the date on its first line. Each release PR updated the rows
   for the release before it, so the table always lagged one behind.
+
+## Hotfixes
+
+A fix the last release can't wait for goes to `master`, since `develop` holds work the release doesn't have:
+
+1. Branch from `master` with a `hotfix/` name (`git switch -c hotfix/<name> origin/master`), the only branches the
+   `Base Branch` check lets into `master`, and open its pull request with `gh pr create --base master`. For a docs
+   fix, that's the whole change: once it's merged, `gh workflow run docs.yml`, which runs on `master`, deploys it.
+2. For a patch release, make steps 1-3 on the hotfix branch too, and once it's merged, follow steps 5-8 from an
+   up-to-date `master` checkout in place of `develop`. `make release-promote` then has nothing to push.
+3. Merge `master` into `develop`, through a branch of `develop`:
+
+   ```bash
+   git fetch origin
+   git switch --no-track -c merge-master-into-develop origin/develop
+   git merge --no-ff origin/master
+   git push -u origin merge-master-into-develop
+   gh pr create --base develop
+   ```
+
+   Where the changelogs conflict, keep `develop`'s `Unreleased` section above the hotfix's. Once the pull request's
+   checks pass, merge it with a merge commit, never a squash: `gh pr merge <number> --merge`. `develop` then holds
+   everything `master` does, so the next release fast-forwards `master` again; `make publish-maven-central` refuses one
+   that couldn't.
+
+   Don't open the pull request from `master` itself. `develop`'s branch protection refuses a branch that lacks any of
+   its commits, as `master` does, and GitHub's **Update branch** button would merge `develop` into `master`.

@@ -1,14 +1,16 @@
 name: Documentation
 on:
-    # Pull requests and pushes to master only build the site, so a broken snippet, link or Dokka setting fails a
-    # check before it merges.
+    # Pull requests and pushes to develop or master only build the site, so a broken snippet, link or Dokka setting
+    # fails a check before it merges.
     pull_request:
     push:
         branches:
+            - develop
             - master
     # The site is deployed only when a release is published, after its artifacts are on Maven Central, or on a
     # manual run, so jev4k.com never shows install instructions for a version Central doesn't have yet. A release
-    # runs on its tag, so the github-pages environment allows release tags as well as master.
+    # runs on its tag, so the github-pages environment allows release tags as well as master, which holds the last
+    # release and any hotfix since. It doesn't allow develop, so a manual run from there can't deploy unreleased pages.
     release:
         types: [ published ]
     workflow_dispatch:
@@ -79,7 +81,8 @@ jobs:
                     cache-disabled: true
             # Dokka documents every source set, the native ones included, so it downloads the Kotlin/Native
             # toolchain; ci.yml's ~/.konan cache isn't restored here, for the reason above. On a tag (a release, or
-            # a manual run from one) the source links open that tag, since master moves on; otherwise master.
+            # a manual run from one) the source links open that tag, since master moves on; otherwise master, the
+            # last release.
             -   run: ./gradlew dokkaGeneratePublicationHtml -Pjev4k.sourceRef="$SOURCE_REF"
                 env:
                     SOURCE_REF: ${{ github.ref_type == 'tag' && github.ref_name || 'master' }}
