@@ -12,7 +12,7 @@ and a hotfix (see [Hotfixes](#hotfixes)). `CLAUDE.md`'s Branches section has the
 
 ## Current state
 
-Verified 2026-09-20; the release rows on 2026-11-09.
+Verified 2026-09-20; the release rows on 2026-11-09, and the branch rows on 2026-12-06.
 
 | Item                                  | State                                                       |
 |---------------------------------------|-------------------------------------------------------------|
@@ -22,11 +22,11 @@ Verified 2026-09-20; the release rows on 2026-11-09.
 | Enforce HTTPS                         | ✅ on; `http://` 301s to `https://`                         |
 | `CODECOV_TOKEN` repository secret     | ✅ set                                                      |
 | `master` on the remote                | ✅ pushed, with `ci.yml` green on it                        |
-| `develop` on the remote               | ⬜ not yet created (one-time step 9)                        |
+| `develop` on the remote               | ✅ created from `master` (`e2a5486`); pull requests go here |
 | Published site                        | ✅ live at <https://jev4k.com/>, KDocs included             |
 | Site deploys                          | on a published GitHub release, or a manual `docs.yml` run   |
-| Required checks on `master`           | `ci-ok`, `docs` and GitGuardian; `base-branch` to add       |
-| Required checks on `develop`          | ⬜ to set: `ci-ok`, `docs` and GitGuardian                  |
+| Required checks on `master`           | `ci-ok`, `docs`, GitGuardian and `base-branch`              |
+| Required checks on `develop`          | `ci-ok`, `docs` and GitGuardian                             |
 | Git tags                              | ✅ `0.1.0` through `0.4.1` (`8f31110`), all released        |
 | `com.pambrose:jev4k` on Maven Central | ✅ 0.1.0 published, signed, and resolvable                  |
 | `com.pambrose.jev4k:jev4k` on Central | ✅ 0.4.1 published, signed, and resolvable                  |
@@ -57,15 +57,15 @@ Verified 2026-09-20; the release rows on 2026-11-09.
 8. [x] **Require every CI job (2026-09-27).** Branch protection on `master` requires `ci-ok`, a `ci.yml` job that
    passes only when every other job (the build, the JDK matrix and both native jobs) did, plus the `docs` build
    and GitGuardian.
-9. [ ] **Hold unreleased work on `develop` (2026-12-06).** Once the change that adds the `Base Branch` workflow and
-   points the workflows, Dependabot and the site's edit links at `develop` has merged to `master`:
-    - [ ] Create `develop` from it: `git push origin origin/master:refs/heads/develop`.
-    - [ ] Protect `develop` as `master` is (Settings → Branches): a pull request before merging, the `ci-ok`, `docs`
-      and GitGuardian checks, required to be up to date, and no force pushes or deletions. Admins aren't bound, as on
-      `master`.
-    - [ ] Add the `base-branch` check to `master`'s required checks, once it has run on a pull request, so GitHub
-      offers it.
-    - [ ] Leave `master` the default branch, so visitors see the last release.
+9. [x] **Hold unreleased work on `develop` (2026-12-06).** Once the change that added the `Base Branch` workflow
+   and pointed the workflows, Dependabot and the site's edit links at `develop` had merged to `master` (`e2a5486`):
+    - [x] Created `develop` from it: `git push origin origin/master:refs/heads/develop`.
+    - [x] Protected `develop` as `master` is: a pull request before merging, the `ci-ok`, `docs` and GitGuardian
+      checks, required to be up to date, and no force pushes or deletions. Admins aren't bound, as on `master`.
+    - [x] Added the `base-branch` check to `master`'s required checks. GitHub tied it to the GitHub Actions app, the
+      one that had reported it, so no other app can satisfy it.
+    - [x] Left `master` the default branch, so visitors see the last release.
+    - [x] Retargeted Dependabot's open pull request (#30), opened against `master` before the change, to `develop`.
 
 ## Every release
 
