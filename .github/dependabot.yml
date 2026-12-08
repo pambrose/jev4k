@@ -7,7 +7,7 @@
 # (the ben-manes plugin), which reports updates without opening pull requests. The docs site's website/uv.lock is
 # left out for the same reason: `make check-site` reports its updates and `make upgrade-site` applies them.
 #
-# Each update goes to develop, where pull requests go (see CLAUDE.md's Branches). A security update ignores
+# Each update goes to develop, where pull requests go (see AGENTS.md's Branches). A security update ignores
 # target-branch and always opens against master, the default branch; its pull request fails the Base Branch check
 # until it's retargeted with `gh pr edit <number> --base develop`.
 version: 2
