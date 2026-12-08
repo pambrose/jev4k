@@ -389,18 +389,22 @@ A missing or malformed answer from the server throws `JevResponseValidationExcep
 `answers.urgent.noul`. A missing answer, and a Box whose edges are out of range or out of order, fail only when they're
 read, so the other answers, such as the Noul paired with a Box, can still be read.
 
-**Gate on confidence where it matters.** Choose thresholds per action, tuned on your own data. A read-only action can go
-ahead at lower confidence than a destructive one:
+**Gate on probability where it matters.** Choose thresholds per action, tuned on your own data. `topProbability` is
+the probability that the chosen option is right, and a read-only action can go ahead on a lower one than a destructive
+one:
 
 ```kotlin
 val action = result[Intent.action]
 when {
-    action.confidence < 0.6 -> routeToHuman()
+    action.topProbability < 0.7 -> routeToHuman()
     action.choice == Action.CHECK_BALANCE -> showBalance()
-    action.choice == Action.APPROVE_TRANSFER && action.confidence > 0.85 -> approve()
-    else -> askUserToConfirm()
+    action.choice == Action.APPROVE_TRANSFER && action.topProbability > 0.9 -> showTransferToConfirm()
+    else -> askWhatTheyMeant()
 }
 ```
+
+`confidence` measures how concentrated the probabilities are instead; it suits spotting a Score spread across distant
+levels. See [Confidence & Thresholds](https://jev4k.com/results/confidence/).
 
 ## Client and configuration
 

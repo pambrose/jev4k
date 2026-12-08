@@ -225,7 +225,7 @@ Retry behavior both official SDKs share (details and error class trees in `sdks.
   the `state` plus any one question. The models table now says "Text, images" for both versions, and has a "Question
   types" row that lists Box for 1.14 only.
 - **Long context**: `TypeSafe-Danger-Zone-Long-Context: true` on a request raises both limits to 262k, on 1.13 and
-  1.14, at the same price per token. Since December the page says the header only raises the limits: a request that
+  1.14, at the same price per token. As of December the page says the header only raises the limits: a request that
   fits the default limits behaves the same with or without it, and it's a longer request that is slower and may be
   less accurate.
 - **Rate limits**: set per organization, in tokens per second and requests per second, and shown in the console
@@ -324,9 +324,9 @@ evenly.
 - **Box**: reported, with no recommended threshold yet.
 - Low Choice confidence: no clear winner (can be harmless when several options are acceptable). Low Score confidence:
   overlapping levels, multi-dimensional question, or thin state.
-- **Gate on probability, not confidence (December rewrite).** The page now splits "the probability of the option your
-  code will act on" into three bands: high → act automatically; medium → confirm/flag/gather more; low → don't act
-  (human, clarification, fallback model). Its example moved from `confidence < 0.5` / `> 0.9` to
+- **Gate on probability, not confidence (rewritten by December).** The page now splits "the probability of the
+  option your code will act on" into three bands: high → act automatically; medium → confirm/flag/gather more; low →
+  don't act (human, clarification, fallback model). Its example moved from `confidence < 0.5` / `> 0.9` to
   `p = action.probabilities[action.choice]` with `0.67` / `0.93`. TypeSafe's agent skill puts it as "Confidence is
   rarely the gate": confidence measures how concentrated the distribution is, not how likely the answer is correct.
   Keep `confidence` for spotting a Score whose probability is spread across the scale ("Routing by confidence", §7).

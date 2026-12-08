@@ -2,6 +2,7 @@ package website
 
 import com.pambrose.jev4k.JevApi
 import com.pambrose.jev4k.JevResult
+import com.pambrose.jev4k.NoulBand
 import com.pambrose.jev4k.query
 
 suspend fun choiceBasic(jev: JevApi) {
@@ -35,15 +36,21 @@ suspend fun choiceUndescribed(jev: JevApi) {
 
 suspend fun choiceEscape(jev: JevApi) {
     // --8<-- [start:escape]
-    // Add an explicit way out when the list might not cover every input.
+    // A Choice always picks an option, so a companion Noul asks whether any of them fits.
     val result =
         jev.query(state = "What's your company's policy on remote work?") {
+            noul("listed_meeting", "Is this a standup, a planning meeting, a retrospective, or a one-on-one?") {
+                whenFalse("Not a meeting, or a kind of meeting not listed here")
+            }
             choice("meeting_type", "What type of meeting is this, based on the title and description?") {
                 options("standup", "planning", "retrospective", "one_on_one")
-                "none" means "Not a meeting, or a kind of meeting not listed here"
             }
         }
-    if (result.choice("meeting_type").choice == "none") println("not a meeting")
+    when (result.noul("listed_meeting").band()) {
+        NoulBand.YES -> println(result.choice("meeting_type").choice)
+        NoulBand.NO -> println("not one of these meetings")
+        NoulBand.UNCERTAIN -> println("unclear: ask a person")
+    }
     // --8<-- [end:escape]
 }
 

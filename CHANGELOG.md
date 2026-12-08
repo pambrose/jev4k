@@ -36,6 +36,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The cached TypeSafe docs notes in `jev-docs/` are refreshed to 2026-12-07: the OpenAPI-generated API reference,
   optional `instructions` in the spec, the 280-pixel image minimum, probability-first gating, the new patterns, Python
   SDK 0.7.6, and notes on the 11 cookbooks the site gained. `docs/api-check-2026-12-07.md` records the check.
+- The docs gate on the probability of the answer code acts on, `topProbability` for a Choice, rather than on
+  `confidence`, as TypeSafe's guidance now does. This covers the README, the Confidence & Thresholds page (a new "What
+  to put a threshold on" section, and the bands and risk-scaled examples), the Routing page's intent router and its
+  "Routing by probability" section (formerly "Confidence-gated routing"), and the taxonomy walk, whose option count
+  changes from level to level. Examples that reproduce TypeSafe cookbooks still gating on `confidence` keep it, as do
+  the checks on how spread a Score is.
+- The Choice page and Writing Good Questions lead with a companion Noul for inputs no option fits, which TypeSafe
+  found usually works better than an `other` option. An explicit `none` option is kept for when "none of these" is an
+  answer in its own right.
+- The known-limits table and the Choice page's option-order note no longer name `jev-1.13`, since TypeSafe's
+  jaggedness page now covers current Jev versions. The Making Calls page says the long-context header alone changes
+  nothing, and that a longer request is what costs speed and accuracy.
 
 ## [0.4.2] - 2026-11-30
 

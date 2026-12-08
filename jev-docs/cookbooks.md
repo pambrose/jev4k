@@ -60,12 +60,12 @@ share links (lz-string), and it matches `jev-api.md`.
    and give explicit true/false criteria.
 4. **Choice is relative, Noul is absolute.** Choice probabilities always sum to 1, so something always wins; pair
    "where/which" Choices with "exists/fits/stated" Nouls. Offer an escape option where "none of these" is a real answer
-   (`none`, `out_of_range`, `unreadable`), but for a catch-all prefer that companion Noul: since December TypeSafe says
+   (`none`, `out_of_range`, `unreadable`), but for a catch-all prefer that companion Noul: by December TypeSafe said
    an `other` option "used to be the usual advice" and competes with the real options (`jev-api.md` §4). Still
    validate the parts in code.
 5. **Always keep an "unsure" path.** Middle Score level, confidence gate (0.6–0.9 seen), Noul band, or parent-label
    fallback → human or cheaper default. Parts 1–4 gate on `confidence` (for a Choice, the winner's probability
-   rescaled); since December TypeSafe's Confidence page gates on the chosen option's probability instead, keeping
+   rescaled); by December TypeSafe's Confidence page gated on the chosen option's probability instead, keeping
    `confidence` for a Score spread across the scale (§6 of `jev-api.md`). The two differ (0.43 vs 0.53 observed), and
    Part 5's cookbooks use both.
 6. **Deterministic checks first.** String matching, schema validation, regex candidate finding, and arithmetic run in
@@ -3516,7 +3516,7 @@ SDK arguments for request 2 as JSON; `<ref-…>` is an `Image` reference that `a
   though the prose says to "scale a high-resolution scan down before sending it". **No cookbook shows an image under
   280 px or over 1568 px being sent, and none shows a rejection**; OCR's code exists so neither happens.
 - **The side minimum is 280 px**: all three state 280..1568 px per side ("Small frames are rejected"), with at least
-  78,400 px (280 × 280) in total, as `images.md` has since December ("An image with either side under 280 pixels is
+  78,400 px (280 × 280) in total, as `images.md` does as of December ("An image with either side under 280 pixels is
   rejected"). In October `images.md` said 256 (`jev-api.md` §2).
 - **Box answers**: `response.boxes[id]` → `.box.left/.right/.top/.bottom` (fractions; `.box.model_dump()` gives the
   four-edge dict) and `.confidence`. Dumped with `model_dump(mode="json")`, an answer reads as `["box"]["top"]` and

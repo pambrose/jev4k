@@ -54,10 +54,13 @@ In TypeSafe's text-reformatting example, "are these two lines part of the same p
 items, because the topic carried over. "Does this line pick up mid-sentence?" asked for the one fact that decides
 the question, and worked.
 
-## Give options an escape
+## Ask whether any option fits
 
-Add `other` or `none` when the options might not cover every input. Pair a "which one?" Choice with an "is there
-any?" Noul, because Choice probabilities always sum to 1.
+A Choice always picks an option, even when none fits, because its probabilities sum to 1. Pair a "which one?"
+Choice with an "is there any?" Noul in the same request, and read the Choice only when the Noul is a clear yes.
+TypeSafe found this usually works better than an `other` option, which competes with the real options for
+probability. A `none` option still fits when "none of these" is itself an answer, as when choosing among candidate
+values; see [Choice](../questions/choice.md#always-offer-a-way-out).
 
 ## Keep computation in code
 
@@ -88,10 +91,13 @@ Typed output guarantees the *shape* of an answer, not its truth. Calibration hol
 any single one. Before relying on thresholds:
 
 - label a representative sample of your own inputs
-- compare answers and confidence against the labels
+- compare answers and their probabilities against the labels
 - re-check when you move to a new model version
 
-## Known limits of jev-1.13
+## Known limits
+
+TypeSafe lists these weak spots for current Jev versions on its
+[model jaggedness page](https://docs.typesafe.ai/model-jaggedness), along with what to do instead:
 
 | Weakness                                               | Do this instead                                               |
 |--------------------------------------------------------|---------------------------------------------------------------|

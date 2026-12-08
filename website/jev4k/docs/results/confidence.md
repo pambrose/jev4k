@@ -23,9 +23,29 @@ Confidence is not the winner's probability, and the two kinds are worked out dif
 - A **Score**'s confidence also counts how far the probability sits from the most likely level: probability on a
   neighboring level lowers it less than the same probability on a distant one.
 
+## What to put a threshold on
+
+Confidence says how concentrated the distribution is, not how likely the answer is to be right. Gate on the
+probability of the answer your code will act on:
+
+- **Noul**: `noul` itself. 0.7 and 0.3 are good starting thresholds, and the band between them is an outcome of
+  its own.
+- **Choice**: `topProbability`, the probability that the chosen option is right. A rule that acts above 0.9 says
+  "act when the chance of the wrong option is under 10%". The same `confidence` stands for different
+  probabilities as the number of options changes: 0.5 is a top probability of 0.75 with two options, 0.67 with
+  three, and 0.55 with ten.
+- **Score**, when the decision turns on one level: that level's entry in `probabilities`.
+
+`confidence` is the better check when the question is whether a Score is clear enough to act on at all. It drops
+as probability spreads toward distant levels, which `score`, a weighted average, can hide. TypeSafe moved its
+guidance from `confidence` to probability in late 2026. Some of its cookbooks, and the examples here that
+follow them, still gate on `confidence`. With a fixed number of options that works too, since `confidence` is
+then a rescaling of the top probability.
+
 ## Three bands
 
-A useful starting point divides confidence into three ranges, each with its own behavior:
+A useful starting point splits the probability of the option your code will act on into three ranges, each with
+its own behavior:
 
 ```kotlin
 --8<-- "ConfidenceExamples.kt:bands"
@@ -43,11 +63,16 @@ it costs to get them wrong:
 --8<-- "ConfidenceExamples.kt:risk-scaled"
 ```
 
+None of these thresholds moves money on its own. A hesitant command can still have a clear intent, so even a
+transfer request the model is sure of goes to the user to confirm.
+
 ## Falling back to a coarser answer
 
 With hierarchical labels, an uncertain fine-grained answer can still yield a confident coarse one. In
 TypeSafe's SEC-filing example, answers above 0.9 confidence were right 90% of the time and those below only
-40%. Reporting the uncertain half at the parent level raised the useful answers from 39 of 60 to 48 of 60.
+40%. Reporting the uncertain half at the parent level raised the useful answers from 39 of 60 to 48 of 60. The
+example keeps the cookbook's `confidence` gate; with one fixed set of options, it could be written on
+`topProbability` instead.
 
 ```kotlin
 --8<-- "ConfidenceExamples.kt:fallback"
@@ -63,11 +88,12 @@ When a decision uses several answers, its certainty is bounded by the weakest on
 
 ## Choosing thresholds
 
-- **Start conservative, then tune on labeled examples.** Plot confidence against accuracy on your own data.
+- **Start conservative, then tune on labeled examples.** Plot the probability you gate on against accuracy on
+  your own data.
 - **Tie thresholds to a model version.** When you pin a model, tuned thresholds stay valid; moving to a new
   release means re-checking them. See [Choosing a model](../client/calls.md#choosing-a-model).
 - **Expect small run-to-run variation.** Identical requests usually return identical values, but borderline
   answers can shift slightly, so don't set a threshold razor-close to your typical values.
-- **Ignore uncertainty that doesn't matter.** A low-confidence answer to a
+- **Ignore uncertainty that doesn't matter.** An uncertain answer to a
   [speculative question](../patterns/fan-out.md) your code isn't using needs no handling. Likewise, when several
-  options would be acceptable, low confidence is harmless.
+  options would be acceptable, a split between them is harmless.

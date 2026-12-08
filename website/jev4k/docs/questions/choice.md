@@ -28,15 +28,19 @@ all add options. Option keys must be unique.
 
 ## Always offer a way out
 
-Some option always wins a Choice, because the probabilities sum to 1. If the list might not cover every input,
-add an explicit `other` or `none` option:
+Some option always wins a Choice, even when none of them fits, because the probabilities sum to 1. If the list
+might not cover every input, pair the Choice with a Noul that asks whether any option fits, and read the Choice
+only when the Noul is a clear yes:
 
 ```kotlin
 --8<-- "ChoiceExamples.kt:escape"
 ```
 
-To know whether *any* option applies, pair the Choice with an independent Noul; see
-[Search & Ranking](../patterns/search.md#line-search).
+TypeSafe found this companion Noul usually works better than an `other` or `none` option, which competes with the
+real options for probability: an input partly about one option and partly about something else splits between
+the two, and neither number tells your code what to do. An explicit escape option still fits when "none of these"
+is an answer in its own right, such as when picking a value from candidates; see
+[Extraction](../patterns/extraction.md). For a search, see [Search & Ranking](../patterns/search.md#line-search).
 
 ## Reading the distribution
 
@@ -78,7 +82,7 @@ Choice takes up to 255 options, so a list that gets an `other` added can hold up
 TypeSafe reports that a Choice works reliably up to about 240 options. For larger sets, go level by level
 through a hierarchy or rank in stages; see [Classification](../patterns/classification.md).
 
-Order matters too: TypeSafe has seen `jev-1.13` lean toward the option that comes first. For a decision that counts,
+Order matters too: TypeSafe has seen Jev lean toward the option that comes first. For a decision that counts,
 check that the answer holds with the options reordered. An enum-backed Choice offers its constants in declaration
 order, so build that check from a reordered list of string options.
 
