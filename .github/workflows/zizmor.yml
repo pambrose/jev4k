@@ -35,7 +35,7 @@ jobs:
                 with:
                     persist-credentials: false
             # The action installs zizmor from a lock in its own tree that pins every wheel by hash, so its SHA fixes
-            # which zizmor runs (1.33.0 at v0.9.1), and Dependabot moves the two together.
+            # which zizmor runs (1.33.1 at v0.9.2), and Dependabot moves the two together.
             -   uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
                 with:
                     advanced-security: false
