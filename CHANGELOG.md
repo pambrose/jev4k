@@ -10,6 +10,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- jev4k is built with Kotlin 2.5.0 (from 2.4.21), so its POMs depend on `kotlin-stdlib` 2.5.0, and Kotest's processor
+  runs on KSP 2.3.15 (from 2.3.14) for the non-JVM tests.
+- jev4k no longer publishes a `watchosArm32` artifact: Kotlin 2.5.0 no longer compiles for that target
+  ([native target tiers](https://kotl.in/native-targets-tiers)), so 0.4.2's `jev4k-watchosarm32` is the last. The
+  other watchOS targets (`watchosArm64`, `watchosDeviceArm64` and `watchosSimulatorArm64`) are unchanged.
+- The js and wasmJs tests run on Kotlin 2.5.0's JS test toolchain, mocha 11.8.0 (from 11.7.6) and kotlin-web-helpers
+  3.5.4 (from 3.3.0); the npm pins in `build.gradle.kts` still apply.
 - Pull requests go to a new `develop` branch, and `master`, the default branch GitHub shows visitors, holds the last
   release, so the README's install lines and the files the docs site links to never name a version Maven Central
   doesn't serve. Once Central serves a release and its tag is pushed, `make release-promote` fast-forwards `master` to
