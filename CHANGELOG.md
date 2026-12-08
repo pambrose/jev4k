@@ -18,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   the docs site's edit links open `develop`'s pages, and a new `Base Branch` check fails a pull request into `master`
   that isn't from a `hotfix/` branch. The release checklist's new Hotfixes section has the path for a fix the last
   release can't wait for, and `CLAUDE.md`'s new Branches section has the rules.
+- CI uses `zizmorcore/zizmor-action` 0.9.2 (from 0.9.1), which runs zizmor 1.33.1 (from 1.33.0).
 
 ## [0.4.2] - 2026-11-30
 
