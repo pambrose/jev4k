@@ -43,7 +43,7 @@ WEBSITE_DIR := website
 SITE_DIR := $(WEBSITE_DIR)/jev4k
 # Pull requests go to develop. The default branch, master, holds the last release, which GitHub shows visitors (the
 # README's install lines, and the files the docs site links to): release-promote fast-forwards it to each release once
-# Central serves it, and nothing else moves it but a hotfix (CLAUDE.md's Branches).
+# Central serves it, and nothing else moves it but a hotfix (AGENTS.md's Branches).
 RELEASE_BRANCH := develop
 RELEASED_BRANCH := master
 

@@ -1,7 +1,7 @@
 name: CI
 
 on:
-    # Pull requests merge into develop, and master moves only when a release fast-forwards it (see CLAUDE.md's
+    # Pull requests merge into develop, and master moves only when a release fast-forwards it (see AGENTS.md's
     # Branches), so a push to either runs the jobs on its commits.
     push:
         branches: [ develop, master ]

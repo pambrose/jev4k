@@ -8,7 +8,7 @@ Dokka includes only `docs/packages.md` (the `includes.from("docs/packages.md")` 
 
 Pull requests go to `develop`. `master`, the default branch GitHub shows visitors, holds the last release: only a
 release moves it, fast-forwarded to the release commit with `make release-promote` once Central serves it (step 7),
-and a hotfix (see [Hotfixes](#hotfixes)). `CLAUDE.md`'s Branches section has the rules.
+and a hotfix (see [Hotfixes](#hotfixes)). `AGENTS.md`'s Branches section has the rules.
 
 ## Current state
 
