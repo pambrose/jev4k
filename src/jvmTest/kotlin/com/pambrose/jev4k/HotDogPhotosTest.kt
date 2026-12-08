@@ -23,8 +23,8 @@ class HotDogPhotosTest : StringSpec() {
                 bytes.size shouldBeLessThan 16 * 1024 * 1024
                 val image = ImageIO.read(ByteArrayInputStream(bytes)).shouldNotBeNull()
                 withClue("${image.width} x ${image.height}") {
-                    image.width shouldBeInRange 256..1568
-                    image.height shouldBeInRange 256..1568
+                    image.width shouldBeInRange 280..1568
+                    image.height shouldBeInRange 280..1568
                     image.width * image.height shouldBeGreaterThanOrEqual 78_400
                 }
             }

@@ -105,8 +105,8 @@ public final class JavaInterop {
     // --8<-- [start:images]
     static BoundingBox findMug(BlockingJev blocking, byte[] photoBytes) throws InterruptedException {
         JevImage photo = JevImage.of(photoBytes);
-        // Box needs Jev 1.14, so name a model that has it.
-        JevResult r = blocking.query("The photo: " + photo.getReference(), "jev-preview", qb -> {
+        // Box needs Jev 1.14, so pin it rather than rely on the default model.
+        JevResult r = blocking.query("The photo: " + photo.getReference(), "jev-1.14.0", qb -> {
             qb.attach(photo);
             qb.noul("mug_visible", "Is there a coffee mug in the photo?");
             qb.box("mug", "the coffee mug in the photo");

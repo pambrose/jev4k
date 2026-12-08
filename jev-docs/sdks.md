@@ -1,7 +1,7 @@
 # TypeSafe SDKs (Python + JS): notes for jev4k
 
 - Sources: `pages/sdk.md`, `sdk/python*`, `sdk/javascript*`; cross-checked with `api.md` and `models.md`.
-- Versions (updated 2026-10-15): Python `typesafe-sdk` **0.7.5** (built on `httpx2` + `pydantic`; extras `http2`,
+- Versions (updated 2026-12-07): Python `typesafe-sdk` **0.7.6** (built on `httpx2` + `pydantic`; extras `http2`,
   `pil`, `zstd`). JS `@typesafe-ai/sdk` **0.7.0** (`VERSION = "0.7.0"`; `fetch`; Node.js 22+; ESM + CJS + .d.ts).
 - Repos: github.com/typesafe-ai/typesafe-sdk-python, …/typesafe-sdk-js (`src/client.ts`, `src/types.ts` @ v0.7.0).
 
@@ -94,7 +94,7 @@ Python returns `ListModelsResponse`; JS unwraps to `ModelCard[]`.
 | `usage.*`                    | integer, required                                                           | `int\|None=None` ("when reported")                                 | `number \| null` (0.7.0)                                                           |
 | `answers`                    | required                                                                    | not in the schema's `required` list (only `model` and `usage` are) | required                                                                           |
 | statuses                     | 400, 401, 413, 415, 422, 429, 529                                           | classes for 400/401/403/404/422/429/5xx; retries 408 too           | same                                                                               |
-| non-finite numbers           | rejected with 400                                                           | sent as strings (0.7.4)                                            | not documented                                                                     |
+| non-finite numbers           | rejected with 400                                                           | sent as strings (0.7.4; in question models too, 0.7.6)             | not documented                                                                     |
 | error body                   | JSON "describing what went wrong"; a 422 body "details the offending field" | kept raw (JSON, text or None)                                      | JSON, text or undefined                                                            |
 
 ## 2. Client defaults to replicate
@@ -268,7 +268,7 @@ const noul: { (instructions: NonNullable<EntryType>, criteria?: {true?: EntryTyp
               (instructions: EntryType | undefined,                 // null or omitted: criteria must describe
                criteria: {true: NonNullable<EntryType>; false?: EntryType}  //   at least one outcome
                        | {true?: EntryType; false: NonNullable<EntryType>}): NoulQuestion };
-function box(instructions?: EntryType /*=null*/): BoxQuestion;                  // use with model "jev-preview"
+function box(instructions?: EntryType /*=null*/): BoxQuestion;                  // Jev 1.14 (0.7.0 says "jev-preview")
 function image(data: ArrayBuffer | ArrayBufferView | Blob): Image;              // also Image.fromBase64(text)
 const withAssets: { (strings, ...values): TextWithAssets; join(values, separator?): TextWithAssets };
 function choice<T extends ChoiceCriteria>(instructions: EntryType, criteria: T): ChoiceQuestion<T>;
@@ -355,6 +355,9 @@ Unspecified: whether `as const` is needed for `ScoreOf` to infer tuple indices (
 
 ## 6. Changelog highlights
 
+- **Python 0.7.6 (2026-11-25)**: question models (`instructions`, `criteria`) send non-finite numbers as the strings
+  `"NaN"`/`"Infinity"`/`"-Infinity"` (`ser_json_inf_nan="strings"`), as `serialize` already did, instead of `null`.
+  The rest of the diff from 0.7.5 is typing imports and dependency bumps. JS has had no release since 0.7.0.
 - **Python 0.7.5 / JS 0.7.0 (2026-10-14)**: zstd request compression by default; images (`Image` / `image()`, sent as
   multipart; experimental, behind `TypeSafe-Danger-Zone-Images`); `Box` questions and answers. JS: BREAKING Node.js
   22+, request payload types no longer exported; `usage` counts may be `null`; invalid requests reject the promise

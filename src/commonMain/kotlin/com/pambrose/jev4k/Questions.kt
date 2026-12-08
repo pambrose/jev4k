@@ -64,7 +64,7 @@ data class ScoreQuestion(
 /**
  * Find one thing in an image: the answer is a [BoxAnswer], the box around it. Box takes no criteria, and needs an
  * image attached to the request. It always returns a box, even for a target that isn't there, so ask a Noul too.
- * Box needs Jev 1.14 (`jev-preview` or `jev-1.14.0`).
+ * Box needs Jev 1.14 (`jev-latest` or `jev-1.14.0`).
  */
 @ExperimentalJevImages
 data class BoxQuestion(

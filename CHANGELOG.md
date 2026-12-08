@@ -26,6 +26,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   that isn't from a `hotfix/` branch. The release checklist's new Hotfixes section has the path for a fix the last
   release can't wait for, and `CLAUDE.md`'s new Branches section has the rules.
 - CI uses `zizmorcore/zizmor-action` 0.9.2 (from 0.9.1), which runs zizmor 1.33.1 (from 1.33.0).
+- The Images page gives the API's minimum image side as 280 pixels, the limit TypeSafe now documents and enforces (it
+  was 256), and `HotDogPhotosTest` holds the example's photos to it. jev4k still leaves pixel sizes to the API, which
+  rejects a smaller image with a 400.
+- Box examples and docs name `jev-latest`, which TypeSafe has since moved to Jev 1.14, instead of `jev-preview`, which
+  TypeSafe defines as the newest release, official or not. The README's and the Images page's Box
+  examples use the default model, the Java example pins `jev-1.14.0`, and the `BoxQuestion` KDoc says "Box needs Jev
+  1.14 (`jev-latest` or `jev-1.14.0`)". The Concepts page says both aliases point to `jev-1.14.0` for now.
+- The cached TypeSafe docs notes in `jev-docs/` are refreshed to 2026-12-07: the OpenAPI-generated API reference,
+  optional `instructions` in the spec, the 280-pixel image minimum, probability-first gating, the new patterns, Python
+  SDK 0.7.6, and notes on the 11 cookbooks the site gained. `docs/api-check-2026-12-07.md` records the check.
 
 ## [0.4.2] - 2026-11-30
 

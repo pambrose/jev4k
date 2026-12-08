@@ -131,7 +131,7 @@ suspend fun findMug(
     photo: JevImage,
 ) {
     val result =
-        jev.query(jsonOf(mapOf("photo" to photo)), model = "jev-preview") {
+        jev.query(jsonOf(mapOf("photo" to photo))) {
             attach(photo)
             noul("mug_visible", "Is there a coffee mug in `photo`?")  // a Box always returns a box, so ask
             box("mug", "the coffee mug in `photo`")

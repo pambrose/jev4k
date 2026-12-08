@@ -2,8 +2,11 @@
 
 Condensed from https://docs.typesafe.ai: fetched 2026-09-18, then updated 2026-10-15 for Jev 1.14, the request rules,
 compression, images and Box questions, with release facts from TypeSafe's Jev 1.14 announcement
-(https://typesafe.ai/blog/jev-1-14, 2026-10-14). The full page mirror is in `pages/`; paths below are relative to it.
-Lines marked **(inferred)** are my reading, not a statement in the docs.
+(https://typesafe.ai/blog/jev-1-14, 2026-10-14). Updated again 2026-12-07, when the API reference became pages
+generated from the OpenAPI spec, `jev-latest` had moved to `jev-1.14.0`, the minimum image side had risen to 280 px and
+the docs had moved from gating on `confidence` to gating on probability (`docs/api-check-2026-12-07.md`). The full
+page mirror is in `pages/`; paths below are relative to it. Lines marked **(inferred)** are my reading, not a
+statement in the docs.
 
 ## 1. What Jev is
 
@@ -38,6 +41,10 @@ Official SDK environment variables (explicit option > env var > default; blank v
 `TYPESAFE_LOG_LEVEL`. Some cookbooks use `TYPESAFE_ENDPOINT` for the base URL; that is only a cookbook convention.
 Responses carry an `x-typesafe-request-id` header (on errors too); log it.
 
+The HTTP reference is generated from the OpenAPI spec (https://api.typesafe.ai/openapi.json, `info.version` 0.2.0 on
+2026-12-07) and split into `api/system-one.md`, `api/list-models.md` and `api/errors.md` (request rules, compression
+and status codes). The single `api.md` page is gone. Where the spec and the prose pages disagree, this file says so.
+
 ### Request
 
 | Field       | Type                      | Req        | Notes                                                                                    |
@@ -61,16 +68,23 @@ types every criteria value this way; in September it said `string` for Noul `tru
 names inside objects are free-form (e.g. `question`, `focus`, `inspect`, `compare`, `what`, `not_for`, `examples`,
 `signals`) — none reserved; the model sees names and values.
 
-The API reference marks `instructions` required. Python still types it as optional, and JS 0.7.0 accepts a Noul without
-it when `criteria` describes an outcome, which the API reference doesn't mention. Always send it. The docs don't say
+The spec makes `instructions` nullable and not required on every question type (`required: [type]` for Noul and Box,
+`[type, criteria]` for Choice and Score); the September and October reference marked it required. A probe on
+2026-12-07 confirmed the server agrees: a Noul with only `criteria` returned 200 (`jev-1.14.0`, `noul: 0.96`). The prose
+still says "Every question has an ID, a `type`, and `instructions`" (`primitives.md`). Python requires `criteria` when
+`instructions` is `None`, and JS 0.7.0 accepts a Noul without it when `criteria` describes an outcome. jev4k requires
+it (see `docs/api-check-2026-12-07.md` #6); since ids are never sent to the model, send it anyway. The docs don't say
 whether absent optional fields should be omitted or sent as `null`; omitting is the safe choice **(inferred)**. The
 SDKs can forward extra keys (Python `extra_body`, raw question dicts); whether the server accepts unknown fields is
 undocumented.
 
-The score page now says a Score "should have at least two levels; the API accepts up to 10", and JS 0.7.0 still rejects
-fewer than two, so keep 2–10.
+The score page says a Score "should have at least two levels; the API accepts up to 10", and JS 0.7.0 still rejects
+fewer than two, so keep 2–10. The spec gives Score `criteria` `minItems: 1` and `maxItems: 10`, and Choice `criteria`
+`minProperties: 1` and `maxProperties: 255`.
 
 ### Request rules
+
+From `api/errors.md`:
 
 | Rule      | Limit                                                                                        | Otherwise |
 |-----------|----------------------------------------------------------------------------------------------|-----------|
@@ -96,7 +110,8 @@ Both are labeled "Dreamer-ready": the request format, answers and limits can cha
 (`images.md`, `primitives/box.md`).
 
 - **Off by default.** Every request with an image or a Box question needs `TypeSafe-Danger-Zone-Images: true`, or it
-  gets a 400. Jev 1.13 and 1.14 accept images; Box needs Jev 1.14 (`jev-preview` or `jev-1.14.0`).
+  gets a 400. Jev 1.13 and 1.14 accept images; Box needs Jev 1.14 (`jev-latest` or `jev-1.14.0`; in October, while
+  `jev-latest` was still 1.13, that meant `jev-preview`).
 - **`assets`** maps each reference string to an Asset: `{"type": "image", "format": "png" | "jpg" | "jpeg",
   "data_base64": "…"}`, or `{"type": "image", "part": "<multipart part name>"}`. `type` is optional; `part` wins if
   both are set. Base64 uses the standard alphabet with `=` padding, no whitespace and no `data:` prefix.
@@ -112,7 +127,8 @@ Both are labeled "Dreamer-ready": the request format, answers and limits can cha
   2026-10-16, when `jev-latest` still answered as `jev-1.13.0`); jev4k sends one anyway, as curl's `-F name=@file`
   does.
 - **Limits** (inclusive; an image outside them is rejected, never resized, and fails the whole request): PNG or JPEG
-  stills only (no animated PNG); ≤ 16 MiB per file, after base64 decoding; each side 256..1568 px; 78,400..2,458,624
+  stills only (no animated PNG); ≤ 16 MiB per file, after base64 decoding; each side 280..1568 px (256 until the
+  December docs, though the 78,400-pixel minimum already ruled out 256 × 256); 78,400..2,458,624
   pixels in total; all images ≤ 32 MiB after processing (re-encoding can grow them); the whole request ≤ 32 MiB once
   every reference is expanded. Size limits → 413; a bad image, asset or multipart part → 400; too many tokens → 400
   `max_tokens_exceeded`.
@@ -129,7 +145,7 @@ Both are labeled "Dreamer-ready": the request format, answers and limits can cha
 
 ```json
 {
-  "model": "jev-1.13.0",
+  "model": "jev-1.14.0",
   "answers": {
     "is_urgent":  { "type": "noul",   "noul": 0.92 },
     "department": { "type": "choice", "choice": "technical",
@@ -155,8 +171,9 @@ Both are labeled "Dreamer-ready": the request format, answers and limits can cha
   follow them.
 - `usage` counts may be `null` when the API didn't report them (JS 0.7.0 types; Python always had `int | None`).
 - Key order inside `probabilities`/`answers` is not the request order in the examples — don't rely on it.
-- `model`: the **versioned ID** that answered (examples now show `jev-1.13.0` for a `jev-latest` request). Treat it as a
+- `model`: the **versioned ID** that answered (examples now show `jev-1.14.0` for a `jev-latest` request). Treat it as a
   string and log it.
+- The spec types Box `confidence` as required but nullable, and `usage` counts as required integers.
 
 ### Models endpoint
 
@@ -165,8 +182,11 @@ Currently lists aliases only; versioned IDs such as `jev-1.14.0` are accepted in
 
 ### Errors
 
-JSON body + standard status. Error bodies have no documented schema; keep them raw. Observed shape for a 400:
-`{"detail": {"error_type": "api_usage_error", "message": "…"}}`.
+JSON body + standard status. The spec now documents two shapes. A 400 (`HTTPBadRequestError`) is
+`{"detail": string | object}`, with string details and message fields bounded and shortened with `…`; observed:
+`{"detail": {"error_type": "api_usage_error", "message": "…"}}`. A 422 (`HTTPValidationError`) is
+`{"detail": [{"loc": [...], "msg", "type", "input"?, "ctx"?}]}`, where `input` is a text preview of the rejected value.
+Other statuses have no documented schema; keep error bodies raw.
 
 | Status | Meaning                                                                                                    |
 |--------|------------------------------------------------------------------------------------------------------------|
@@ -202,23 +222,30 @@ Retry behavior both official SDKs share (details and error class trees in `sdks.
 | Box      | yes                                                             | no                      |
 
 - **Context**: `per_request_context` (64k) covers the `state` plus all questions; `per_question_context` (32k) covers
-  the `state` plus any one question. The models table still says "Text" for input; `images.md` says both versions
-  accept images.
+  the `state` plus any one question. The models table now says "Text, images" for both versions, and has a "Question
+  types" row that lists Box for 1.14 only.
 - **Long context**: `TypeSafe-Danger-Zone-Long-Context: true` on a request raises both limits to 262k, on 1.13 and
-  1.14. Same price per token, but slower and less accurate.
+  1.14, at the same price per token. Since December the page says the header only raises the limits: a request that
+  fits the default limits behaves the same with or without it, and it's a longer request that is slower and may be
+  less accurate.
 - **Rate limits**: set per organization, in tokens per second and requests per second, and shown in the console
   (console.typesafe.ai/rate-limits). Over either → 429. The September figures (250,000 tokens/s, 1,200 requests/min)
   are gone. Cookbooks report ~8 concurrent requests on a shared key already hitting limits. Higher limits on custom and
-  enterprise plans.
+  enterprise plans, now requested through a form (support.typesafe.ai/forms/rate-limit-increase-request) rather than
+  sales@typesafe.ai.
 
-Aliases (2026-10-15): `jev-latest` → `jev-1.13.0` (latest stable; SDK default) · `jev-preview` → `jev-1.14.0`
-(newest release, official or not). Aliases move on release; **pin the versioned ID if you tuned thresholds**. The
-jaggedness page uses the short form `jev-1.13` in an SDK call.
+Aliases (2026-12-07): `jev-latest` → `jev-1.14.0` (latest stable; SDK default) · `jev-preview` → `jev-1.14.0` too
+(newest release, official or not). The Models page warns that `jev-preview` "currently points to the same model as
+`jev-latest`. There is no preview build available right now." On 2026-10-15 `jev-latest` was still `jev-1.13.0`.
+Aliases move on release; **pin the versioned ID if you tuned thresholds**.
+
+`changelog.md` (new in December) lists each Jev release's principal changes. Its only entry is Jev 1.14, so no release
+has followed it.
 
 From the Jev 1.14 announcement (blog, 2026-10-14):
 
-- **`jev-latest` moves to `jev-1.14.0` "in a week"**, so around 2026-10-21. `jev-1.13.0` "will be available for a
-  while".
+- **`jev-latest` moves to `jev-1.14.0` "in a week"**, so around 2026-10-21. It had moved by 2026-12-07. `jev-1.13.0`
+  "will be available for a while", and is still listed on the Models page.
 - **Deprecation notice**: 60 days before `jev-1.13.0` is formally deprecated, 30 days for `jev-1.14.0`. A deprecation
   policy is promised but not yet published.
 - 1.14 is "small, subtle improvements to everything", with the largest gain expected in multilingual support.
@@ -230,10 +257,13 @@ From the Jev 1.14 announcement (blog, 2026-10-14):
 
 ## 4. Choosing and writing questions
 
-- **Choice**: one of an unordered known set → maps to code branches. Give the *full* option list (options are cheap),
-  add `other` / `none of the above` when coverage is uncertain. `null` descriptions are fine when names are
-  self-explanatory. Option names and descriptions are both sent to the model. jev-1.13 can lean toward the first
-  option (§8).
+- **Choice**: one of an unordered known set → maps to code branches. Give the *full* option list (options are cheap).
+  When coverage is uncertain, pair the Choice with a **companion Noul** that asks whether any option fits
+  (`patterns/companion-noul.md`): an `other` option "used to be the usual advice", but it competes with the real
+  options for probability, and "in our tests" the Noul "usually works better". `primitives/choice.md` still suggests
+  `other` / `none of the above`, so the docs haven't settled. `null` descriptions are fine when names are
+  self-explanatory. Option names and descriptions are both sent to the model. Jev can lean toward the first option
+  (§8).
 - **Score**: position on a spectrum you can describe in steps → maps to thresholds/ranking. Levels must **describe
   situations, not degrees** ("Broken, but workaround exists", not "moderately severe"). Each level is judged on its own;
   the model doesn't see level numbers or neighbors, so "worse than previous" and numeric-only levels fail (numeric
@@ -294,29 +324,44 @@ evenly.
 - **Box**: reported, with no recommended threshold yet.
 - Low Choice confidence: no clear winner (can be harmless when several options are acceptable). Low Score confidence:
   overlapping levels, multi-dimensional question, or thin state.
-- Three bands: high → act automatically; medium → confirm/flag/gather more; low → don't act (human, clarification,
-  fallback model).
-- **Thresholds scale with risk** per action (examples: floor 0.5–0.6 → human; read-only action OK above floor;
-  destructive action needs >0.85–0.9 or explicit confirmation). Tune on your own data (plot confidence vs accuracy);
-  re-tune when the model version changes.
+- **Gate on probability, not confidence (December rewrite).** The page now splits "the probability of the option your
+  code will act on" into three bands: high → act automatically; medium → confirm/flag/gather more; low → don't act
+  (human, clarification, fallback model). Its example moved from `confidence < 0.5` / `> 0.9` to
+  `p = action.probabilities[action.choice]` with `0.67` / `0.93`. TypeSafe's agent skill puts it as "Confidence is
+  rarely the gate": confidence measures how concentrated the distribution is, not how likely the answer is correct.
+  Keep `confidence` for spotting a Score whose probability is spread across the scale ("Routing by confidence", §7).
+- **Thresholds scale with risk** per action ("Routing by probability": below 0.7 → human; read-only action at 0.7 or
+  more; `approve_transfer` 0.7–0.9 → clarify, above 0.9 → act with confirmation). Noul starting thresholds are 0.7
+  (yes) and 0.3 (no), with the band between as its own outcome. Tune on your own data; re-tune when the model version
+  changes.
 - If you only need the best option, take `choice` — no threshold needed. For statistical logic, use `probabilities`
   directly. Ignore uncertainty on unused speculative branches.
 - Don't transfer a threshold tuned on a Noul to a Choice (or vice versa).
 
 ## 7. Patterns (docs `patterns/`)
 
-| Pattern                  | Idea                                                                                | Example numbers from docs                                                                |
-|--------------------------|-------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------|
-| Speculative fan-out      | All questions in one call, code picks relevant answers                              | bug `score > 1.5 && repro.noul > 0.6` → escalate; `refund.noul > 0.7` → flag             |
-| Confidence-gated routing | Answer = what, confidence = whether to act                                          | `conf < 0.6` → human; `approve_transfer` needs `> 0.85` else confirm                     |
-| Composite scoring        | Atomic Scores ÷ top level, weighted sum                                             | IC = .4 py + .1 lead + .4 arch + .1 general                                              |
-| Intent routing           | Cheap Choice (+ complexity Score) picks deterministic code / specialist LLM / human | `intent.conf < 0.5` → human; complaint with `complexity.score > 1` or conf < 0.5 → human |
+| Pattern                  | Idea                                                                          | Example numbers from docs                                                    |
+|--------------------------|-------------------------------------------------------------------------------|------------------------------------------------------------------------------|
+| Speculative fan-out      | All questions in one call, code picks relevant answers                        | bug `score > 1.5 && repro.noul > 0.6` → escalate; `refund.noul > 0.7` → flag |
+| Screen with a Noul first | One cheap Noul on a small state; run the expensive step only on a clear yes   | yes above 0.7, no below 0.3, between → its own outcome (a quick look)        |
+| Companion Noul           | Pair a Choice with "does any option fit?", use the Choice only on a clear yes | replaces an `other` option (§4)                                              |
+| Routing by confidence    | Score only: send an answer spread across the scale to a person                | severity `confidence < 0.5` → person (3.19 at confidence 0.34)               |
+| Routing by probability   | Higher probability bar for riskier actions                                    | below 0.7 → human; `approve_transfer` 0.7–0.9 → clarify, > 0.9 → act         |
+| Composite scoring        | Atomic Scores ÷ top level, weighted sum                                       | IC = .4 py + .1 lead + .4 arch + .1 general                                  |
+
+The December docs added the screen, companion and probability patterns, narrowed "Confidence-gated routing" (which
+used `conf < 0.6` → human and `approve_transfer > 0.85`) to Score answers, and removed the intent-routing page (a cheap
+Choice, plus a complexity Score, picking deterministic code, a specialist LLM or a human).
 
 Smart-home demo: long speculative question list per utterance (category, domain/room, device, action); a Noul "multiple
 distinct actions?" triggers an LLM to split the request, then each part is re-evaluated; general-chat category falls
 back to a generative LLM.
 
-## 8. Known weaknesses of jev-1.13 (`model-jaggedness/jev-1.13.md`, reviewed 2026-10-02)
+## 8. Known weaknesses (`model-jaggedness.md`)
+
+Until December the page was `model-jaggedness/jev-1.13.md` ("Applies to `jev-1.13`. Last reviewed 2026-10-02"). It is
+now one page about "Jev" in general, linked to `changelog.md`. The nine failure modes, their order and their advice are
+unchanged.
 
 1. **Literal reading** — answers the words, not the intent; state exact conditions, put boundary cases in criteria,
    split interpretations into literal questions.

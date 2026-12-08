@@ -173,7 +173,7 @@ The question definitions themselves are `NoulQuestion`, `ChoiceQuestion`, `Score
 
 TypeSafe's experimental Box question type finds where something is in an image. jev4k supports it, and images in the
 state, instructions and criteria, behind the `@ExperimentalJevImages` opt-in; see [Images](#images). Box needs Jev 1.14
-(`jev-preview` or `jev-1.14.0`).
+(`jev-latest` or `jev-1.14.0`).
 
 ## Defining questions
 
@@ -336,7 +336,7 @@ sends the request as multipart.
 suspend fun findMug(jev: JevApi, bytes: ByteArray) {
     val photo = JevImage.of(bytes)                                   // or JevImage.read(path)
     val result =
-        jev.query(jsonOf(mapOf("photo" to photo)), model = "jev-preview") {
+        jev.query(jsonOf(mapOf("photo" to photo))) {
             attach(photo)                                            // placing an image doesn't send it
             noul("mug_visible", "Is there a coffee mug in `photo`?")
             box("mug", "the coffee mug in `photo`")                  // a Box finds where it is

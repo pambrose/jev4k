@@ -85,7 +85,7 @@ text, use generated references: a user who types a chosen reference into their t
 
 A Box question finds one target and answers with the box around it. Each edge is a fraction, from 0 to 1, of the
 image's height (`top`, `bottom`) or width (`left`, `right`), measured from the top-left corner. A Box always returns a
-box, even when the target isn't there, so ask a Noul in the same request. Box needs Jev 1.14 (`jev-preview` or
+box, even when the target isn't there, so ask a Noul in the same request. Box needs Jev 1.14 (`jev-latest` or
 `jev-1.14.0`).
 
 ```kotlin
@@ -111,7 +111,7 @@ Before sending, jev4k reports every problem at once, as a `JevValidationExceptio
   attaches images
 
 `JevImage.read` doesn't read a file past 16 MiB. The API enforces the rest of its limits, answering with a 400 or a 413:
-each side 256 to 1568 pixels, and 78,400 to 2,458,624 pixels in total, so a 256 × 256 image is too small; all of a
+each side 280 to 1568 pixels, and 78,400 to 2,458,624 pixels in total; all of a
 request's images 32 MiB once the API has processed them, which can make an image larger than the file sent; and the
 whole request 32 MiB once every reference is replaced by its image. Resize and rotate images before sending them; the
 API strips EXIF data and doesn't apply its orientation.
