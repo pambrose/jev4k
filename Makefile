@@ -20,7 +20,7 @@ GRADLE := ./gradlew
 # linuxX64 on x86-64 Linux. linuxArm64 has no test task, so an arm64 Linux host runs none (docker-linux-tests covers
 # both Linux targets on any host). The other hosts' tasks exist everywhere but are skipped, and CI runs each on its
 # own runner. Every task gets --rerun, which re-executes that task alone: --rerun-tasks would also recompile all
-# sixteen targets.
+# fifteen targets.
 HOST_OS := $(shell uname -s)
 HOST_ARCH := $(shell uname -m)
 ifeq ($(HOST_OS),Darwin)

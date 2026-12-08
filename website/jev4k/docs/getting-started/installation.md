@@ -31,7 +31,8 @@ everywhere; only the HTTP engine underneath changes.
 | Node.js  | `js`, `wasmJs`                                   | Js (`fetch`)            |
 
 The Apple targets are `macosArm64`, `iosArm64`, `iosX64`, `iosSimulatorArm64`, `tvosArm64`, `tvosSimulatorArm64`,
-`watchosArm32`, `watchosArm64`, `watchosSimulatorArm64` and `watchosDeviceArm64`.
+`watchosArm64`, `watchosSimulatorArm64` and `watchosDeviceArm64`. Kotlin 2.5.0 no longer compiles for `watchosArm32`,
+so 0.4.2 is the last release with a `jev4k-watchosarm32` artifact.
 
 A few things differ by platform:
 

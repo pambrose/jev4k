@@ -9,9 +9,9 @@ jvm-target = "17"     # bytecode floor: the oldest JDK a consumer can run
 kotest = "6.2.7"
 kover = "0.9.11"
 kotlinx-io = "0.9.3"  # at least the version ktor-io brings (0.9.3 in 3.6.2); Path is in jev4k's public API
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 # KSP versions are independent of Kotlin since 2.3.0; the kotest plugin needs KSP for the non-JVM targets.
-ksp = "2.3.14"
+ksp = "2.3.15"
 maven-publish = "0.37.0"
 ktor = "3.6.2"
 mockk = "1.14.12"

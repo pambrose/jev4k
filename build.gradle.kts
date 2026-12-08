@@ -20,6 +20,7 @@ import org.gradle.api.tasks.testing.logging.TestLogEvent
 import org.gradle.process.ExecOperations
 import org.jetbrains.dokka.gradle.engine.parameters.VisibilityModifier
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
 import org.jetbrains.kotlin.gradle.plugin.mpp.TestExecutable
 import org.jetbrains.kotlin.gradle.targets.js.yarn.YarnPlugin
@@ -175,7 +176,6 @@ kotlin {
     iosSimulatorArm64()
     tvosArm64()
     tvosSimulatorArm64()
-    watchosArm32()
     watchosArm64()
     watchosSimulatorArm64()
     watchosDeviceArm64()
@@ -195,6 +195,17 @@ kotlin {
         // BlockingJev is an expect class (a real one on the JVM, an empty one elsewhere); without this flag every
         // compilation warns that expect/actual classes are in Beta.
         freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
+
+    // Kotlin 2.5.0 turns the return-value checker on, and it flags the tests' deliberate side-effect calls (reading a
+    // request up to its empty line, next() before remove(), runCatching blocks run for their effect), so test
+    // compilations switch it off, as common-utils' do. The library's own code keeps it.
+    targets.configureEach {
+        compilations.configureEach {
+            if (name == KotlinCompilation.TEST_COMPILATION_NAME) {
+                compileTaskProvider.configure { compilerOptions.freeCompilerArgs.add("-Xreturn-value-checker=disable") }
+            }
+        }
     }
 
     sourceSets {

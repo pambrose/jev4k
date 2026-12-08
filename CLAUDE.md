@@ -322,8 +322,9 @@ without them keep compiling.
   `gradle.properties`; the version is always a release number, and `-PoverrideVersion=...` replaces it for snapshots.
 - Kotlin Multiplatform (`kotlin-multiplatform` plugin; `java-library` is incompatible with it). Targets: `jvm`,
   `js { nodejs() }`, `wasmJs { nodejs() }`, `macosArm64`, `iosArm64`, `iosX64`, `iosSimulatorArm64`, `tvosArm64`,
-  `tvosSimulatorArm64`, `watchosArm32`, `watchosArm64`, `watchosSimulatorArm64`, `watchosDeviceArm64`, `linuxX64`,
-  `linuxArm64`, `mingwX64`, the same list as `~/git/common-utils`.
+  `tvosSimulatorArm64`, `watchosArm64`, `watchosSimulatorArm64`, `watchosDeviceArm64`, `linuxX64`, `linuxArm64`,
+  `mingwX64`, the same list as `~/git/common-utils`. Kotlin 2.5.0 dropped `watchosArm32`, which 0.4.2 was the last
+  release to publish.
     - Source sets follow the default hierarchy: `commonMain`, `jvmMain`, `nativeMain` (split into `appleMain`,
       `linuxMain` and `mingwMain` for the engines), and `webMain` for js + wasmJs. Tests are `commonTest` and
       `jvmTest`.
@@ -389,6 +390,11 @@ without them keep compiling.
   source file needs an `@OptIn` for it (the `JsonArrayBuilder.addAll` overloads used in the website examples are the
   current reason). It also carries jev4k's own `com.pambrose.jev4k.ExperimentalJevImages`, which the library and its
   tests use throughout. Opt-in is compile-time only and doesn't propagate to consumers of the published jar.
+- Kotlin 2.5.0 turns the return-value checker on. Each target's `test` compilation passes
+  `-Xreturn-value-checker=disable`, as common-utils' do: the tests call functions for their side effects on purpose
+  (`RawServer` reading a request up to its empty line, `next()` before `remove()`, `runCatching` blocks), which gave
+  only false positives. The library's own code keeps the checker; consume a result that really is meant to be ignored
+  with `val _ = ...`.
 - Detekt (`dev.detekt` 2.0.0-alpha, the line used in the author's other repos) runs as part of `check`, so `make tests`
   lints too.
     - The plain `detekt` task, the one `check` runs, defaults to `src/main` and `src/test`, which no longer exist, so
@@ -423,7 +429,7 @@ without them keep compiling.
       `SIMCTL_CHILD_`.
     - Editing `.env` invalidates the configuration cache, but `jvmTest`'s environment isn't a task input, so an
       up-to-date `jvmTest` won't re-run on its own. `make tests` and `make live-tests` pass `--rerun` to each test task,
-      so they always see the current values. (`--rerun-tasks` would also recompile all sixteen targets.)
+      so they always see the current values. (`--rerun-tasks` would also recompile all fifteen targets.)
 - Dokka (`org.jetbrains.dokka` 2.3.0) builds the KDoc site. `make kdocs` writes it to `build/dokka/html`.
     - The site documents the public and protected API of the main source sets (protected for `JevQuery`'s builders),
       with a tab per platform (common, jvm, native, web). Source sets whose names end in `Test` are suppressed, so no
