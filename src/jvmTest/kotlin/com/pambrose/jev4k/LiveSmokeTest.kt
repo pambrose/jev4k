@@ -82,7 +82,7 @@ class LiveSmokeTest : StringSpec() {
         "an image and a Box question come back as typed answers".liveTest {
             val photo = JevImage.of(redSquarePng())
             JevClient().use { jev ->
-                val r = jev.query(buildJsonObject { put("photo", photo.reference) }, model = "jev-preview") {
+                val r = jev.query(buildJsonObject { put("photo", photo.reference) }) {
                     attach(photo)
                     noul("square", "Is there a red square in `photo`?")
                     box("where", "the red square in `photo`")

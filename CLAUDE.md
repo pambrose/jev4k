@@ -300,7 +300,7 @@ without them keep compiling.
   it doubles as a guard on part of the Java-visible surface: the overloads it calls (the two-argument `qb.noul(...)`,
   `BlockingJev.query` with and without a model, `jevResult` and `jevApiException`), `BlockingJev`'s `@Throws` (it
   catches `InterruptedException`), every millisecond member, the image calls (`JevImage.of`, the vararg `attach`, a Box
-  on `jev-preview`, `copyBytes`), and that `ask(query, state, null)` stays unambiguous next to `askWithImages`. The ABI
+  on `jev-1.14.0`, `copyBytes`), and that `ask(query, state, null)` stays unambiguous next to `askWithImages`. The ABI
   dump in `api/` guards the rest. It doesn't guard `@JvmSynthetic`, because kotlinc marks reified inline functions
   synthetic on its own. `zensical.toml`'s snippet `base_path` includes that folder.
 - **Example files are compiled and linted like any test source, but they aren't tests.** Keep Kotest and MockK out of

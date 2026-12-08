@@ -45,7 +45,8 @@ suspend fun chooseHandler(
     val intent = result[IntentRouting.intent]
     val complexity = result[IntentRouting.complexity]
 
-    if (intent.confidence < 0.5) return Handler.Human
+    // Unsure what the customer wants: a person decides.
+    if (intent.topProbability < 0.7) return Handler.Human
 
     return when (intent.choice) {
         CustomerIntent.ORDER_STATUS -> {

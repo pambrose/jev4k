@@ -28,5 +28,5 @@ how those pieces fit. They're adapted from TypeSafe's documentation and cookbook
    the state, and ask all of its questions together.
 4. **Keep policy in code.** Thresholds, weights and precedence are constants you can review and change without
    new requests.
-5. **Always keep an "unsure" path.** A confidence gate, a middle Score level, or a Noul band sends the ambiguous
+5. **Always keep an "unsure" path.** A probability gate, a middle Score level, or a Noul band sends the ambiguous
    cases to a person or a stronger model.

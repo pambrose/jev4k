@@ -24,16 +24,17 @@ Then pick a handler:
 One intent goes to deterministic code with no LLM at all. Two go to different specialist LLMs, each loaded with
 its own context. Complaints use the complexity Score, and its confidence, to decide between an LLM and a person.
 
-## Confidence-gated routing
+## Routing by probability
 
-The answer says *what*; confidence says *whether to act*. Riskier actions deserve a higher bar:
+The answer says *what*; its probability says *whether to act*. Riskier actions deserve a higher bar:
 
 ```kotlin
 --8<-- "ConfidenceExamples.kt:risk-scaled"
 ```
 
-Checking a balance at 0.6 confidence is fine: at worst, the user hears the wrong screen read out. Approving a
-transfer on the same evidence isn't. See [Confidence & Thresholds](../results/confidence.md).
+Checking a balance at a probability of 0.7 is fine: at worst, the user hears the wrong screen read out. Opening
+a transfer on the same evidence isn't, and even a clear request goes to the user to confirm. See
+[Confidence & Thresholds](../results/confidence.md).
 
 ## Model routing
 

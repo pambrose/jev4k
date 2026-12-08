@@ -17,12 +17,12 @@ suspend fun classifyPath(
     jev: JevApi,
     item: String,
     root: Node,
-    minConfidence: Double = 0.5,
+    minProbability: Double = 0.6,
 ): List<String> {
     val path = mutableListOf<String>()
     var node = root
     while (node.children.isNotEmpty()) {
-        val next = pickChild(jev, item, node, minConfidence) ?: break // stop at the deepest confident ancestor
+        val next = pickChild(jev, item, node, minProbability) ?: break // stop at the deepest ancestor it's sure of
         path += next
         node = node.children.getValue(next)
     }
@@ -33,7 +33,7 @@ private suspend fun pickChild(
     jev: JevApi,
     item: String,
     node: Node,
-    minConfidence: Double,
+    minProbability: Double,
 ): String? {
     node.children.keys.singleOrNull()?.let { return it } // a single child needs no question
     // One option per child, and a Choice takes at most 255: split a wider level into groups in the taxonomy itself.
@@ -45,7 +45,9 @@ private suspend fun pickChild(
                     node.children.forEach { (name, child) -> name means jsonOf(child.children.keys.toList()) }
                 }
             }.choice("child")
-    return level.choice.takeIf { level.confidence >= minConfidence }
+    // Gate on the pick's probability: the number of children changes from level to level, and with it what a
+    // given confidence means.
+    return level.choice.takeIf { level.topProbability >= minProbability }
 }
 // --8<-- [end:taxonomy-walk]
 

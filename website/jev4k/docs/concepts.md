@@ -104,10 +104,11 @@ and the `x-typesafe-request-id` header on the [`JevResult`](results/reading.md).
 | `jev-preview` | The latest release, official or not.      |
 | `jev-1.14.0`  | A pinned version.                         |
 
-Aliases move when TypeSafe ships a new release. On 2026-10-14 TypeSafe released `jev-1.14.0` as `jev-preview`
-and announced that `jev-latest`, then `jev-1.13.0`, would move to it about a week later. `jev-1.13.0` stays
-available for a while, and TypeSafe has said it will give 60 days' notice before deprecating it. If you've tuned
-thresholds against a particular version, pin it by name; see [Making Calls](client/calls.md#choosing-a-model).
+Aliases move when TypeSafe ships a new release. As of December 2026, `jev-latest` and `jev-preview` both point to
+`jev-1.14.0`, released on 2026-10-14: `jev-preview` moves ahead of `jev-latest` only while TypeSafe has a preview
+build out. `jev-1.13.0` is still available, and TypeSafe has said it will give 60 days' notice before deprecating it.
+If you've tuned thresholds against a particular version, pin it by name; see
+[Making Calls](client/calls.md#choosing-a-model).
 
 Jev reads text: strings, JSON objects, and arrays of text. It also reads PNG and JPEG images, and its Box question
 type finds where something is in an image; both are experimental, as [Images & Box](queries/images.md) explains.

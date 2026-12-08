@@ -173,7 +173,7 @@ The question definitions themselves are `NoulQuestion`, `ChoiceQuestion`, `Score
 
 TypeSafe's experimental Box question type finds where something is in an image. jev4k supports it, and images in the
 state, instructions and criteria, behind the `@ExperimentalJevImages` opt-in; see [Images](#images). Box needs Jev 1.14
-(`jev-preview` or `jev-1.14.0`).
+(`jev-latest` or `jev-1.14.0`).
 
 ## Defining questions
 
@@ -336,7 +336,7 @@ sends the request as multipart.
 suspend fun findMug(jev: JevApi, bytes: ByteArray) {
     val photo = JevImage.of(bytes)                                   // or JevImage.read(path)
     val result =
-        jev.query(jsonOf(mapOf("photo" to photo)), model = "jev-preview") {
+        jev.query(jsonOf(mapOf("photo" to photo))) {
             attach(photo)                                            // placing an image doesn't send it
             noul("mug_visible", "Is there a coffee mug in `photo`?")
             box("mug", "the coffee mug in `photo`")                  // a Box finds where it is
@@ -389,18 +389,22 @@ A missing or malformed answer from the server throws `JevResponseValidationExcep
 `answers.urgent.noul`. A missing answer, and a Box whose edges are out of range or out of order, fail only when they're
 read, so the other answers, such as the Noul paired with a Box, can still be read.
 
-**Gate on confidence where it matters.** Choose thresholds per action, tuned on your own data. A read-only action can go
-ahead at lower confidence than a destructive one:
+**Gate on probability where it matters.** Choose thresholds per action, tuned on your own data. `topProbability` is
+the probability that the chosen option is right, and a read-only action can go ahead on a lower one than a destructive
+one:
 
 ```kotlin
 val action = result[Intent.action]
 when {
-    action.confidence < 0.6 -> routeToHuman()
+    action.topProbability < 0.7 -> routeToHuman()
     action.choice == Action.CHECK_BALANCE -> showBalance()
-    action.choice == Action.APPROVE_TRANSFER && action.confidence > 0.85 -> approve()
-    else -> askUserToConfirm()
+    action.choice == Action.APPROVE_TRANSFER && action.topProbability > 0.9 -> showTransferToConfirm()
+    else -> askWhatTheyMeant()
 }
 ```
+
+`confidence` measures how concentrated the probabilities are instead; it suits spotting a Score spread across distant
+levels. See [Confidence & Thresholds](https://jev4k.com/results/confidence/).
 
 ## Client and configuration
 

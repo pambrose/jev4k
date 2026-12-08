@@ -8,14 +8,16 @@ import com.pambrose.jev4k.ask
 
 fun confidenceBands(team: ChoiceAnswer<Team>) {
     // --8<-- [start:bands]
+    // The probability that the chosen team is the right one.
+    val p = team.topProbability
     when {
         // High: act automatically.
-        team.confidence >= 0.8 -> routeTo(team.choice.name, "auto")
+        p >= 0.9 -> routeTo(team.choice.name, "auto")
 
         // Medium: act, but flag the case for a second look.
-        team.confidence >= 0.5 -> routeTo(team.choice.name, "flag for review")
+        p >= 0.67 -> routeTo(team.choice.name, "flag for review")
 
-        // Low: don't act on a guess.
+        // Low: wrong at least one time in three, so don't act on a guess.
         else -> routeTo("triage", "human decides")
     }
     // --8<-- [end:bands]
@@ -27,6 +29,8 @@ enum class BankAction(
 ) : JevOption {
     CHECK_BALANCE("Check the balance of an account"),
     APPROVE_TRANSFER("Approve the pending transfer request"),
+
+    // A catch-all keeps the example short; a companion Noul usually works better (see Writing Good Questions).
     OTHER("Something else"),
 }
 
@@ -40,16 +44,18 @@ suspend fun handleVoiceCommand(
     utterance: String,
 ): String {
     val action = jev.ask(VoiceCommand, state = utterance)[VoiceCommand.action]
+    // The probability that the chosen action is the one the user asked for.
+    val p = action.topProbability
     return when {
-        action.confidence < 0.6 -> "route to a support agent"
+        p < 0.7 -> "route to a support agent"
 
         // Cheap to get wrong: the floor is enough.
         action.choice == BankAction.CHECK_BALANCE -> "read the balance"
 
-        // Costly to get wrong: act alone only when very sure.
-        action.choice == BankAction.APPROVE_TRANSFER && action.confidence > 0.85 -> "approve the transfer"
+        // Costly to get wrong: open the transfer only when very sure, and still have the user confirm it.
+        action.choice == BankAction.APPROVE_TRANSFER && p > 0.9 -> "show the transfer for the user to confirm"
 
-        action.choice == BankAction.APPROVE_TRANSFER -> "ask the user to confirm first"
+        action.choice == BankAction.APPROVE_TRANSFER -> "ask the user what they meant"
 
         else -> "route to a support agent"
     }
@@ -85,5 +91,5 @@ suspend fun classify(
 
 // --8<-- [start:weakest-link]
 // A decision built from several answers is only as sure as its least certain part.
-fun combinedConfidence(vararg parts: ChoiceAnswer<*>): Double = parts.minOf { it.confidence }
+fun weakestProbability(vararg parts: ChoiceAnswer<*>): Double = parts.minOf { it.topProbability }
 // --8<-- [end:weakest-link]
