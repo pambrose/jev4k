@@ -7,7 +7,7 @@ icon: lucide/network
 ## Small and medium option sets
 
 One Choice handles up to 255 options, reliably up to about 240. For most classification tasks, a single Choice
-plus a confidence gate is all you need; see [Choice](../questions/choice.md#many-options) and the
+plus a probability gate is all you need; see [Choice](../questions/choice.md#many-options) and the
 [parent-label fallback](../results/confidence.md#falling-back-to-a-coarser-answer).
 
 ## Walking a taxonomy

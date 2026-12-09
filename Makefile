@@ -308,9 +308,20 @@ publish-maven-central: _require-version _require-macos _check-promotable _check-
 # the commit tagged VERSION, whichever commit is checked out. The push is never forced, so a master that moved since the
 # publish is refused, not overwritten; master's protection doesn't bind admins, so its owner's push goes through. A
 # hotfix, released from master, has nothing to push.
+# The tag must be on origin and name the same commit there, since the javadoc jars' source links open tree/VERSION. The
+# ls-remote asks for both names because only an annotated tag's peeled ^{} line names its commit; a lightweight tag has
+# just the one line.
 release-promote: _require-version  ## Fast-forward master to the release tagged VERSION (after the tag is pushed)
 	@tagged=$$(git rev-parse -q --verify "refs/tags/$(VERSION)^{commit}") \
 		|| { echo "ERROR: there's no tag $(VERSION); tag the published commit first" >&2; exit 1; }; \
+	remote=$$(git ls-remote --tags origin "refs/tags/$(VERSION)" "refs/tags/$(VERSION)^{}") || exit 1; \
+	pushed=$$(printf '%s\n' "$$remote" \
+		| awk '{ sha = $$1 } $$2 ~ /\^\{\}$$/ { peeled = $$1 } END { print (peeled != "" ? peeled : sha) }'); \
+	[ -n "$$pushed" ] \
+		|| { echo "ERROR: origin has no tag $(VERSION); push it first: git push origin $(VERSION)" >&2; exit 1; }; \
+	[ "$$pushed" = "$$tagged" ] \
+		|| { echo "ERROR: origin's tag $(VERSION) names $$pushed, but the local one names $$tagged;" \
+			"find out which is the published commit before promoting" >&2; exit 1; }; \
 	git fetch -q origin $(RELEASE_BRANCH) $(RELEASED_BRANCH) || exit 1; \
 	{ git merge-base --is-ancestor "$$tagged" origin/$(RELEASE_BRANCH) \
 		|| git merge-base --is-ancestor "$$tagged" origin/$(RELEASED_BRANCH); } \

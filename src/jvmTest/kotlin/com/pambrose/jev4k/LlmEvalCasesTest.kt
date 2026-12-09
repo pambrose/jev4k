@@ -33,6 +33,10 @@ class LlmEvalCasesTest : StringSpec() {
 
     private fun type(grader: File): String? = GRADER_TYPE.find(grader.readText())?.groupValues?.get(1)
 
+    // The skill indicator: a tool_used grader for the Skill tool, not any grader that mentions it.
+    private fun isSkillIndicator(grader: File): Boolean =
+        type(grader) == "tool_used" && SKILL_TOOL.containsMatchIn(grader.readText())
+
     private fun label(grader: File): String = "${grader.parentFile.parentFile.name}/${grader.name}"
 
     init {
@@ -42,7 +46,7 @@ class LlmEvalCasesTest : StringSpec() {
                 .filterNot { dir ->
                     dir.resolve("prompt.md").isFile &&
                         graders(dir).any { type(it) == "llm" } &&
-                        graders(dir).any { "tool: Skill" in it.readText() }
+                        graders(dir).any(::isSkillIndicator)
                 }.map { it.name }
                 .shouldBeEmpty()
         }
@@ -74,6 +78,7 @@ class LlmEvalCasesTest : StringSpec() {
         private const val API_DUMP = "api/jev4k.api"
         private const val FACADE = "Kt"
         private val GRADER_TYPE = Regex("""(?m)^type:\s*(\S+)""")
+        private val SKILL_TOOL = Regex("""(?m)^tool:\s*Skill\s*$""")
         private val GRADER_TYPES = setOf("file_exists", "regex", "llm", "baseline", "tool_used", "tool_order")
 
         // A public class or interface of jev4k's package in the JVM ABI dump, and a name of more than one word.

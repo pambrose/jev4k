@@ -36,4 +36,5 @@ use [`skills/jev4k`](skills/jev4k/) as it is: copy the directory to where the as
 ## Evals
 
 [`evals/`](evals/) holds the cases `make llm-evals` runs, with the skill and without it, through `claude plugin eval`.
-They run Claude Code at a cost, so CI doesn't run them; [`docs/llm-evals.md`](../../docs/llm-evals.md) describes them.
+They run Claude Code at a cost, so CI doesn't run them;
+[`docs/llm-evals.md`](https://github.com/pambrose/jev4k/blob/master/docs/llm-evals.md) describes them.

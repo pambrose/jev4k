@@ -44,8 +44,8 @@ and the docs follow TypeSafe's December guidance. Everything else below is build
 - Pull requests go to a new `develop` branch, and `master`, the default branch GitHub shows visitors, holds the last
   release, so the README's install lines and the files the docs site links to never name a version Maven Central
   doesn't serve. Once Central serves a release and its tag is pushed, `make release-promote` fast-forwards `master` to
-  it, before the GitHub release deploys the site, and `make publish-maven-central` refuses a commit `master` couldn't
-  fast-forward to. CI, the docs build and zizmor run on pushes to both branches, Dependabot's updates go to `develop`,
+  it, before the GitHub release deploys the site (refusing a tag origin doesn't have, or has on another commit), and
+  `make publish-maven-central` refuses a commit `master` couldn't fast-forward to. CI, the docs build and zizmor run on pushes to both branches, Dependabot's updates go to `develop`,
   the docs site's edit links open `develop`'s pages, and a new `Base Branch` check fails a pull request into `master`
   that isn't from a `hotfix/` branch. The release checklist's new Hotfixes section has the path for a fix the last
   release can't wait for, and the Branches section of `AGENTS.md` (then `CLAUDE.md`) has the rules. The README's
@@ -55,9 +55,9 @@ and the docs follow TypeSafe's December guidance. Everything else below is build
   was 256), and `HotDogPhotosTest` holds the example's photos to it. jev4k still leaves pixel sizes to the API, which
   rejects a smaller image with a 400.
 - Box examples and docs name `jev-latest`, which TypeSafe has since moved to Jev 1.14, instead of `jev-preview`, which
-  TypeSafe defines as the newest release, official or not. The README's and the Images page's Box
-  examples use the default model, the Java example pins `jev-1.14.0`, and the `BoxQuestion` KDoc says "Box needs Jev
-  1.14 (`jev-latest` or `jev-1.14.0`)". The Concepts page says both aliases point to `jev-1.14.0` for now.
+  TypeSafe defines as the newest release, official or not. The README's and the Images page's Box examples use the
+  default model, the Java example and the live Box test pin `jev-1.14.0`, and the `BoxQuestion` KDoc says "Box needs
+  Jev 1.14 (`jev-latest` or `jev-1.14.0`)". The Concepts page says both aliases point to `jev-1.14.0` for now.
 - The cached TypeSafe docs notes in `jev-docs/` are refreshed to 2026-12-07: the OpenAPI-generated API reference,
   optional `instructions` in the spec, the 280-pixel image minimum, probability-first gating, the new patterns, Python
   SDK 0.7.6, and notes on the 11 cookbooks the site gained. `docs/api-check-2026-12-07.md` records the check.
@@ -66,7 +66,9 @@ and the docs follow TypeSafe's December guidance. Everything else below is build
   to put a threshold on" section, and the bands and risk-scaled examples), the Routing page's intent router and its
   "Routing by probability" section (formerly "Confidence-gated routing"), and the taxonomy walk, whose option count
   changes from level to level. Examples that reproduce TypeSafe cookbooks still gating on `confidence` keep it, as do
-  the checks on how spread a Score is.
+  the checks on how spread a Score is. The `ChoiceAnswer` KDoc, the Confidence page and the README's testing section
+  say that a hand-written body without `probabilities` gives a `topProbability` of 0.0, and the README's mocked
+  Choice now carries them.
 - The Choice page and Writing Good Questions lead with a companion Noul for inputs no option fits, which TypeSafe
   found usually works better than an `other` option. An explicit `none` option is kept for when "none of these" is an
   answer in its own right.

@@ -202,10 +202,10 @@ Then:
   exists, and open the lines that were published, since the tag is the commit they were built from.
 
 - [ ] `make release-promote` — fast-forwards `master` to the tagged commit, so GitHub shows visitors the release
-  Central now serves. It pushes the tag's commit, whatever is checked out, and never forces: it refuses a tag that
-  isn't on `develop` or `master`, and a `master` that has commits the release lacks (an unmerged hotfix). `master`'s
-  protection doesn't bind admins, so the owner's push goes through. Do this before the GitHub release, whose docs
-  deploy links to files on `master` (the release notes, for one).
+  Central now serves. It pushes the tag's commit, whatever is checked out, and never forces: it refuses a tag origin
+  doesn't have or has on another commit, a tag that isn't on `develop` or `master`, and a `master` that has commits the
+  release lacks (an unmerged hotfix). `master`'s protection doesn't bind admins, so the owner's push goes through. Do
+  this before the GitHub release, whose docs deploy links to files on `master` (the release notes, for one).
 
 - [ ] Create the release with the `v`-prefixed title and the notes for this version:
 

@@ -507,11 +507,12 @@ tasks.named<Test>("jvmTest") {
 
     // AgentSkillTest, LlmEvalCasesTest and LlmsTxtTest read these from the project directory: the coding-agent plugin
     // (but not the results its evals write), its marketplace, the docs pages and llms.txt, the snippet paths in
-    // zensical.toml, and the examples the skill's code blocks are taken from, comments and .txt files included.
-    // Declaring them reruns the tests when one changes.
+    // zensical.toml, the examples the skill's code blocks are taken from, comments and .txt files included, and the
+    // JVM ABI dump, whose type names no eval prompt may use. Declaring them reruns the tests when one changes.
     inputs
         .files(
             ".claude-plugin/marketplace.json",
+            "api/jev4k.api",
             "website/jev4k/zensical.toml",
             fileTree("plugins") { exclude("**/evals/results/**") },
             fileTree("website/jev4k/docs") { include("**/*.md", "llms.txt") },

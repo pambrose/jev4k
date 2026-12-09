@@ -666,15 +666,19 @@ Depend on the `JevApi` interface rather than `JevClient`. `query` and `ask` are 
 `JevApi.evaluate`, so a mock of that one method covers them all.
 
 Build the result the mock returns with `jevResult`, which runs a response body through the same mapping the
-client uses, so a recorded response replays exactly as it arrived. `jevApiException` does the same for the
-error path:
+client uses, so a recorded response replays exactly as it arrived; `jevApiException` does the same for the error
+path. A hand-written body needs every field the code reads: reading a Choice or a Score without its `confidence`
+fails, and a Choice without `probabilities` has a `topProbability` of 0.0:
 
 ```kotlin
 suspend fun route(jev: JevApi, ticket: Ticket): Team = jev.ask(Triage, state = ticket)[Triage.team].choice
 
 val jev = mockk<JevApi>()
-coEvery { jev.evaluate(any(), any(), any()) } returns
-    jevResult("""{"answers":{"team":{"type":"choice","choice":"TECHNICAL","confidence":0.9}}}""", Triage.questions)
+val body = """
+    {"answers":{"team":{"type":"choice","choice":"TECHNICAL","confidence":0.9,
+      "probabilities":{"BILLING":0.04,"TECHNICAL":0.93,"SALES":0.03}}}}
+"""
+coEvery { jev.evaluate(any(), any(), any()) } returns jevResult(body, Triage.questions)
 route(jev, ticket) shouldBe Team.TECHNICAL
 
 // The same for error handling: 429 gives a JevRateLimitException, 401 a JevAuthenticationException, and so on.

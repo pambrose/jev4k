@@ -101,7 +101,10 @@ class ConsumerTest : StringSpec() {
         "a class that depends on JevApi can be tested with a mock that answers with jevResult" {
             // --8<-- [start:mock-jev-api]
             val jev = mockk<JevApi>()
-            val body = """{"answers":{"team":{"type":"choice","choice":"TECHNICAL","confidence":0.9}}}"""
+            val body = """
+                {"answers":{"team":{"type":"choice","choice":"TECHNICAL","confidence":0.9,
+                  "probabilities":{"BILLING":0.04,"TECHNICAL":0.93,"SALES":0.03}}}}
+            """
             // secondArg() is the QuestionSet the code sent, so the result answers its handles.
             coEvery { jev.evaluate(any(), any(), any()) } answers { jevResult(body, secondArg()) }
 

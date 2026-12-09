@@ -47,18 +47,25 @@ enum class NoulBand { NO, UNCERTAIN, YES }
  * nothing else: it rescales that probability so that an even split across the options is 0 and certainty is 1. A
  * close runner-up therefore shows only in [probabilities][ChoiceAnswer.probabilities]; compare the top two entries of
  * [ranked][ChoiceAnswer.ranked] to catch a near-tie.
+ *
+ * The API sends the probability of every option. A body without `probabilities`, such as a hand-written test body,
+ * leaves the map empty, so [topProbability][ChoiceAnswer.topProbability] reads 0.0 and a gate on it never passes.
  */
 data class ChoiceAnswer<K : Any>(
     val choice: K,
     val probabilities: Map<K, Double>,
     val confidence: Double,
 ) : Answer {
-    /** The largest probability of any option. */
+    /**
+     * The largest probability of any option: the probability that [choice] is right, which is what to gate a decision
+     * on. 0.0 when [probabilities] is empty.
+     */
     val topProbability: Double get() = probabilities.values.maxOrNull() ?: 0.0
 
+    /** The probability of [option], or 0.0 when [probabilities] has none for it. */
     fun probability(option: K): Double = probabilities[option] ?: 0.0
 
-    /** Options from most to least likely. */
+    /** Options from most to least likely; empty when [probabilities] is. */
     fun ranked(): List<Pair<K, Double>> = probabilities.entries.sortedByDescending { it.value }.map { it.toPair() }
 }
 
