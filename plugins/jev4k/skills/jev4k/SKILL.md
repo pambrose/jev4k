@@ -15,7 +15,7 @@ license: Apache-2.0
 jev4k is a Kotlin Multiplatform DSL and client for TypeSafe's Jev model. Code describes a state (text, JSON, images)
 and typed questions about it; Jev answers each with calibrated probabilities, and jev4k returns them as typed answers.
 This skill covers jev4k's API. For what to ask (designing the state, the questions, their criteria and the
-thresholds), use TypeSafe's own skill, `typesafe-ai`, if it's installed, or https://docs.typesafe.ai/llms.txt, and
+thresholds), use TypeSafe's own skill, `typesafe-ai`, if it's installed, or <https://docs.typesafe.ai/llms.txt>, and
 jev4k's [Writing Good Questions](https://jev4k.com/guides/best-practices/).
 
 ## Add the Dependency

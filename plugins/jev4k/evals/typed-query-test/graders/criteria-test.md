@@ -7,6 +7,7 @@ The file is a unit test of a Kotlin `EmailClassifier` that uses jev4k, a client 
 `JevApi` interface, with a typed query whose Choice takes its options from the enum `EmailKind`.
 
 PASS if all of these hold:
+
 - It never calls the live API and needs no API key: it passes the classifier a MockK mock of `JevApi` (or another fake
   implementation) whose `evaluate` returns results built with jev4k's `jevResult`.
 - It checks a confident answer, which `classify` returns as the kind, and an unsure one, for which it returns null.

@@ -7,6 +7,7 @@ The file is the source of a Kotlin function that uses jev4k, a client for TypeSa
 in a photo with a Box question.
 
 PASS if all of these hold:
+
 - It opts in to jev4k's experimental images with `@OptIn(ExperimentalJevImages::class)`.
 - It reads the photo as a `JevImage` (`JevImage.read(...)` or `JevImage.of(bytes)`), places its reference in the state
   or in a question, and attaches it to the request with `attach(...)`.

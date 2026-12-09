@@ -7,6 +7,7 @@ The file is the source of a Kotlin function that uses jev4k, a client for TypeSa
 message: whether it is urgent, and which of three teams (billing, technical, sales) should take it.
 
 PASS if all of these hold:
+
 - It asks both questions in one request: a Noul (a yes/no question, read as the probability of yes) for urgency and a
   Choice among the three teams, through `query { }` on a `JevClient` or `JevApi`, or a `JevQuery` passed to `ask`.
 - `urgent` is true above an upper threshold and false below a lower one, with the two different (such as 0.7 and 0.3,
