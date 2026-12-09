@@ -12,7 +12,7 @@ writing tests, which a user's coding agent follows. The marketplace serves `mast
 Every issue has a number. When one is fixed, tick its box in the summary and in the plan, and update the count
 below in the same change.
 
-**Status: 5 of 10 fixed.** No high, 2 medium, 1 low, 7 nit.
+**Status: 6 of 10 fixed.** No high, 2 medium, 1 low, 7 nit.
 
 ## Summary
 
@@ -37,7 +37,7 @@ below in the same change.
 - [ ] [#7](#issue-7) `LlmEvalCasesTest`'s skill-indicator check accepts any grader containing `tool: Skill`, not only a
   `tool_used` one
 - [ ] [#8](#issue-8) `AgentSkillTest.frontMatter()` crashes without a closing `---` and understands only `>-` folding
-- [ ] [#9](#issue-9) `make release-promote` checks the tag locally, not that origin has it
+- [x] [#9](#issue-9) `make release-promote` checks the tag locally, not that origin has it
 - [x] [#10](#issue-10) The plugin README links to `../../docs/llm-evals.md`, outside the plugin directory
 
 ## Plan: order and grouping of fixes
@@ -61,8 +61,8 @@ box here and in the summary in the same change, and tick a group's box once all 
 
 ### Before promoting 0.5.0
 
-- [ ] **2. Check the tag on origin before moving `master`.**
-  - [ ] [#9](#issue-9) Compare the local tag's commit with `git ls-remote origin refs/tags/$(VERSION)^{}` and refuse
+- [x] **2. Check the tag on origin before moving `master`.** Folded into group 1's pull request (#40).
+  - [x] [#9](#issue-9) Compare the local tag's commit with `git ls-remote origin refs/tags/$(VERSION)^{}` and refuse
     on a missing or different one
 
 ### Any time

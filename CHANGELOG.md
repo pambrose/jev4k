@@ -44,8 +44,8 @@ and the docs follow TypeSafe's December guidance. Everything else below is build
 - Pull requests go to a new `develop` branch, and `master`, the default branch GitHub shows visitors, holds the last
   release, so the README's install lines and the files the docs site links to never name a version Maven Central
   doesn't serve. Once Central serves a release and its tag is pushed, `make release-promote` fast-forwards `master` to
-  it, before the GitHub release deploys the site, and `make publish-maven-central` refuses a commit `master` couldn't
-  fast-forward to. CI, the docs build and zizmor run on pushes to both branches, Dependabot's updates go to `develop`,
+  it, before the GitHub release deploys the site (refusing a tag origin doesn't have, or has on another commit), and
+  `make publish-maven-central` refuses a commit `master` couldn't fast-forward to. CI, the docs build and zizmor run on pushes to both branches, Dependabot's updates go to `develop`,
   the docs site's edit links open `develop`'s pages, and a new `Base Branch` check fails a pull request into `master`
   that isn't from a `hotfix/` branch. The release checklist's new Hotfixes section has the path for a fix the last
   release can't wait for, and the Branches section of `AGENTS.md` (then `CLAUDE.md`) has the rules. The README's
