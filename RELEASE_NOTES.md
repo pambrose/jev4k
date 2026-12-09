@@ -43,7 +43,7 @@ option fits, Box examples use `jev-latest`, which is now Jev 1.14, and the Image
 side, 280 pixels. Pull requests now go to a `develop` branch, and `master` holds the last release, so the README on
 GitHub never names a version Maven Central doesn't serve. The changelog lists each change.
 
-**Full Changelog**: https://github.com/pambrose/jev4k/compare/0.4.2...0.5.0
+**Full Changelog**: <https://github.com/pambrose/jev4k/compare/0.4.2...0.5.0>
 
 ## v0.4.2 — 2026-11-30
 
