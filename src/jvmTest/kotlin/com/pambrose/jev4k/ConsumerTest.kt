@@ -8,8 +8,9 @@ import io.mockk.coVerify
 import io.mockk.confirmVerified
 import io.mockk.mockk
 import kotlinx.serialization.json.jsonObject
-import kotlin.time.Duration.Companion.seconds
 import io.kotest.matchers.string.shouldContain
+import website.TicketRouter
+import kotlin.time.Duration.Companion.seconds
 
 /** Application code that depends only on [JevApi], so it can be unit-tested with a mock. */
 private suspend fun routeTicket(
@@ -94,6 +95,22 @@ class ConsumerTest : StringSpec() {
             }
             shouldThrow<IllegalArgumentException> { urgency(fixed, "The payouts failed again.") }
                 .message shouldContain "through a different handle"
+        }
+
+        // The idiom the jev4k skill shows a coding assistant: TicketRouter is the website's testable example.
+        "a class that depends on JevApi can be tested with a mock that answers with jevResult" {
+            // --8<-- [start:mock-jev-api]
+            val jev = mockk<JevApi>()
+            val body = """{"answers":{"team":{"type":"choice","choice":"TECHNICAL","confidence":0.9}}}"""
+            // secondArg() is the QuestionSet the code sent, so the result answers its handles.
+            coEvery { jev.evaluate(any(), any(), any()) } answers { jevResult(body, secondArg()) }
+
+            TicketRouter(jev).queueFor("The app crashes when I log in.") shouldBe "engineering"
+
+            // The error path: 429 gives a JevRateLimitException, 401 a JevAuthenticationException, and so on.
+            coEvery { jev.evaluate(any(), any(), any()) } throws jevApiException(429, retryAfter = 2.seconds)
+            shouldThrow<JevRateLimitException> { TicketRouter(jev).queueFor("The app crashes when I log in.") }
+            // --8<-- [end:mock-jev-api]
         }
 
         "jevResult checks the body as the client does, so a garbled response can be simulated" {

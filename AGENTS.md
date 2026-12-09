@@ -1,7 +1,7 @@
 # AGENTS.md
 
-This file provides guidance to coding agents, such as Claude Code, when working with code in this repository.
-`CLAUDE.md` imports it, since Claude Code reads that file rather than this one.
+This file provides guidance to coding agents, such as Claude Code and Codex, when working with code in this
+repository. Claude Code reads it when a project has no `CLAUDE.md`, so this repository has none.
 
 ## Project
 
@@ -98,8 +98,8 @@ without them keep compiling.
     - `evaluate` runs `imageRequestProblems` (references matched as the API does, as plain text in string values, never
       keys; a hand-built `extraBody["assets"]`'s keys count as attached), adds `TypeSafe-Danger-Zone-Images: true` as a
       built-in header (for a hand-built `extraBody["assets"]` too), and sends a request with images as
-      `MultiPartFormDataContent`: a `request` part with the JSON and a generated `assets` map, then `image-0`, … with a
-      filename (Ktor quotes each part name). Without images the request is the same `TextContent` as before.
+      `MultiPartFormDataContent`: a `request` part with the JSON and a generated `assets` map, then `image-0`, …
+      with a filename (Ktor quotes each part name). Without images the request is the same `TextContent` as before.
     - `BoxQuestion`/`BoxAnswer` are the fourth question and answer types. The mapper requires four finite edges;
       `decodeBox` checks them in 0..1 with `left < right` and `top < bottom` (and the confidence in 0..1) when the Box
       is read, through `box(id)`, a handle or `boxes`, so one bad Box doesn't take the paired Noul down with it.
@@ -317,6 +317,53 @@ without them keep compiling.
   `cd website/jev4k && uv run zensical build --clean --strict`. The build must report "No issues found"; `--strict`
   turns warnings, such as a link to a missing anchor, into failures, as CI's `docs` check does.
 
+## Coding agents
+
+- **The jev4k plugin is for users, not for this repository.** `.claude-plugin/marketplace.json` makes the repository a
+  Claude Code marketplace listing one plugin, `plugins/jev4k`. Its skill (`plugins/jev4k/skills/jev4k`: `SKILL.md` and
+  `references/`) teaches a user's coding agent to write and test code with jev4k. The plugin sits in a subdirectory so
+  a user's plugin cache doesn't copy the whole repository. Users install it with
+  `/plugin install jev4k --marketplace pambrose/jev4k`, and the marketplace reads `master`, so it serves the last
+  release's skill, as the README does.
+- **The skill covers jev4k's API only.** Designing questions is the subject of TypeSafe's `typesafe-ai` skill, which the
+  skill points to; keep the two from repeating each other. When jev4k's API or the docs' guidance changes (a threshold,
+  a model, a coordinate), update the skill's Rules with it.
+- **Its code blocks are snippet sections.** Each fenced block in a skill file follows a `<!-- snippet: File:section -->`
+  comment naming a section of compiled code, found from the snippet base paths `zensical.toml` gives the site
+  (`src/jvmTest/kotlin/website`, `src/jvmTest/java/website`, the repository root), and must equal it. `ConsumerTest`'s
+  `mock-jev-api` section comes from a spec, since the website examples stay free of MockK. When an example changes,
+  copy its section into the block.
+- **`AgentSkillTest` checks the skill** with the JVM tests: every block against its section, every `jev4k.com` link
+  against a page and its heading anchor (slugged as Zensical does, in `SitePages`), every link to the skill's own files,
+  the front matter's limits (the name is the directory's, the description at most 1024 characters, `SKILL.md` at most
+  500 lines), the marketplace entry, and that `plugin.json`'s `version` names the release the dependency snippets in
+  `GettingStarted.txt` do. Step 3 of the release checklist bumps them together; `gradle.properties` can move ahead to
+  the next version without breaking it. `jvmTest` declares the plugin, the docs' pages, `zensical.toml` and
+  `src/jvmTest` as inputs, so editing any of them reruns it. `SitePages` holds what the three specs share.
+- **Evals cost money and run only by hand.** `make llm-evals` runs `claude plugin eval` on the cases in
+  `plugins/jev4k/evals`, with the plugin and without it, and `docs/llm-evals.md` describes them and records each pass.
+  Results go to `plugins/jev4k/evals/results/`, which git ignores. `LlmEvalCasesTest` checks that each case has a
+  prompt, an `llm` judge and a `tool_used` Skill grader, that no prompt names the skill, the site, a coordinate or an
+  API name (every public type of more than one word in `api/jev4k.api` counts), and that no grader names a release.
+- **`claude plugin validate . --strict`** checks the marketplace, and `claude plugin validate plugins/jev4k --strict`
+  the plugin. Its one warning, a missing icon, concerns only Anthropic's plugin directory.
+- **The docs for agents** are `llms.txt`, the Using a Coding Agent page (`getting-started/coding-agents.md`), and that
+  page's block for an app's `AGENTS.md` (`CodingAgent.txt:agents-md`), which `LlmsTxtTest` holds to a section heading,
+  no fence, absolute links and no version.
+- **This repository's own agent setup** is this file, which Claude Code reads because there is no `CLAUDE.md`;
+  `.claude/settings.json`, which makes Claude Code ask before the Makefile targets and Gradle tasks that publish, push
+  to `master`, spend API tokens or run Claude Code, whatever flags come before them, and keeps it from reading `.env`;
+  and the Agent tooling section of `.gitignore`. Its `ask` rules hold in bypass-permissions mode too, as a headless run
+  of Claude Code 2.1.339 showed. A session started before `.claude/` existed doesn't load the file.
+- **What spends money or reaches outside the repository**, so an agent runs it only when asked:
+    - `make live-tests`, `make example` and `make hotdog-example` call the live API with `TYPESAFE_API_KEY`, and
+      `make all-tests` runs `live-tests` by itself whenever a key is in the environment or `.env`.
+    - `JEV4K_LIVE=1` turns the live specs on in any test run. Never put it in `.env` (`.env.example` says so), where it
+      would make every `make tests` spend tokens.
+    - `make llm-evals` runs Claude Code on every eval case, twice over.
+    - `make publish-snapshot` and `make publish-maven-central` upload to Maven Central, and `make release-promote`
+      pushes to `master`.
+
 ## Build
 
 - Gradle 9.9.3 via the wrapper, single module (`rootProject.name = "jev4k"`). `group` and `version` live in
@@ -336,7 +383,7 @@ without them keep compiling.
       (iosX64's off an Intel Mac, mingwX64's off Windows) have their test KSP, compile and link tasks disabled, so
       `check` doesn't build them; the Linux ones are kept for `docker-linux-tests`.
     - The User-Agent version is compiled in: a configuration-cache-safe `generateBuildInfo` task writes
-      `internal const val JEV4K_VERSION` into `build/generated/buildinfo`, a `commonMain` source directory.
+      `internal const val JEV4K_VERSION` into `build/generated/buildinfo/kotlin`, a `commonMain` source directory.
     - The JS toolchains' lockfiles live in `kotlin-js-store/` and are committed (`.gitignore` negates the global
       `*.lock` ignore for them). The `yarnResolutions` map in `build.gradle.kts` pins patched versions of vulnerable
       transitive npm packages, as in common-utils; after changing it, delete `build/js/package.json` and
@@ -346,7 +393,8 @@ without them keep compiling.
       common-utils. 0.1.0 was published as `com.pambrose:jev4k`, and nothing newer goes there. The group is also
       part of the klib's unique name, which `api/jev4k.klib.api` records.
     - `com.pambrose.jev4k:jev4k` is the root module, which Gradle resolves per target; the JVM jar is `jev4k-jvm`,
-      which is what Maven consumers name. Every other target gets its own artifact (`jev4k-js`, `jev4k-macosarm64`, …).
+      which is what Maven consumers name. Every other target gets its own artifact (`jev4k-js`,
+      `jev4k-macosarm64`, …).
     - Releases are published from a Mac, the only host that links and tests the Apple targets as well as compiling
       them; the publishing Makefile targets refuse to run elsewhere. The release checklist publishes after the release
       PR merges into `develop`, from its squash commit, tags that commit once Central serves it, and fast-forwards
@@ -540,15 +588,19 @@ make native-tests                                     # macOS + iOS/tvOS/watchOS
 make docker-linux-tests                               # linuxX64 + linuxArm64 tests in Docker containers (needs Docker)
 make platform-tests                                   # jvm + js + native + docker-linux tests; no lint or ABI check
 make test-jdk JDK=17                                  # run the JVM tests on one JDK, as CI's matrix does
-make all-tests                                        # tests + the JDK matrix + coverage floors + Docker Linux + live tests
+make all-tests                                        # tests + JDK matrix + coverage floors + Docker Linux + live tests
 make lint                                             # kotlinter (lintKotlin) + detekt
 make kdocs                                            # Dokka HTML site in build/dokka/html
 make coverage-open                                    # Kover HTML coverage report, opened in a browser
 make coverage-verify                                  # check coverage against the line and branch floors
 make site                                             # serve the Zensical docs site (website/jev4k)
 make site-build                                       # build the docs site, with KDocs under /kdocs
+make check-site                                       # list the docs site's outdated Python dependencies
+make upgrade-site                                     # upgrade the docs site's Python dependencies (uv.lock)
 make publish-local-snapshot                           # publish <version>-SNAPSHOT to ~/.m2
-make publish-maven-central                            # sign and release <version> to Maven Central (GPG key + keychain token)
+make publish-local                                    # publish <version> to ~/.m2
+make publish-snapshot                                 # sign and upload <version>-SNAPSHOT to Maven Central
+make publish-maven-central                            # sign and release <version> to Maven Central (GPG + keychain)
 make release-promote                                  # fast-forward master to the <version> tag, once Central serves it
 make format                                           # auto-format sources with ktlint (formatKotlin)
 make detekt                                           # detekt static analysis only
@@ -559,7 +611,10 @@ make abi-update                                       # rewrite the api/ dumps a
 make example                                          # run TriageExample against the live API (needs TYPESAFE_API_KEY)
 make hotdog-example                                   # run HotDogExample, two photos, against the live API
 make live-tests                                       # LiveSmokeTest (needs TYPESAFE_API_KEY) + every platform's probes
+make llm-evals                                        # the jev4k skill's evals; each run of Claude Code costs money
+make api-docs                                         # re-download TypeSafe's docs into jev-docs/pages (not in git)
 make tree                                             # dependency tree
+make clean-all                                        # clean, plus the .gradle and .kotlin caches and the docs site
 make versions                                         # list only the outdated dependencies, plugins and Gradle
 make versions-all                                     # the ben-manes plugin's full report, up-to-date entries included
 make upgrade-wrapper                                  # regenerate the wrapper at the catalog's gradle-wrapper version
@@ -576,7 +631,9 @@ To upgrade Gradle, bump `gradle-wrapper` in `gradle/libs.versions.toml`, then ru
       (the blocking wrapper, and five cases on a real CIO engine: a timeout, an untrusted certificate, a body cut short,
       an oversized declared body and an unparseable response), `CioExclusionTest` with its `CioFreeCalls` helper,
       `ErrorsJvmTest`, `ReadOnlyJvmTest`, `JevImageJvmTest`, `HotDogPhotosTest`, `CropExampleTest`, `SilentServer` and
-      `RawServer`, the two runnable examples (`TriageExample`, `HotDogExample`), and the website examples. A class name
+      `RawServer`, the two runnable examples (`TriageExample`, `HotDogExample`), the website examples, and the specs
+      that read files of the repository: `AgentSkillTest`, `LlmEvalCasesTest` and `LlmsTxtTest`, with their
+      `SitePages` helper (see Coding agents). A class name
       can't be in both, so a JVM-only remainder is named `…JvmTest`.
     - Kotest runs the non-JVM targets through the `io.kotest` plugin and KSP, which generate each target's entry
       point. The plugin only does that for test tasks the host can run, so `build.gradle.kts` adds the processor to
@@ -587,14 +644,15 @@ To upgrade Gradle, bump `gradle-wrapper` in `gradle/libs.versions.toml`, then ru
       container of its own architecture (Ubuntu plus `ca-certificates`). A Kotest native binary exits 0 even when
       a test fails, since Gradle reads the verdict from its TeamCity messages, so the target fails on a
       `##teamcity[testFailed` line or a missing Kotest `Specs:` summary. Full logs go to `build/docker-linux-tests/`.
-    - KGP runs a simulator test in the first available device of its platform. Xcode creates iOS devices by
-      default but installs no tvOS or watchOS runtime, so `build.gradle.kts` reads `xcrun simctl list devices
-      available --json` and disables `tvosSimulatorArm64Test`/`watchosSimulatorArm64Test` (and their KSP, compile and
-      link tasks, in the same block that skips iosX64's and mingwX64's) when that platform has no device. The listing goes through a `ValueSource` that returns only the set of
-      platforms with a device: the configuration cache re-checks that set on every build, so adding a device (a
-      runtime from Xcode → Settings → Components, then `xcrun simctl create` if it made none) enables the tests on
-      the next build, while the listing's sizes and timestamps, which change on every simulator run, don't discard
-      the cache. Their `LiveProbeTest` stays skipped for the same `SIMCTL_CHILD_` reason as iOS.
+    - KGP runs a simulator test in the first available device of its platform. Xcode creates iOS devices by default but
+      installs no tvOS or watchOS runtime, so `build.gradle.kts` reads `xcrun simctl list devices available --json` and
+      disables `tvosSimulatorArm64Test`/`watchosSimulatorArm64Test` (and their KSP, compile and link tasks, in the same
+      block that skips iosX64's and mingwX64's) when that platform has no device. The listing goes through a
+      `ValueSource` that returns only the set of platforms with a device: the configuration cache re-checks that set on
+      every build, so adding a device (a runtime from Xcode → Settings → Components, then `xcrun simctl create` if it
+      made none) enables the tests on the next build, while the listing's sizes and timestamps, which change on every
+      simulator run, don't discard the cache. Their `LiveProbeTest` stays skipped for the same `SIMCTL_CHILD_` reason
+      as iOS.
     - Kotest's `autoClose` takes Kotest's own `AutoCloseable`, which is only `java.lang.AutoCloseable` on the JVM;
       common tests wrap a `kotlin.AutoCloseable` with `closeAfterSpec(...)` from `TestSupport.kt`.
     - Construct exceptions with common APIs: `kotlinx.io.IOException`, Ktor's `SocketTimeoutException(message)`

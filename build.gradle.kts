@@ -504,6 +504,21 @@ tasks.named<Test>("jvmTest") {
     // MockK attaches its agent at runtime, and JDK 21+ warns unless dynamic loading is allowed. Only the warning is
     // new in 21: 11 and 17 already accept the option, so every JDK in the test matrix gets it.
     jvmArgs("-XX:+EnableDynamicAgentLoading")
+
+    // AgentSkillTest, LlmEvalCasesTest and LlmsTxtTest read these from the project directory: the coding-agent plugin
+    // (but not the results its evals write), its marketplace, the docs pages and llms.txt, the snippet paths in
+    // zensical.toml, and the examples the skill's code blocks are taken from, comments and .txt files included.
+    // Declaring them reruns the tests when one changes.
+    inputs
+        .files(
+            ".claude-plugin/marketplace.json",
+            "website/jev4k/zensical.toml",
+            fileTree("plugins") { exclude("**/evals/results/**") },
+            fileTree("website/jev4k/docs") { include("**/*.md", "llms.txt") },
+            fileTree("src/jvmTest"),
+        ).withPropertyName("agentDocs")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+
     testLogging {
         events(TestLogEvent.PASSED, TestLogEvent.SKIPPED, TestLogEvent.FAILED)
         exceptionFormat = TestExceptionFormat.FULL

@@ -1,0 +1,58 @@
+# The commands and the block the Using a Coding Agent page shows.
+
+# --8<-- [start:install-plugin]
+/plugin install jev4k --marketplace pambrose/jev4k
+# --8<-- [end:install-plugin]
+
+# --8<-- [start:install-marketplace]
+/plugin marketplace add pambrose/jev4k
+/plugin install jev4k@jev4k
+# --8<-- [end:install-marketplace]
+
+# --8<-- [start:install-shell]
+claude plugin marketplace add pambrose/jev4k
+claude plugin install jev4k@jev4k
+# --8<-- [end:install-shell]
+
+# --8<-- [start:copy-skill]
+skills=.agents/skills   # the folder your coding agent reads skills from
+tmp=$(mktemp -d)
+git clone --depth 1 https://github.com/pambrose/jev4k.git "$tmp"
+mkdir -p "$skills"
+cp -R "$tmp/plugins/jev4k/skills/jev4k" "$skills/"
+# --8<-- [end:copy-skill]
+
+# The block the Using a Coding Agent page gives for an app's AGENTS.md. A coding agent reads it in the app's
+# repository, so LlmsTxtTest checks that it nests under a heading, holds no fence, links to the docs site
+# absolutely, and names no version.
+# --8<-- [start:agents-md]
+## jev4k
+
+This app asks TypeSafe's Jev model typed questions through jev4k, a Kotlin
+Multiplatform client: it describes a state and asks Noul (yes or no), Choice,
+Score and Box questions about it, and reads back typed answers with calibrated
+probabilities.
+
+- **Read the docs first.** Before writing code that uses jev4k, use the
+  jev4k skill if it's installed, or else read https://jev4k.com/llms.txt and
+  the pages it links to for the task. The docs describe the latest release;
+  when this app's build names an older one, check what changed in
+  https://github.com/pambrose/jev4k/blob/master/CHANGELOG.md.
+- **Use the right coordinates.** The group is `com.pambrose.jev4k`: Gradle names
+  `com.pambrose.jev4k:jev4k`, and Maven the JVM artifact, `jev4k-jvm`. Never use
+  `com.pambrose:jev4k`.
+- **The API key comes from `TYPESAFE_API_KEY`** in the environment, never from
+  code, a test, or a committed file.
+- **Gate on the probability the code acts on.** A Noul's `noul` reads as yes
+  above 0.7 and no below 0.3, with the band between as a case of its own. A
+  Choice's `topProbability` is the probability its `choice` is right; its
+  `confidence` isn't. See https://jev4k.com/results/confidence/.
+- **Ask whether anything fits.** A Choice always picks an option and a Box
+  always returns a box, so ask a Noul in the same request and read the other
+  answer only when it's yes.
+- **A failed call is an error, never an answer.** Let a `JevException` reach
+  code that can report it, rather than reading it as a "no".
+- **Test without the network.** Code takes the `JevApi` interface; tests mock
+  its `evaluate` and build results with `jevResult`. See
+  https://jev4k.com/client/calls/#designing-for-testability.
+# --8<-- [end:agents-md]

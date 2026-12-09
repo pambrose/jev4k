@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "ask": [
+      "Bash(make *publish-maven-central*)",
+      "Bash(make *publish-snapshot*)",
+      "Bash(make *release-promote*)",
+      "Bash(make *live-tests*)",
+      "Bash(make *all-tests*)",
+      "Bash(make *example*)",
+      "Bash(make *llm-evals*)",
+      "Bash(./gradlew *MavenCentral*)",
+      "Bash(./gradlew *runExample*)",
+      "Bash(./gradlew *runHotDogExample*)"
+    ],
+    "deny": [
+      "Read(./.env)"
+    ]
+  }
+}

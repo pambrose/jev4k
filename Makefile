@@ -2,7 +2,7 @@
         site site-build clean-site check-site upgrade-site lint format detekt detekt-baseline zizmor abi-check \
         abi-update coverage coverage-html coverage-xml coverage-log \
         coverage-verify coverage-open coverage-clean versions versions-all api-docs example hotdog-example live-tests \
-        publish-local publish-local-snapshot publish-snapshot publish-maven-central release-promote \
+        llm-evals publish-local publish-local-snapshot publish-snapshot publish-maven-central release-promote \
         upgrade-wrapper test-jdk all-tests docker-linux-tests platform-tests _check-gpg-env _check-maven-central-env \
         _check-promotable _require-version \
         _require-gradle-version _require-jdk _require-macos _require-docker _require-zizmor
@@ -281,6 +281,15 @@ LIVE_PROBE_TESTS = $(foreach task,$(1),$(task) --rerun --tests "com.pambrose.jev
 live-tests:  ## Run the live API tests: the JVM smoke tests (needs TYPESAFE_API_KEY) and each platform's probes
 	JEV4K_LIVE=1 $(GRADLE) jvmTest --rerun --tests "com.pambrose.jev4k.LiveSmokeTest" \
 		--tests "com.pambrose.jev4k.LiveProbeTest" $(call LIVE_PROBE_TESTS,$(JS_TESTS) $(NATIVE_TESTS))
+
+# The coding-agent evals run Claude Code on each case under plugins/jev4k/evals, with the skill and without it, and
+# grade what it wrote; docs/llm-evals.md describes them. They cost money, so CI never runs them. CASE, RUNS, MODEL,
+# JUDGE_MODEL, MAX_COST, JOBS and ABLATION pass through to `claude plugin eval`; PUBLISH=1 publishes the HTML report.
+llm-evals:  ## Run the coding-agent evals of the jev4k skill, with and without it (runs Claude Code at a cost)
+	cd plugins/jev4k && claude plugin eval . --keep-temp --trust-plugin --threshold 0 \
+		--allow-tools Write Edit WebFetch WebSearch $(if $(PUBLISH),,--no-publish) $(if $(CASE),--case $(CASE)) \
+		$(if $(RUNS),--runs $(RUNS)) $(if $(MODEL),--model $(MODEL)) $(if $(JUDGE_MODEL),--judge-model $(JUDGE_MODEL)) \
+		$(if $(MAX_COST),--max-cost-usd $(MAX_COST)) $(if $(JOBS),-j $(JOBS)) $(if $(ABLATION),--ablation $(ABLATION))
 
 publish-local: _require-version  ## Publish artifacts to the local Maven repository
 	$(GRADLE) publishToMavenLocal

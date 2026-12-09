@@ -8,6 +8,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- A Claude Code plugin with a jev4k skill, which teaches a coding agent to write and test code with jev4k: the
+  coordinates for Gradle and Maven, inline and typed queries, the probability to gate on, images and Box, errors,
+  Java, and testing with a mocked `JevApi`. The repository is its marketplace, so
+  `/plugin install jev4k --marketplace pambrose/jev4k` installs it, and the marketplace serves `master`, the last
+  release. The skill is in the Agent Skills format, so other coding agents can use its directory as it is. Its code
+  blocks are sections of the compiled docs examples, and `AgentSkillTest` fails when one drifts, when a link misses a
+  page or a section of the docs site, or when the plugin's version isn't the release the docs' dependency blocks name.
+- A Using a Coding Agent page on the docs site: installing the skill, using it with other agents and with TypeSafe's
+  own skill, `llms.txt`, and a block of rules to paste into an app's `AGENTS.md`. The README links it, and `llms.txt`
+  lists it. `LlmsTxtTest` checks that `llms.txt` links every page and that each link reaches its page and section.
+- Four `claude plugin eval` cases for the skill, run by hand with `make llm-evals` at a cost, with the skill and
+  without it; `docs/llm-evals.md` describes them. `LlmEvalCasesTest` checks that no prompt gives the answer away.
+
 ### Changed
 
 - jev4k is built with Kotlin 2.5.0 (from 2.4.21), so its POMs depend on `kotlin-stdlib` 2.5.0, and Kotest's processor
@@ -24,7 +39,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   fast-forward to. CI, the docs build and zizmor run on pushes to both branches, Dependabot's updates go to `develop`,
   the docs site's edit links open `develop`'s pages, and a new `Base Branch` check fails a pull request into `master`
   that isn't from a `hotfix/` branch. The release checklist's new Hotfixes section has the path for a fix the last
-  release can't wait for, and `CLAUDE.md`'s new Branches section has the rules.
+  release can't wait for, and the Branches section of `AGENTS.md` (then `CLAUDE.md`) has the rules.
 - CI uses `zizmorcore/zizmor-action` 0.9.2 (from 0.9.1), which runs zizmor 1.33.1 (from 1.33.0).
 - The Images page gives the API's minimum image side as 280 pixels, the limit TypeSafe now documents and enforces (it
   was 256), and `HotDogPhotosTest` holds the example's photos to it. jev4k still leaves pixel sizes to the API, which
@@ -48,6 +63,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The known-limits table and the Choice page's option-order note no longer name `jev-1.13`, since TypeSafe's
   jaggedness page now covers current Jev versions. The Making Calls page says the long-context header alone changes
   nothing, and that a longer request is what costs speed and accuracy.
+- The agent instructions are `AGENTS.md`, which Claude Code reads when a project has no `CLAUDE.md`, so `CLAUDE.md` is
+  gone. `AGENTS.md` gains a Coding agents section and a list of the targets that spend money or publish, and a shared
+  `.claude/settings.json` makes Claude Code ask before running them and keeps it from reading `.env`.
+- The README's Java section lists the experimental `box` builder and `attach` among the calls Java can make, and its
+  question-writing advice pairs a Choice with a companion Noul instead of adding an `other` option.
+- The Images page's Box example and the Java example read the companion Noul as yes above 0.7, the threshold the docs
+  give for a Noul, instead of 0.5.
 
 ## [0.4.2] - 2026-11-30
 

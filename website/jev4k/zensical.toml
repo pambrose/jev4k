@@ -44,6 +44,7 @@ nav = [
     { "Getting Started" = [
         { "Installation" = "getting-started/installation.md" },
         { "Quick Start" = "getting-started/quick-start.md" },
+        { "Using a Coding Agent" = "getting-started/coding-agents.md" },
     ] },
     { "Questions" = [
         { "Choosing a Type" = "questions/index.md" },
