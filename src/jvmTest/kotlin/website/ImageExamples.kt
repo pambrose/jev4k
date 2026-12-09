@@ -136,7 +136,7 @@ suspend fun findMug(
             noul("mug_visible", "Is there a coffee mug in `photo`?")  // a Box always returns a box, so ask
             box("mug", "the coffee mug in `photo`")
         }
-    if (result.noul("mug_visible").isTrue()) {
+    if (result.noul("mug_visible").isTrue(threshold = 0.7)) {
         val box = result.box("mug").box                          // edges as fractions of the height and width
         println("mug across ${box.left..box.right} of the width, ${box.top..box.bottom} of the height")
     }

@@ -66,6 +66,12 @@ release can't wait for.
 The site publishes an [`llms.txt`](../llms.txt) at its root, following the
 [llmstxt.org](https://llmstxt.org) convention: a short description of the library followed by an annotated link
 to every page. Point a coding agent at `https://jev4k.com/llms.txt` and it can find the rest.
+[Using a Coding Agent](../getting-started/coding-agents.md) covers the jev4k skill and the rules to give an agent that
+writes code with jev4k.
+
+An agent working on jev4k itself reads [`AGENTS.md`](https://github.com/pambrose/jev4k/blob/master/AGENTS.md), and
+Claude Code also loads the project's `.claude/settings.json`, which makes it ask before running the Makefile targets
+that publish, push to `master` or spend API tokens.
 
 ## Project layout
 

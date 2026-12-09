@@ -21,6 +21,7 @@ written inline with string ids or declared once as a typed `JevQuery` object who
 - [Concepts](https://jev4k.com/concepts/): state, questions, answers, calibrated confidence, and the wire format behind them
 - [Installation](https://jev4k.com/getting-started/installation/): requirements, supported platforms and engines, embedding notes, dependencies, and calling jev4k from Java
 - [Quick Start](https://jev4k.com/getting-started/quick-start/): an API key and a first query in a few lines
+- [Using a coding agent](https://jev4k.com/getting-started/coding-agents/): the jev4k skill for Claude Code and other coding agents, TypeSafe's own skill, and rules to paste into an app's AGENTS.md
 
 ## Questions
 
@@ -46,7 +47,7 @@ written inline with string ids or declared once as a typed `JevQuery` object who
 ## Client
 
 - [Configuration](https://jev4k.com/client/configuration/): API key, base URL, model, timeout, supplying a custom Ktor engine, the settings the builder refuses, security defaults, and running against a local Ollaya server (which runs Laya, a different model)
-- [Making calls](https://jev4k.com/client/calls/): the suspend API, the blocking mirror, per-call options (timeout, retry, headers, extra body fields), and concurrency
+- [Making calls](https://jev4k.com/client/calls/): the suspend API, the blocking mirror, per-call options (timeout, retry, headers, extra body fields), concurrency, and testing code with a mocked `JevApi` and `jevResult`
 - [Retries and errors](https://jev4k.com/client/errors/): the exception hierarchy, retry rules, and server retry hints
 
 ## Patterns

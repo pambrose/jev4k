@@ -1,0 +1,16 @@
+{
+  "name": "jev4k",
+  "owner": {
+    "name": "Paul Ambrose",
+    "url": "https://github.com/pambrose"
+  },
+  "description": "A skill for coding assistants that write Kotlin or Java code with jev4k, the client for TypeSafe's Jev model",
+  "plugins": [
+    {
+      "name": "jev4k",
+      "source": "./plugins/jev4k",
+      "description": "Writes and tests Kotlin or Java code that asks TypeSafe's Jev model typed questions through jev4k: the dependency, JevClient, inline and typed queries, enum choices, images and Box, reading answers, errors, and mocking JevApi in unit tests",
+      "category": "development"
+    }
+  ]
+}

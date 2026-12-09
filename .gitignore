@@ -67,3 +67,23 @@ jev-docs/pages/
 
 ### Local secrets: loaded into test and JavaExec tasks by the com.pambrose.envvar plugin ###
 .env
+
+### Agent tooling: each developer's own settings and the state coding agents keep while they work. The shared
+### .claude/settings.json is committed.
+.claude/settings.local.json
+.claude/worktrees/
+.claude/scheduled_tasks.*
+.claude/routines/.state/
+.claude/checkpoints/
+.claude/mailbox/
+.claude/agent-registry.json
+.remember/
+.superpowers/
+.impeccable/config.local.json
+.impeccable/live/sessions/
+.impeccable/hook.cache.json
+.impeccable/hook.pending.json
+.impeccable/critique/
+
+### What `make llm-evals` writes: each run's transcript, grades and report ###
+plugins/jev4k/evals/results/

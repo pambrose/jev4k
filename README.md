@@ -51,6 +51,7 @@ JevClient().use { jev ->
 - [Errors](#errors)
 - [Testing code that uses jev4k](#testing-code-that-uses-jev4k)
 - [Writing good questions](#writing-good-questions)
+- [Using a coding agent](#using-a-coding-agent)
 - [Development](#development)
 - [Thanks to TypeSafe](#thanks-to-typesafe)
 - [License](#license)
@@ -59,15 +60,16 @@ JevClient().use { jev ->
 
 📖 **The jev4k website is at <https://jev4k.com/>**. It has many more examples than this page.
 
-|                                                               |                                                     |
-|---------------------------------------------------------------|-----------------------------------------------------|
-| [Documentation site](https://jev4k.com/)                      | Concepts, every question type, patterns, and guides |
-| [Ask a question](https://jev4k.com/)                          | The chat button on every page, powered by Context7  |
-| [Quick Start](https://jev4k.com/getting-started/quick-start/) | An API key and a first query in a few lines         |
-| [API reference (KDocs)](https://jev4k.com/kdocs/)             | Dokka-generated docs for every public type          |
-| [llms.txt](https://jev4k.com/llms.txt)                        | An index of the site for coding agents              |
-| [Changelog](CHANGELOG.md)                                     | What changed in each release                        |
-| [Release notes](RELEASE_NOTES.md)                             | Narrative notes for each release                    |
+|                                                                          |                                                         |
+|--------------------------------------------------------------------------|---------------------------------------------------------|
+| [Documentation site](https://jev4k.com/)                                 | Concepts, every question type, patterns, and guides     |
+| [Ask a question](https://jev4k.com/)                                     | The chat button on every page, powered by Context7      |
+| [Quick Start](https://jev4k.com/getting-started/quick-start/)            | An API key and a first query in a few lines             |
+| [API reference (KDocs)](https://jev4k.com/kdocs/)                        | Dokka-generated docs for every public type              |
+| [llms.txt](https://jev4k.com/llms.txt)                                   | An index of the site for coding agents                  |
+| [Using a coding agent](https://jev4k.com/getting-started/coding-agents/) | The jev4k skill for Claude Code and other coding agents |
+| [Changelog](CHANGELOG.md)                                                | What changed in each release                            |
+| [Release notes](RELEASE_NOTES.md)                                        | Narrative notes for each release                        |
 
 ## Installation
 
@@ -599,9 +601,9 @@ four things are out of reach from Java:
 - **`JevResult.enumChoice<E>(id)`** is reified too. Read that answer with `result.choice(id)`, which is keyed by
   option string.
 
-Everything else is callable: `evaluate`, `models`, the inline `noul`, `choice` and `score` builders, the other
-result accessors, and enums implementing `JevOption`. Only the getters that return a `Duration`, such as
-`JevConfig.timeout` and `RetryPolicy.initialBackoff`, stay Kotlin-only.
+Everything else is callable: `evaluate`, `models`, the inline `noul`, `choice` and `score` builders, the experimental
+`box` builder and `attach`, the other result accessors, and enums implementing `JevOption`. Only the getters that
+return a `Duration`, such as `JevConfig.timeout` and `RetryPolicy.initialBackoff`, stay Kotlin-only.
 
 The collections a built object hands out are read-only from Java too, as Kotlin's types promise: a config's or a call's
 headers, the retry statuses, a `QuestionSet`'s ids, a Choice's options, a Score's levels and a result's answers. Their
@@ -697,12 +699,26 @@ These points are condensed from TypeSafe's documentation. A compressed copy of t
   The extra ones cost only their tokens.
 - **Describe situations, not degrees.** A Score level such as "Broken, but a workaround exists" works; "moderately
   severe" doesn't. Each level is judged on its own.
-- **Offer a way out.** Add an `other` or `none` option when the list might not cover every input. Pair a "which one?"
-  Choice with an "is there any?" Noul, because Choice probabilities always sum to 1.
+- **Ask whether any option fits.** A Choice always picks an option, because its probabilities sum to 1. Pair a "which
+  one?" Choice with an "is there any?" Noul in the same request, and read the Choice only when the Noul is a clear yes;
+  TypeSafe found this usually works better than an `other` option.
 - **Keep arithmetic, counting, and date math in code.** Jev reads meaning, not numbers: ask it for date parts or
   candidate spans, then compute in code.
 - **Treat results as probabilistic.** Answers can drift slightly between identical requests, and calibration holds
   across many answers, not for any single one. Validate thresholds against labeled examples from your own domain.
+
+## Using a coding agent
+
+jev4k ships a skill that teaches a coding agent, such as Claude Code, to write and test code with jev4k: the right
+coordinates, the two query styles, the probability to gate on, images and Box, errors, Java, and mocking `JevApi`. Its
+code examples are the docs' compiled ones. In Claude Code:
+
+```text
+/plugin install jev4k --marketplace pambrose/jev4k
+```
+
+[Using a Coding Agent](https://jev4k.com/getting-started/coding-agents/) covers other agents, TypeSafe's own skill for
+designing questions, and a block of rules to paste into your app's `AGENTS.md`.
 
 ## Development
 

@@ -114,6 +114,9 @@ From an up-to-date `develop` checkout (`git switch develop && git pull`).
 - [ ] `src/jvmTest/kotlin/website/GettingStarted.txt`: update the released version in the `dependency-gradle`,
   `dependency-kmp`, `dependency-maven` and `exclude-cio` snippets, which the site's Installation page shows. The
   `composite-dependency` snippet tracks `gradle.properties` instead (step 8).
+- [ ] `plugins/jev4k/.claude-plugin/plugin.json`: set `version` to the release. The coding-agent plugin's skill shows
+  the dependency snippets above, and `AgentSkillTest` fails until the snippets and the plugin name the same release.
+  Its marketplace serves `master`, so users get the new skill when step 7 moves `master`.
 - [ ] Add a new `## [Unreleased]` section to `CHANGELOG.md` only if work continues before the next release.
 
 ### 4. Commit and open the release PR
@@ -226,6 +229,8 @@ Then:
   shields.io for a few minutes.
 - [ ] A dependency on the new coordinates resolves from a scratch project.
 - [ ] `master` and the `<version>` tag name the same commit (`git rev-parse origin/master <version>^{commit}`).
+- [ ] Optional: `make llm-evals`, which runs Claude Code on the skill's eval cases at a cost, and record the pass in
+  `docs/llm-evals.md`.
 - [ ] Bump `gradle.properties` to the next planned version on `develop` when development resumes, together with the
   `composite-dependency` snippet in `src/jvmTest/kotlin/website/GettingStarted.txt`, which names that version.
 - [ ] Record the release in "Current state" above: the tag row with the release's commit, the Central row, the
