@@ -338,8 +338,9 @@ without them keep compiling.
   the front matter's limits (the name is the directory's, the description at most 1024 characters, `SKILL.md` at most
   500 lines), the marketplace entry, and that `plugin.json`'s `version` names the release the dependency snippets in
   `GettingStarted.txt` do. Step 3 of the release checklist bumps them together; `gradle.properties` can move ahead to
-  the next version without breaking it. `jvmTest` declares the plugin, the docs' pages, `zensical.toml` and
-  `src/jvmTest` as inputs, so editing any of them reruns it. `SitePages` holds what the three specs share.
+  the next version without breaking it. `jvmTest` declares the plugin, the docs' pages, `zensical.toml`,
+  `src/jvmTest` and `api/jev4k.api` (for `LlmEvalCasesTest`) as inputs, so editing any of them reruns it.
+  `SitePages` holds what the three specs share.
 - **Evals cost money and run only by hand.** `make llm-evals` runs `claude plugin eval` on the cases in
   `plugins/jev4k/evals`, with the plugin and without it, and `docs/llm-evals.md` describes them and records each pass.
   Results go to `plugins/jev4k/evals/results/`, which git ignores. `LlmEvalCasesTest` checks that each case has a

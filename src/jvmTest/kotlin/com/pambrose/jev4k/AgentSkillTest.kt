@@ -1,9 +1,11 @@
 package com.pambrose.jev4k
 
+import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.collections.shouldNotBeEmpty
+import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.ints.shouldBeLessThanOrEqual
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
@@ -51,22 +53,29 @@ class AgentSkillTest : StringSpec() {
         return blocks
     }
 
-    // The skill's front matter, between the --- lines that open SKILL.md: each field's value, with a folded (>-)
-    // value's lines joined by spaces, as YAML folds them.
+    // The skill's front matter, between the --- lines that open SKILL.md: each field's value. A block scalar's lines
+    // (after `>` or `|`, with any chomping or indentation indicator) are joined as YAML joins them, by spaces when
+    // folded and newlines when literal, leaving off the final newline a clipped one keeps.
     private fun frontMatter(): Map<String, String> {
         val lines = File(SitePages.SKILL_DIR, SKILL_FILE).readLines()
         lines.first() shouldBe "---"
         val end = lines.drop(1).indexOf("---") + 1
+        withClue("$SKILL_FILE's front matter should end with a --- line") { end shouldBeGreaterThan 0 }
         val fields = linkedMapOf<String, String>()
         var key: String? = null
+        var separator = " "
         lines.subList(1, end).forEach { line ->
             val field = FIELD.matchEntire(line)
             val current = key
             if (field != null) {
-                key = field.groupValues[1]
-                fields[field.groupValues[1]] = field.groupValues[2].takeUnless { it == FOLDED }.orEmpty()
+                val (name, value) = field.destructured
+                val block = BLOCK_SCALAR.matchEntire(value)
+                key = name
+                separator = if (block?.value?.startsWith(LITERAL) == true) "\n" else " "
+                fields[name] = if (block == null) value else ""
             } else if (current != null) {
-                fields[current] = "${fields[current]} ${line.trim()}".trim()
+                val previous = fields[current].orEmpty()
+                fields[current] = if (previous.isEmpty()) line.trim() else "$previous$separator${line.trim()}"
             }
         }
         return fields
@@ -157,7 +166,7 @@ class AgentSkillTest : StringSpec() {
         private const val PLUGIN_MANIFEST = "${SitePages.PLUGIN_DIR}/.claude-plugin/plugin.json"
         private const val MARKETPLACE = ".claude-plugin/marketplace.json"
         private const val DEPENDENCY_SNIPPETS = "GettingStarted.txt"
-        private const val FOLDED = ">-"
+        private const val LITERAL = "|"
         private const val MAX_NAME_LENGTH = 64
         private const val MAX_DESCRIPTION_LENGTH = 1024
         private const val MAX_SKILL_LINES = 500
@@ -168,6 +177,10 @@ class AgentSkillTest : StringSpec() {
         // A link to a Markdown file of the skill's, perhaps to a section of it: references/testing.md#answers
         private val LOCAL_LINK = Regex("""]\((?!https?:)([^)#\s]+\.md)(?:#([A-Za-z0-9_-]+))?\)""")
         private val FIELD = Regex("""^([a-z-]+):\s*(.*)$""")
+
+        // A block scalar's header: `>` (folded) or `|` (literal), then a chomping indicator and an indentation one, in
+        // either order: >-, |+, >2, |-2.
+        private val BLOCK_SCALAR = Regex("""[>|](?:[1-9][+-]?|[+-][1-9]?)?""")
         private val SKILL_NAME = Regex("""[a-z0-9]+(-[a-z0-9]+)*""")
 
         // The sections of GettingStarted.txt that name the last release, which the release checklist bumps.

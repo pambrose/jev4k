@@ -12,7 +12,7 @@ writing tests, which a user's coding agent follows. The marketplace serves `mast
 Every issue has a number. When one is fixed, tick its box in the summary and in the plan, and update the count
 below in the same change.
 
-**Status: 6 of 10 fixed.** No high, 2 medium, 1 low, 7 nit.
+**Status: 10 of 10 fixed.** No high, 2 medium, 1 low, 7 nit.
 
 ## Summary
 
@@ -32,11 +32,11 @@ below in the same change.
 
 - [x] [#4](#issue-4) The Classification page still says "a confidence gate" above an example that gates on
   `topProbability`
-- [ ] [#5](#issue-5) The live Box test no longer names a model, so it follows `TYPESAFE_DEFAULT_MODEL`
-- [ ] [#6](#issue-6) `jvmTest`'s `agentDocs` inputs leave out `api/jev4k.api`, which `LlmEvalCasesTest` reads
-- [ ] [#7](#issue-7) `LlmEvalCasesTest`'s skill-indicator check accepts any grader containing `tool: Skill`, not only a
+- [x] [#5](#issue-5) The live Box test no longer names a model, so it follows `TYPESAFE_DEFAULT_MODEL`
+- [x] [#6](#issue-6) `jvmTest`'s `agentDocs` inputs leave out `api/jev4k.api`, which `LlmEvalCasesTest` reads
+- [x] [#7](#issue-7) `LlmEvalCasesTest`'s skill-indicator check accepts any grader containing `tool: Skill`, not only a
   `tool_used` one
-- [ ] [#8](#issue-8) `AgentSkillTest.frontMatter()` crashes without a closing `---` and understands only `>-` folding
+- [x] [#8](#issue-8) `AgentSkillTest.frontMatter()` crashes without a closing `---` and understands only `>-` folding
 - [x] [#9](#issue-9) `make release-promote` checks the tag locally, not that origin has it
 - [x] [#10](#issue-10) The plugin README links to `../../docs/llm-evals.md`, outside the plugin directory
 
@@ -67,11 +67,11 @@ box here and in the summary in the same change, and tick a group's box once all 
 
 ### Any time
 
-- [ ] **3. Tighten the agent-docs specs and the live Box test.**
-  - [ ] [#6](#issue-6) Add `api/jev4k.api` to the `agentDocs` inputs, the comment above them and AGENTS.md
-  - [ ] [#7](#issue-7) Require `type(it) == "tool_used"` alongside `tool: Skill`
-  - [ ] [#8](#issue-8) Assert the closing `---` is found, with a message, and strip any block-scalar indicator
-  - [ ] [#5](#issue-5) Pin `model = "jev-1.14.0"` in the live Box test
+- [x] **3. Tighten the agent-docs specs and the live Box test.** Folded into group 1's pull request (#40).
+  - [x] [#6](#issue-6) Add `api/jev4k.api` to the `agentDocs` inputs, the comment above them and AGENTS.md
+  - [x] [#7](#issue-7) Require `type(it) == "tool_used"` alongside `tool: Skill`
+  - [x] [#8](#issue-8) Assert the closing `---` is found, with a message, and strip any block-scalar indicator
+  - [x] [#5](#issue-5) Pin `model = "jev-1.14.0"` in the live Box test
 
 ## Issues
 
