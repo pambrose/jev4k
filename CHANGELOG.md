@@ -6,7 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Narrative notes for each release are in
 [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
-## [Unreleased]
+## [0.5.0] - 2026-12-08
+
+The library's API and behavior are unchanged from 0.4.2. jev4k is now built with Kotlin 2.5.0, so a multiplatform
+project needs Kotlin 2.5 or later, and there is no longer a `watchosArm32` artifact. New is a Claude Code plugin whose
+jev4k skill teaches coding agents to write and test code with jev4k, with a Using a Coding Agent page to go with it,
+and the docs follow TypeSafe's December guidance. Everything else below is build, release and documentation tooling.
 
 ### Added
 
@@ -18,20 +23,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   blocks are sections of the compiled docs examples, and `AgentSkillTest` fails when one drifts, when a link misses a
   page or a section of the docs site, or when the plugin's version isn't the release the docs' dependency blocks name.
 - A Using a Coding Agent page on the docs site: installing the skill, using it with other agents and with TypeSafe's
-  own skill, `llms.txt`, and a block of rules to paste into an app's `AGENTS.md`. The README links it, and `llms.txt`
-  lists it. `LlmsTxtTest` checks that `llms.txt` links every page and that each link reaches its page and section.
+  own skill, `llms.txt`, and a block of rules to paste into an app's `AGENTS.md`. The README, in a tip under its first
+  example and a section of its own, and the docs home page point to it, and `llms.txt` lists it. `LlmsTxtTest` checks
+  that `llms.txt` links every page and that each link reaches its page and section.
 - Four `claude plugin eval` cases for the skill, run by hand with `make llm-evals` at a cost, with the skill and
   without it; `docs/llm-evals.md` describes them. `LlmEvalCasesTest` checks that no prompt gives the answer away.
 
 ### Changed
 
+- The default `User-Agent` is `jev4k/0.5.0`.
 - jev4k is built with Kotlin 2.5.0 (from 2.4.21), so its POMs depend on `kotlin-stdlib` 2.5.0, and Kotest's processor
-  runs on KSP 2.3.15 (from 2.3.14) for the non-JVM tests.
+  runs on KSP 2.3.15 (from 2.3.14) for the non-JVM tests. A multiplatform project now needs Kotlin 2.5 or later, while
+  a JVM-only project can still use 2.4, as the Installation page now says.
 - jev4k no longer publishes a `watchosArm32` artifact: Kotlin 2.5.0 no longer compiles for that target
   ([native target tiers](https://kotl.in/native-targets-tiers)), so 0.4.2's `jev4k-watchosarm32` is the last. The
   other watchOS targets (`watchosArm64`, `watchosDeviceArm64` and `watchosSimulatorArm64`) are unchanged.
 - The js and wasmJs tests run on Kotlin 2.5.0's JS test toolchain, mocha 11.8.0 (from 11.7.6) and kotlin-web-helpers
   3.5.4 (from 3.3.0); the npm pins in `build.gradle.kts` still apply.
+- The KDocs are built with Dokka 2.3.1 (from 2.3.0), and the tests use MockK 1.14.13 (from 1.14.12).
 - Pull requests go to a new `develop` branch, and `master`, the default branch GitHub shows visitors, holds the last
   release, so the README's install lines and the files the docs site links to never name a version Maven Central
   doesn't serve. Once Central serves a release and its tag is pushed, `make release-promote` fast-forwards `master` to
@@ -39,7 +48,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   fast-forward to. CI, the docs build and zizmor run on pushes to both branches, Dependabot's updates go to `develop`,
   the docs site's edit links open `develop`'s pages, and a new `Base Branch` check fails a pull request into `master`
   that isn't from a `hotfix/` branch. The release checklist's new Hotfixes section has the path for a fix the last
-  release can't wait for, and the Branches section of `AGENTS.md` (then `CLAUDE.md`) has the rules.
+  release can't wait for, and the Branches section of `AGENTS.md` (then `CLAUDE.md`) has the rules. The README's
+  Development section says where pull requests go, and points a coding agent working on jev4k to `AGENTS.md`.
 - CI uses `zizmorcore/zizmor-action` 0.9.2 (from 0.9.1), which runs zizmor 1.33.1 (from 1.33.0).
 - The Images page gives the API's minimum image side as 280 pixels, the limit TypeSafe now documents and enforces (it
   was 256), and `HotDogPhotosTest` holds the example's photos to it. jev4k still leaves pixel sizes to the API, which
@@ -649,7 +659,7 @@ First release: a Kotlin DSL and client for [TypeSafe](https://docs.typesafe.ai)'
 - Dokka KDocs for the public API at <https://jev4k.com/kdocs/>.
 - `llms.txt` at <https://jev4k.com/llms.txt>, indexing the site for coding agents.
 
-[Unreleased]: https://github.com/pambrose/jev4k/compare/0.4.2...develop
+[0.5.0]: https://github.com/pambrose/jev4k/compare/0.4.2...0.5.0
 [0.4.2]: https://github.com/pambrose/jev4k/compare/0.4.1...0.4.2
 [0.4.1]: https://github.com/pambrose/jev4k/compare/0.4.0...0.4.1
 [0.4.0]: https://github.com/pambrose/jev4k/compare/0.3.0...0.4.0

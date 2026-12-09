@@ -12,7 +12,7 @@ and a hotfix (see [Hotfixes](#hotfixes)). `AGENTS.md`'s Branches section has the
 
 ## Current state
 
-Verified 2026-09-20; the release rows on 2026-11-09, and the branch rows on 2026-12-06.
+Verified 2026-09-20; the release rows on 2026-12-08, and the branch rows on 2026-12-06.
 
 | Item                                  | State                                                       |
 |---------------------------------------|-------------------------------------------------------------|
@@ -27,12 +27,12 @@ Verified 2026-09-20; the release rows on 2026-11-09, and the branch rows on 2026
 | Site deploys                          | on a published GitHub release, or a manual `docs.yml` run   |
 | Required checks on `master`           | `ci-ok`, `docs`, GitGuardian and `base-branch`              |
 | Required checks on `develop`          | `ci-ok`, `docs` and GitGuardian                             |
-| Git tags                              | ✅ `0.1.0` through `0.4.1` (`8f31110`), all released        |
+| Git tags                              | ✅ `0.1.0` through `0.4.2` (`c22e5af`), all released        |
 | `com.pambrose:jev4k` on Maven Central | ✅ 0.1.0 published, signed, and resolvable                  |
-| `com.pambrose.jev4k:jev4k` on Central | ✅ 0.4.1 published, signed, and resolvable                  |
-| `gradle.properties` version           | `0.4.2`, the release in progress                            |
+| `com.pambrose.jev4k:jev4k` on Central | ✅ 0.4.2 published, signed, and resolvable                  |
+| `gradle.properties` version           | `0.5.0`, the release in progress                            |
 | `gradle.properties` group             | `com.pambrose.jev4k` from 0.2.0 (0.1.0 was `com.pambrose`)  |
-| `CHANGELOG.md` / `RELEASE_NOTES.md`   | 0.4.2 dated 2026-11-30                                      |
+| `CHANGELOG.md` / `RELEASE_NOTES.md`   | 0.5.0 dated 2026-12-08                                      |
 
 ## Before the first release, once
 
@@ -104,9 +104,10 @@ From an up-to-date `develop` checkout (`git switch develop && git pull`).
 
 ### 3. Update the release documents
 
-- [ ] `CHANGELOG.md`: replace `## [<version>] — unreleased` with `## [<version>] - YYYY-MM-DD`, and confirm
-  the link reference at the bottom points at the tag.
-- [ ] `RELEASE_NOTES.md`: replace `## v<version> — unreleased` with `## v<version> — YYYY-MM-DD`, and set the
+- [ ] `CHANGELOG.md`: rename `## [Unreleased]` (or `## [<version>] — unreleased`) to `## [<version>] - YYYY-MM-DD`,
+  and point its link reference at the bottom at the tag instead of `develop`.
+- [ ] `RELEASE_NOTES.md`: rename `## Unreleased` (or `## v<version> — unreleased`) to `## v<version> — YYYY-MM-DD`,
+  give the Gradle and Maven coordinates of the new version, as earlier releases' notes do, and set the
   **Full Changelog** link. The first release has no predecessor, so it links to
   `https://github.com/pambrose/jev4k/commits/<tag>`; later releases use
   `https://github.com/pambrose/jev4k/compare/<previous-tag>...<tag>`.

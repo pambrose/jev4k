@@ -3,6 +3,48 @@
 Narrative notes for each jev4k release, newest first. The itemized list of changes is in
 [CHANGELOG.md](CHANGELOG.md).
 
+## v0.5.0 — 2026-12-08
+
+### A skill for coding agents
+
+jev4k now comes with help for the coding agent that writes your code. This repository is a Claude Code plugin
+marketplace, and its jev4k plugin adds a skill that teaches the agent jev4k's API: the right coordinates for Gradle and
+Maven, inline and typed queries, the probability to gate on, images and Box, the errors to expect, the calls Java can
+make, and how to test code with a mocked `JevApi` instead of the live API. Designing the questions themselves is left to
+TypeSafe's own `typesafe-ai` skill, which the jev4k skill points to. In Claude Code:
+
+```text
+/plugin install jev4k --marketplace pambrose/jev4k
+```
+
+The skill is a plain Agent Skills folder, so other coding agents that read skills can use it as it is. The new
+[Using a Coding Agent](https://jev4k.com/getting-started/coding-agents/) page covers installing it, using it with
+other agents and with TypeSafe's skill, [`llms.txt`](https://jev4k.com/llms.txt), and a block of rules to paste into
+your app's `AGENTS.md`. Every code example in the skill is taken from compiled code in this repository, and a test fails
+when one drifts from its source or a link misses a page of the docs site, so the skill stays as current as the docs.
+
+### Upgrading
+
+The library's API and behavior are the same as in 0.4.2, so for most projects upgrading means changing the version
+number:
+
+- Gradle builds: `com.pambrose.jev4k:jev4k:0.5.0`
+- Maven builds: `com.pambrose.jev4k:jev4k-jvm:0.5.0`
+
+jev4k is now built with Kotlin 2.5.0, and its POMs depend on `kotlin-stdlib` 2.5.0, so a multiplatform project needs
+Kotlin 2.5 or later; a JVM-only project can stay on Kotlin 2.4. Kotlin 2.5.0 no longer compiles for `watchosArm32`, so
+0.4.2's `jev4k-watchosarm32` is the last artifact for that target. The other watchOS targets are unchanged.
+
+### Docs and tooling
+
+The docs follow TypeSafe's December guidance. Examples gate on the probability of the answer code acts on
+(`topProbability` for a Choice) rather than on `confidence`, a companion Noul replaces an `other` option for inputs no
+option fits, Box examples use `jev-latest`, which is now Jev 1.14, and the Images page gives the API's new minimum image
+side, 280 pixels. Pull requests now go to a `develop` branch, and `master` holds the last release, so the README on
+GitHub never names a version Maven Central doesn't serve. The changelog lists each change.
+
+**Full Changelog**: https://github.com/pambrose/jev4k/compare/0.4.2...0.5.0
+
 ## v0.4.2 — 2026-11-30
 
 A maintenance release. The library's API is the same as in 0.4.1. Three `api` dependencies move, kotlinx.serialization

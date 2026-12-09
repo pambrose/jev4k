@@ -6,7 +6,8 @@ icon: lucide/download
 
 ## Requirements
 
-- **Kotlin 2.4** or later, on any of the [platforms](#platforms) below.
+- **Kotlin 2.5** or later, on any of the [platforms](#platforms) below. A JVM-only project can also use Kotlin 2.4,
+  since the JVM compiler reads libraries built with the next Kotlin version.
 - **JDK 17 or newer** to run on the JVM. jev4k is compiled to Java 17 bytecode, so it embeds in applications on 17,
   21, 25, or anything later. Building jev4k itself uses JDK 25; Gradle's toolchain support downloads it if it's
   missing.

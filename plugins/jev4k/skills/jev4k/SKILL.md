@@ -26,7 +26,7 @@ A Gradle build, for the JVM or a Kotlin Multiplatform project, names the root ar
 ```kotlin
 // build.gradle.kts
 dependencies {
-    implementation("com.pambrose.jev4k:jev4k:0.4.2")
+    implementation("com.pambrose.jev4k:jev4k:0.5.0")
 }
 ```
 
@@ -37,7 +37,7 @@ Maven names the JVM artifact, `jev4k-jvm`:
 <dependency>
     <groupId>com.pambrose.jev4k</groupId>
     <artifactId>jev4k-jvm</artifactId>
-    <version>0.4.2</version>
+    <version>0.5.0</version>
 </dependency>
 ```
 
