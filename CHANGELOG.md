@@ -66,7 +66,9 @@ and the docs follow TypeSafe's December guidance. Everything else below is build
   to put a threshold on" section, and the bands and risk-scaled examples), the Routing page's intent router and its
   "Routing by probability" section (formerly "Confidence-gated routing"), and the taxonomy walk, whose option count
   changes from level to level. Examples that reproduce TypeSafe cookbooks still gating on `confidence` keep it, as do
-  the checks on how spread a Score is.
+  the checks on how spread a Score is. The `ChoiceAnswer` KDoc, the Confidence page and the README's testing section
+  say that a hand-written body without `probabilities` gives a `topProbability` of 0.0, and the README's mocked
+  Choice now carries them.
 - The Choice page and Writing Good Questions lead with a companion Noul for inputs no option fits, which TypeSafe
   found usually works better than an `other` option. An explicit `none` option is kept for when "none of these" is an
   answer in its own right.

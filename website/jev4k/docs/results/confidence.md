@@ -33,7 +33,8 @@ probability of the answer your code will act on:
 - **Choice**: `topProbability`, the probability that the chosen option is right. A rule that acts above 0.9 says
   "act when the chance of the wrong option is under 10%". The same `confidence` stands for different
   probabilities as the number of options changes: 0.5 is a top probability of 0.75 with two options, 0.67 with
-  three, and 0.55 with ten.
+  three, and 0.55 with ten. The API always sends a Choice's `probabilities`, but a hand-written test body without
+  them gives a `topProbability` of 0.0, so a test of the confident path needs them.
 - **Score**, when the decision turns on one level: that level's entry in `probabilities`.
 
 `confidence` is the better check when the question is whether a Score is clear enough to act on at all. It drops

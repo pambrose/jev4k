@@ -30,7 +30,10 @@ dependency. In a Kotest spec:
 <!-- snippet: src/jvmTest/kotlin/com/pambrose/jev4k/ConsumerTest.kt:mock-jev-api -->
 ```kotlin
 val jev = mockk<JevApi>()
-val body = """{"answers":{"team":{"type":"choice","choice":"TECHNICAL","confidence":0.9}}}"""
+val body = """
+    {"answers":{"team":{"type":"choice","choice":"TECHNICAL","confidence":0.9,
+      "probabilities":{"BILLING":0.04,"TECHNICAL":0.93,"SALES":0.03}}}}
+"""
 // secondArg() is the QuestionSet the code sent, so the result answers its handles.
 coEvery { jev.evaluate(any(), any(), any()) } answers { jevResult(body, secondArg()) }
 
@@ -46,10 +49,12 @@ shouldThrow<JevRateLimitException> { TicketRouter(jev).queueFor("The app crashes
   the result from the set the code sent. A `JevQuery` object's set never changes, so
   `returns jevResult(body, Query.questions)` works for it too.
 - **Write the body in TypeSafe's answer shape.** `{"answers":{"<id>":{"type":"noul","noul":0.92}}}` for a Noul;
-  `{"type":"choice","choice":"<option key>","confidence":0.9}` for a Choice, with an optional `"probabilities"` map;
-  `{"type":"score","score":1.2,"probabilities":{"0":0.1,"1":0.6,"2":0.3}}` for a Score. An enum Choice's key is the
-  constant's name, such as `"TECHNICAL"`, unless `optionKey` changes it. A question the body leaves out fails only
-  when the code reads it.
+  `{"type":"choice","choice":"<option key>","confidence":0.86,"probabilities":{"<option key>":0.93,"<other key>":0.07}}`
+  for a Choice; `{"type":"score","score":1.2,"confidence":0.5,"probabilities":{"0":0.1,"1":0.6,"2":0.3}}` for a Score.
+  Reading a Choice or a Score without `confidence` fails. Give a Choice its `probabilities` whenever the code reads
+  `topProbability`, `probability()` or `ranked()`: the API always sends them, but without them those read 0.0 or
+  nothing, so a probability gate takes the unsure path. An enum Choice's key is the constant's name, such as
+  `"TECHNICAL"`, unless `optionKey` changes it. A question the body leaves out fails only when the code reads it.
 - **Stub the four-argument `evaluate` too** when the code passes `JevCallOptions` or uses `withOptions`:
   `coEvery { jev.evaluate(any(), any(), any(), any()) }`.
 - **To exercise the real client without the network,** pass a Ktor `MockEngine`:
