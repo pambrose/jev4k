@@ -1,5 +1,8 @@
 # jev4k code review: 0.4.2..HEAD
 
+<!-- The summary and the issues each group by severity, and the summary's links need the <a id> anchors. -->
+<!-- markdownlint-disable MD024 MD033 -->
+
 Reviewed 2026-12-08: everything since the 0.4.2 tag, up to `a0c3445` ("Release 0.5.0"), the head of `develop`. That
 covers the coding-agent skill and its evals (#37, #38), the AGENTS.md move (#36), the December API check (#35), Kotlin
 2.5.0 (#34), the develop-based release flow (#31) and the 0.5.0 release commit (#39).
