@@ -1,7 +1,7 @@
 [versions]
 coroutines = "1.11.0"
 detekt = "2.0.0-alpha.6"
-dokka = "2.3.0"
+dokka = "2.3.1"
 gradle-plugins = "1.1.10"
 gradle-wrapper = "9.9.3"
 jvm-toolchain = "25"  # the JDK this project builds with
@@ -14,7 +14,7 @@ kotlin = "2.5.0"
 ksp = "2.3.15"
 maven-publish = "0.37.0"
 ktor = "3.6.2"
-mockk = "1.14.12"
+mockk = "1.14.13"
 serialization = "1.13.0"
 versions = "0.67.0"
 

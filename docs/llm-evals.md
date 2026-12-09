@@ -5,15 +5,17 @@ the skill helps: each case asks Claude Code for a small piece of work with jev4k
 with the plugin and once without it, and grades what it wrote. `make llm-evals` runs them through
 `claude plugin eval`.
 
-They cost money, since every run is a full Claude Code session plus an LLM judge, so CI never runs them. Run them by
-hand after changing the skill, and after each release, whose docs the skill follows.
+They cost money, since every run is a full Claude Code session plus an LLM judge, so CI never runs them. A run uses
+the login your Claude Code sessions use: with a Claude subscription it counts against the plan's usage limits, and with
+`ANTHROPIC_API_KEY` set it bills the API account. The report's costs, and `MAX_COST`, are list-price estimates either
+way. Run them by hand after changing the skill, and after each release, whose docs the skill follows.
 
 ## Running them
 
 ```bash
 make llm-evals                          # every case, three runs each, with and without the plugin
 make llm-evals CASE=image-box RUNS=1    # one case, one run per arm
-make llm-evals MAX_COST=5               # stop once the pass has spent $5
+make llm-evals MAX_COST=5               # stop once the pass's estimated cost reaches $5
 make llm-evals PUBLISH=1                # also publish the HTML report to claude.ai
 ```
 

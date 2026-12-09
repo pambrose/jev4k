@@ -1,6 +1,6 @@
 {
   "name": "jev4k",
-  "version": "0.4.2",
+  "version": "0.5.0",
   "description": "Writes and tests Kotlin or Java code that asks TypeSafe's Jev model typed questions through jev4k: the dependency, JevClient, inline and typed queries, enum choices, images and Box, reading answers, errors, and mocking JevApi in unit tests",
   "author": {
     "name": "Paul Ambrose",

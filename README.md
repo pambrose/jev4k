@@ -36,6 +36,12 @@ JevClient().use { jev ->
 }
 ```
 
+> [!TIP]
+> **Writing jev4k code with a coding agent?** jev4k ships a skill that teaches Claude Code, or any agent that reads
+> Agent Skills, the right coordinates, both query styles, the probability to gate on, and how to test without calling
+> the API. In Claude Code, run `/plugin install jev4k --marketplace pambrose/jev4k`;
+> [Using a coding agent](#using-a-coding-agent) has the rest.
+
 ## Contents
 
 - [Documentation](#documentation)
@@ -84,7 +90,7 @@ artifact for each target, so a JVM project and a Kotlin Multiplatform project (i
 
 ```kotlin
 dependencies {
-    implementation("com.pambrose.jev4k:jev4k:0.4.2")
+    implementation("com.pambrose.jev4k:jev4k:0.5.0")
 }
 ```
 
@@ -94,7 +100,7 @@ Maven doesn't read Gradle's module metadata, so a Maven build depends on the JVM
 <dependency>
     <groupId>com.pambrose.jev4k</groupId>
     <artifactId>jev4k-jvm</artifactId>
-    <version>0.4.2</version>
+    <version>0.5.0</version>
 </dependency>
 ```
 
@@ -543,7 +549,7 @@ dropped:
 
 ```kotlin
 dependencies {
-    implementation("com.pambrose.jev4k:jev4k:0.4.2") {
+    implementation("com.pambrose.jev4k:jev4k:0.5.0") {
         exclude(group = "io.ktor", module = "ktor-client-cio-jvm")
     }
     implementation("io.ktor:ktor-client-okhttp:3.6.2")
@@ -727,6 +733,10 @@ Java 17, so applications on 17 or newer can embed it. Only a Mac, with Xcode, li
 but mingwX64's (CI runs those on Windows) and iosX64's, which need an Intel Mac: iosX64 is compiled and published, but
 its tests run nowhere. Linux compiles the Apple targets too, but can't link or run them, which is why releases are
 published from a Mac.
+
+Pull requests go to `develop`, where changes wait for the next release; `master` holds the last release, so this page's
+install lines always name a version Maven Central serves. A coding agent working on jev4k itself should read
+[`AGENTS.md`](AGENTS.md), and Claude Code asks before running anything that publishes or spends API tokens.
 
 Copy [`.env.example`](.env.example) to `.env` (gitignored) and set `TYPESAFE_API_KEY` in it. Gradle loads that
 file into the environment of the test and example tasks, so `make example` and `make live-tests` work without

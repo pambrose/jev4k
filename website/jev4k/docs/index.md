@@ -59,6 +59,8 @@ graph TD
 - **SDK-parity retries**: the official JS SDK's [retry rules](client/errors.md), including server
   `Retry-After` hints.
 - **Validation before sending**: every problem with a request is reported at once, without a network call.
+- **Ready for coding agents**: a [skill](getting-started/coding-agents.md) teaches Claude Code and other agents to
+  write and test code with jev4k, and [`llms.txt`](https://jev4k.com/llms.txt) indexes this site for them.
 
 <div class="grid cards" markdown>
 
