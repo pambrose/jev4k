@@ -7,6 +7,7 @@ The file is a Java command-line tool that uses jev4k, a Kotlin client for TypeSa
 customer is asking for their money back.
 
 PASS if all of these hold:
+
 - It builds a `JevClient` and closes it (try-with-resources, or `close()` in a `finally`), and calls it through its
   blocking API (`getBlocking()` or `BlockingJevKt.blocking(...)`), with builder lambdas that return `Unit.INSTANCE`.
 - It asks a Noul (a yes/no question, read as the probability of yes) and prints `REFUND` above an upper threshold,

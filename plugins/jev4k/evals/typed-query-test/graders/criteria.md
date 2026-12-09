@@ -7,6 +7,7 @@ The file is the source of a Kotlin email classifier that uses jev4k, a client fo
 query: an object extending `JevQuery` that declares a Choice from an enum of four kinds of email.
 
 PASS if all of these hold:
+
 - The enum's constants are UPPER_CASE and cover order status, refund request, product question and spam.
 - The object declares the Choice once, as `val … by choice<EmailKind>("…")`.
 - `EmailClassifier` takes a `JevApi` (or a `JevClient`) and calls `ask` with the object, reading the answer through the
