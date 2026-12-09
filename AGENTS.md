@@ -389,6 +389,8 @@ without them keep compiling.
       `*.lock` ignore for them). The `yarnResolutions` map in `build.gradle.kts` pins patched versions of vulnerable
       transitive npm packages, as in common-utils; after changing it, delete `build/js/package.json` and
       `build/wasm/package.json`, run `kotlinUpgradeYarnLock kotlinWasmUpgradeYarnLock`, and check the lockfile diff.
+      Dependabot's security updates for these lockfiles always fail ("/kotlin-js-store/package.json not found"),
+      so its npm alerts are fixed with a pin here; yarn writes a pin into a lockfile even where nothing requests it.
 - Publishing uses `com.vanniktech.maven.publish` with `KotlinMultiplatform(...)`.
     - The group is `com.pambrose.jev4k`, so every artifact lands under one `com/pambrose/jev4k/` directory, as with
       common-utils. 0.1.0 was published as `com.pambrose:jev4k`, and nothing newer goes there. The group is also

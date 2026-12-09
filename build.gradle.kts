@@ -297,12 +297,19 @@ extensions.configure<KotestGradleExtension> {
 // The toolchains request them with ranges that can't reach the fixed versions on their own. After changing a pin,
 // delete build/js/package.json and build/wasm/package.json, then run kotlinUpgradeYarnLock and
 // kotlinWasmUpgradeYarnLock: the pins aren't a tracked input, so the upgrade tasks otherwise change nothing.
+// Dependabot can't raise these itself: kotlin-js-store holds only the lockfiles, without the package.json it needs.
+// glob and minimatch cross the major versions mocha 11.8.0 asks for (^10 and ^9), since no fix exists in those; the
+// js and wasmJs tests pass on them. minimatch 11 takes brace-expansion ^5, so that pin follows it from 2.x, and glob 14
+// drops foreground-child, the only package that brought in cross-spawn. Yarn writes a pinned package into a lockfile
+// even when nothing there requests it (glob and minimatch in the wasm one), but doesn't install it.
 val yarnResolutions =
     mapOf(
-        "ws" to "8.21.0",
+        "ws" to "8.23.1",
+        "glob" to "14.0.7",
+        "minimatch" to "11.0.10",
         "serialize-javascript" to "7.1.3",
         "diff" to "8.0.3",
-        "brace-expansion" to "2.1.7",
+        "brace-expansion" to "5.1.2",
         "js-yaml" to "4.3.2",
     )
 

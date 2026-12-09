@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Narrative notes for each release are in
 [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
+## [Unreleased]
+
+### Security
+
+- The js and wasmJs test toolchains pin patched versions of the npm packages Dependabot flagged: `ws` 8.23.1 (from
+  8.21.0), `glob` 14.0.7 (from 10.5.0) and `minimatch` 11.0.10 (from 9.0.9), and `brace-expansion` moves with
+  minimatch to 5.1.2 (from 2.1.7). glob 14 no longer brings in `cross-spawn`, so its Windows command-injection
+  advisories no longer apply. Dependabot can't open these updates itself, since `kotlin-js-store/` holds only the
+  lockfiles, without a `package.json`. All of them come in through the Node.js test tooling, and none is part of a
+  published artifact.
+
 ## [0.5.0] - 2026-12-08
 
 The library's API and behavior are unchanged from 0.4.2. jev4k is now built with Kotlin 2.5.0, so a multiplatform
@@ -661,6 +672,7 @@ First release: a Kotlin DSL and client for [TypeSafe](https://docs.typesafe.ai)'
 - Dokka KDocs for the public API at <https://jev4k.com/kdocs/>.
 - `llms.txt` at <https://jev4k.com/llms.txt>, indexing the site for coding agents.
 
+[Unreleased]: https://github.com/pambrose/jev4k/compare/0.5.0...HEAD
 [0.5.0]: https://github.com/pambrose/jev4k/compare/0.4.2...0.5.0
 [0.4.2]: https://github.com/pambrose/jev4k/compare/0.4.1...0.4.2
 [0.4.1]: https://github.com/pambrose/jev4k/compare/0.4.0...0.4.1
