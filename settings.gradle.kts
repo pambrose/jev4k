@@ -1,8 +1,6 @@
 pluginManagement {
     repositories {
         gradlePluginPortal()
-        // com.pambrose.kotlinter is published to Maven Central, not the Gradle Plugin Portal.
-        mavenCentral()
     }
 }
 

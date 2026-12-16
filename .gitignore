@@ -65,7 +65,7 @@ website/**/.cache/
 ### Raw TypeSafe docs mirror: third-party content; regenerate with `make api-docs` ###
 jev-docs/pages/
 
-### Local secrets: loaded into test and JavaExec tasks by the com.pambrose.envvar plugin ###
+### Local secrets: loaded into test and JavaExec tasks by build.gradle.kts ###
 .env
 
 ### Agent tooling: each developer's own settings and the state coding agents keep while they work. The shared
