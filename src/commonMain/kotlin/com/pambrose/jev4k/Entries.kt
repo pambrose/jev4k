@@ -64,11 +64,7 @@ fun jsonOf(value: Any?): JsonElement =
 
         is Enum<*> -> JsonPrimitive(value.name)
 
-        is Map<*, *> -> JsonObject(
-            value.entries.associate { (key, item) ->
-                (key as? String ?: unsupported(key, "map key")) to jsonOf(item)
-            },
-        )
+        is Map<*, *> -> jsonObjectOf(value)
 
         is Iterable<*> -> JsonArray(value.map(::jsonOf))
 
@@ -91,6 +87,9 @@ fun jsonOf(value: Any?): JsonElement =
 
         else -> unsupported(value, "value")
     }
+
+private fun jsonObjectOf(map: Map<*, *>): JsonObject =
+    JsonObject(map.entries.associate { (key, item) -> (key as? String ?: unsupported(key, "map key")) to jsonOf(item) })
 
 private fun unsupported(
     value: Any?,

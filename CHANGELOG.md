@@ -8,6 +8,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- The build no longer uses the author's convention plugins (`com.pambrose.kotlinter`, `com.pambrose.envvar`). It
+  applies kotlinter directly, at 6.0.0 (from 5.7.0, which the plugins' 1.1.10 applied), with the same checkstyle and
+  plain reporters, and loads `.env` into the `Test` and `JavaExec` tasks itself, parsing it as the plugin did.
+  `settings.gradle.kts` no longer adds Maven Central for plugins, since every plugin the build applies is on the
+  Gradle Plugin Portal.
+- kotlinter 6.0.0 runs ktlint 2.0, whose `when-entry-bracing` rule braces every branch of a `when` once one branch
+  spans several lines. The one multiline branch in `jsonOf` and in the request mapping each moved into a helper, so
+  those `when`s keep their one-line branches. The library's behavior is unchanged.
+- The build runs on Gradle 9.9.4 (from 9.9.3).
+- The documentation site builds with Zensical 0.1.6 (from 0.1.4), `zensical-ui` 0.0.45 (from 0.0.44),
+  pymdown-extensions 14.0 (from 13.1.2) and PyYAML 6.0.5 (from 6.0.4).
+
 ### Security
 
 - The js and wasmJs test toolchains pin patched versions of the npm packages Dependabot flagged: `ws` 8.23.1 (from

@@ -72,14 +72,12 @@ internal fun QuestionSet.toWire(): Map<String, WireQuestion> = associate { it.id
 
 private fun Question.toWire(): WireQuestion =
     when (this) {
-        is NoulQuestion -> WireQuestion.Noul(
-            instructions = instructions,
-            criteria = if (whenTrue == null && whenFalse == null) null else NoulCriteria(whenTrue, whenFalse),
-        )
-
+        is NoulQuestion -> WireQuestion.Noul(instructions, wireCriteria())
         is ChoiceQuestion -> WireQuestion.Choice(instructions, options)
-
         is ScoreQuestion -> WireQuestion.Score(instructions, levels)
-
         is BoxQuestion -> WireQuestion.Box(instructions)
     }
+
+/** Noul criteria are omitted from the request unless at least one side is set. */
+private fun NoulQuestion.wireCriteria(): NoulCriteria? =
+    if (whenTrue == null && whenFalse == null) null else NoulCriteria(whenTrue, whenFalse)

@@ -43,8 +43,7 @@ plugins {
     alias(libs.plugins.kover)
     alias(libs.plugins.dokka)
     alias(libs.plugins.maven.publish)
-    alias(libs.plugins.pambrose.envvar)
-    alias(libs.plugins.pambrose.kotlinter)
+    alias(libs.plugins.kotlinter)
 }
 
 // Group and version are defined in gradle.properties. `-PoverrideVersion=...` replaces the version, e.g. for the
@@ -318,6 +317,12 @@ fun BaseYarnRootExtension.pinResolutions() = yarnResolutions.forEach { (pkg, ver
 plugins.withType<YarnPlugin> { the<YarnRootExtension>().pinResolutions() }
 plugins.withType<WasmYarnPlugin> { the<WasmYarnRootExtension>().pinResolutions() }
 
+// ktlint's style and disabled rules come from .editorconfig. lintKotlin writes a checkstyle report for tools and a
+// plain one to read.
+kotlinter {
+    reporters = arrayOf("checkstyle", "plain")
+}
+
 // The kotest plugin generates spec launchers through KSP, and BuildInfo.kt is generated too; neither follows the
 // ktlint style, and only hand-written sources should be linted.
 tasks.withType<ConfigurableKtLintTask>().configureEach {
@@ -550,6 +555,26 @@ tasks.named<Jar>("jvmJar") {
         )
     }
 }
+
+// A gitignored .env in the project root (.env.example is the template) supplies environment variables to every Test
+// and JavaExec task, which are the JVM ones; the js, wasmJs and native test tasks see only the shell's environment.
+// Blank lines and `#` comments are skipped, and every other line is split at its first `=`, with the key and value
+// trimmed and quotes kept. The file is read through a provider, so editing it invalidates the configuration cache.
+val dotEnv: Map<String, String> =
+    providers
+        .fileContents(layout.projectDirectory.file(".env"))
+        .asText.orNull
+        ?.lineSequence()
+        .orEmpty()
+        .map { it.trim() }
+        .filter { it.isNotEmpty() && !it.startsWith("#") }
+        .mapNotNull { line ->
+            val idx = line.indexOf('=')
+            if (idx > 0) line.substring(0, idx).trim() to line.substring(idx + 1).trim() else null
+        }.toMap()
+
+tasks.withType<Test>().configureEach { environment(dotEnv) }
+tasks.withType<JavaExec>().configureEach { environment(dotEnv) }
 
 tasks.register<JavaExec>("runExample") {
     group = "application"

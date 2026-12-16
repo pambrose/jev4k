@@ -367,7 +367,7 @@ without them keep compiling.
 
 ## Build
 
-- Gradle 9.9.3 via the wrapper, single module (`rootProject.name = "jev4k"`). `group` and `version` live in
+- Gradle 9.9.4 via the wrapper, single module (`rootProject.name = "jev4k"`). `group` and `version` live in
   `gradle.properties`; the version is always a release number, and `-PoverrideVersion=...` replaces it for snapshots.
 - Kotlin Multiplatform (`kotlin-multiplatform` plugin; `java-library` is incompatible with it). Targets: `jvm`,
   `js { nodejs() }`, `wasmJs { nodejs() }`, `macosArm64`, `iosArm64`, `iosX64`, `iosSimulatorArm64`, `tvosArm64`,
@@ -459,9 +459,10 @@ without them keep compiling.
     - Everything else is stock, including the 120-character `MaxLineLength`, `ThrowsCount` 2 and PascalCase
       `EnumNaming`.
     - Fix findings rather than baselining them; `config/detekt/baseline.xml` is wired in but doesn't exist.
-- Kotlinter (ktlint) is applied through the author's convention plugin `com.pambrose.kotlinter` (catalog
-  `gradle-plugins`, published to Maven Central, hence the `pluginManagement` repositories in `settings.gradle.kts`). It
-  uses the checkstyle and plain reporters, and `lintKotlin` also runs as part of `check`.
+- Kotlinter (`org.jmailen.kotlinter` 6.0.0, which runs ktlint 2.0) is applied directly and configured in
+  `build.gradle.kts`, with the checkstyle and plain reporters; `lintKotlin` also runs as part of `check`. Until 0.5.1 it
+  came through the author's `com.pambrose.kotlinter` convention plugin, which did nothing more, and the `.env` loading
+  below came through `com.pambrose.envvar`. Every plugin now resolves from the Gradle Plugin Portal alone.
     - Style comes from `.editorconfig`: ktlint's default `ktlint_official` code style with 4-space indentation and a
       120-character line limit. Function and class signatures with two or more parameters are wrapped one parameter per
       line.
@@ -469,19 +470,24 @@ without them keep compiling.
       `string-template-indent`, `indent`, `multiline-expression-wrapping`, `chain-method-continuation`,
       `no-trailing-spaces`, `import-ordering`.
     - Because the `indent` rule is off, `make format` can wrap code without re-indenting it. Check its output by eye.
+    - ktlint 2.0's `when-entry-bracing` braces every branch of a `when` once any branch has a braced or multiline
+      body. Keep each branch on one line, moving a longer body into a helper (`jsonObjectOf` in `Entries.kt`,
+      `wireCriteria` in `internal/Wire.kt`), rather than bracing a long `when`.
     - Files under `build/` (Kotest's KSP-generated launchers, `BuildInfo.kt`) are excluded from lint. The exclusion
       spec reads a local `val`, not a script-level one: a lambda that touches the build script can't be stored in
       the configuration cache.
 - A gitignored `.env` in the project root supplies environment variables to every `Test` and `JavaExec` task, through
-  the author's `com.pambrose.envvar` convention plugin (same `gradle-plugins` catalog version as kotlinter).
-  `.env.example` is the committed template; copy it and fill in `TYPESAFE_API_KEY` so `make example` and
-  `make live-tests` work without exporting anything.
+  the `dotEnv` map in `build.gradle.kts`. Blank lines and `#` comments are skipped, and each other line is split at its
+  first `=`, with the key and value trimmed and quotes kept (no `export`, no escapes). `.env.example` is the committed
+  template; copy it and fill in `TYPESAFE_API_KEY` so `make example` and `make live-tests` work without exporting
+  anything.
     - Only JVM tasks see `.env`; the JS and native test tasks aren't `Test` tasks. They inherit the shell's environment,
       which is how `JEV4K_LIVE=1` reaches them in `make live-tests`. The simulators only pass variables prefixed
       `SIMCTL_CHILD_`.
-    - Editing `.env` invalidates the configuration cache, but `jvmTest`'s environment isn't a task input, so an
-      up-to-date `jvmTest` won't re-run on its own. `make tests` and `make live-tests` pass `--rerun` to each test task,
-      so they always see the current values. (`--rerun-tasks` would also recompile all fifteen targets.)
+    - The build reads `.env` through `providers.fileContents`, so editing it invalidates the configuration cache, but
+      `jvmTest`'s environment isn't a task input, so an up-to-date `jvmTest` won't re-run on its own. `make tests` and
+      `make live-tests` pass `--rerun` to each test task, so they always see the current values. (`--rerun-tasks`
+      would also recompile all fifteen targets.)
 - Dokka (`org.jetbrains.dokka` 2.3.0) builds the KDoc site. `make kdocs` writes it to `build/dokka/html`.
     - The site documents the public and protected API of the main source sets (protected for `JevQuery`'s builders),
       with a tab per platform (common, jvm, native, web). Source sets whose names end in `Test` are suppressed, so no
