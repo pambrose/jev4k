@@ -12,8 +12,7 @@ and a hotfix (see [Hotfixes](#hotfixes)). `AGENTS.md`'s Branches section has the
 
 ## Current state
 
-Verified 2026-09-20; the release rows on 2026-12-08, the branch rows on 2026-12-06, and the review, tag and deploy
-rows on 2026-12-16.
+Verified 2026-09-20; the branch rows on 2026-12-06, and the release, review, tag and deploy rows on 2026-12-16.
 
 | Item                                  | State                                                       |
 |---------------------------------------|-------------------------------------------------------------|
@@ -30,12 +29,12 @@ rows on 2026-12-16.
 | Required checks on `develop`          | `ci-ok`, `docs` and GitGuardian                             |
 | Required reviews                      | 1 on `develop` and `master`; admins merge with `--admin`    |
 | Tag ruleset                           | "Protect tags": only admins create, move or delete tags     |
-| Git tags                              | ✅ `0.1.0` through `0.4.2` (`c22e5af`), all released        |
+| Git tags                              | ✅ `0.1.0` through `0.5.0` (`25c3fa7`), all released        |
 | `com.pambrose:jev4k` on Maven Central | ✅ 0.1.0 published, signed, and resolvable                  |
-| `com.pambrose.jev4k:jev4k` on Central | ✅ 0.4.2 published, signed, and resolvable                  |
-| `gradle.properties` version           | `0.5.0`, the release in progress                            |
+| `com.pambrose.jev4k:jev4k` on Central | ✅ 0.5.0 published, signed, and resolvable                  |
+| `gradle.properties` version           | `0.5.1`, the release in progress                            |
 | `gradle.properties` group             | `com.pambrose.jev4k` from 0.2.0 (0.1.0 was `com.pambrose`)  |
-| `CHANGELOG.md` / `RELEASE_NOTES.md`   | 0.5.0 dated 2026-12-08                                      |
+| `CHANGELOG.md` / `RELEASE_NOTES.md`   | 0.5.1 dated 2026-12-16                                      |
 
 ## Before the first release, once
 

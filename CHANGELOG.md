@@ -6,7 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Narrative notes for each release are in
 [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
-## [Unreleased]
+## [0.5.1] - 2026-12-16
+
+The library's API, behavior and dependencies are unchanged from 0.5.0. The docs follow Jev 1.16, TypeSafe's first
+long-term-support model, and gain a Compatibility page and a section on TypeSafe's US-only endpoint. Everything else
+below is build, CI and documentation tooling.
 
 ### Added
 
@@ -62,6 +66,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   advisories no longer apply. Dependabot can't open these updates itself, since `kotlin-js-store/` holds only the
   lockfiles, without a `package.json`. All of them come in through the Node.js test tooling, and none is part of a
   published artifact.
+- CI uploads coverage to Codecov from a `coverage` job of its own, which builds nothing, with a short-lived GitHub
+  OIDC token instead of the `CODECOV_TOKEN` secret. The upload used to be the build job's last step, after code from
+  the branch had already run with the token in reach.
+- Merges into `develop` and `master` need an approving review, which the maintainer bypasses as an admin, only admins
+  can create, move or delete a tag, and each jev4k.com deploy waits for the maintainer's approval. `AGENTS.md` and the
+  release checklist describe the steps that changed.
 
 ## [0.5.0] - 2026-12-08
 
@@ -718,7 +728,7 @@ First release: a Kotlin DSL and client for [TypeSafe](https://docs.typesafe.ai)'
 - Dokka KDocs for the public API at <https://jev4k.com/kdocs/>.
 - `llms.txt` at <https://jev4k.com/llms.txt>, indexing the site for coding agents.
 
-[Unreleased]: https://github.com/pambrose/jev4k/compare/0.5.0...HEAD
+[0.5.1]: https://github.com/pambrose/jev4k/compare/0.5.0...0.5.1
 [0.5.0]: https://github.com/pambrose/jev4k/compare/0.4.2...0.5.0
 [0.4.2]: https://github.com/pambrose/jev4k/compare/0.4.1...0.4.2
 [0.4.1]: https://github.com/pambrose/jev4k/compare/0.4.0...0.4.1
