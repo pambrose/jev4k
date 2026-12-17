@@ -66,6 +66,7 @@ nav = [
     ] },
     { "Client" = [
         { "Configuration" = "client/configuration.md" },
+        { "Compatible Endpoints" = "client/endpoints.md" },
         { "Making Calls" = "client/calls.md" },
         { "Retries & Errors" = "client/errors.md" },
     ] },

@@ -8,6 +8,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- A Compatible Endpoints page (Client → Compatible Endpoints) lists the hosted APIs, self-hosted servers and gateways
+  whose makers say they serve TypeSafe's System One API, as of December 2026: 24 of them, each with the base URL, API
+  key and model that point jev4k at it, what its maker says differs from Jev, and a link to the maker's own docs. The
+  page says jev4k hasn't tested any of them. Cloudflare's Clef models, which Workers AI serves at a path `baseUrl`
+  can't reach, get a section listing the endpoints that serve them on `/v1/systemone`. The switch settings are compiled
+  snippets: a `compatible-endpoint` builder example, an environment block per endpoint in `ClientConfig.txt`, and a
+  builder for Nace Drex, which needs an `X-Nace-Legend: object` header for jev4k to read its Score answers.
+- The Configuration page's "Running with Ollaya" section moved to the new page, and Configuration links to it, as do
+  the Installation page's iOS note, the README, `llms.txt` and the jev4k skill. The README's Ollaya section says what
+  Ollaya says of itself rather than that jev4k works with it, and its block exports the three variables.
+
 ### Changed
 
 - The build no longer uses the author's convention plugins (`com.pambrose.kotlinter`, `com.pambrose.envvar`). It

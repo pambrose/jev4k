@@ -1,9 +1,156 @@
 # --8<-- [start:ollaya]
-TYPESAFE_API_KEY=demo
-TYPESAFE_BASE_URL=http://localhost:11435
-TYPESAFE_DEFAULT_MODEL=laya
+export TYPESAFE_API_KEY=demo
+export TYPESAFE_BASE_URL=http://localhost:11435
+export TYPESAFE_DEFAULT_MODEL=laya
 # --8<-- [end:ollaya]
 
 # --8<-- [start:us-endpoint]
 TYPESAFE_BASE_URL=https://api.us.typesafe.ai
 # --8<-- [end:us-endpoint]
+
+# --8<-- [start:endpoint-celeris]
+export TYPESAFE_BASE_URL=https://inference.celeris.ai/celeris-1-decision
+export TYPESAFE_API_KEY=$CELERIS_API_KEY
+export TYPESAFE_DEFAULT_MODEL=celeris-1.1-decision
+# --8<-- [end:endpoint-celeris]
+
+# --8<-- [start:endpoint-codiv]
+export TYPESAFE_BASE_URL=https://api.codiv.ai
+export TYPESAFE_API_KEY=sk-codiv-...
+export TYPESAFE_DEFAULT_MODEL=pplx-decider-v1.3
+# --8<-- [end:endpoint-codiv]
+
+# --8<-- [start:endpoint-jev-style-api]
+export TYPESAFE_BASE_URL=https://api.jevstyle.com
+export TYPESAFE_API_KEY=jev_...
+export TYPESAFE_DEFAULT_MODEL=rwkv7-decision-2.9b
+# --8<-- [end:endpoint-jev-style-api]
+
+# --8<-- [start:endpoint-bespoke-nimble]
+export TYPESAFE_BASE_URL=https://api.bespokelabs.ai
+export TYPESAFE_API_KEY=$BESPOKE_API_KEY
+export TYPESAFE_DEFAULT_MODEL=nimble-latest
+# --8<-- [end:endpoint-bespoke-nimble]
+
+# --8<-- [start:endpoint-openrouter]
+export TYPESAFE_BASE_URL=https://openrouter.ai/api
+export TYPESAFE_API_KEY=$OPENROUTER_API_KEY
+export TYPESAFE_DEFAULT_MODEL=typesafe/jev-1.16
+# --8<-- [end:endpoint-openrouter]
+
+# --8<-- [start:endpoint-fireworks]
+export TYPESAFE_BASE_URL=https://api.fireworks.ai/inference
+export TYPESAFE_API_KEY=$FIREWORKS_API_KEY
+export TYPESAFE_DEFAULT_MODEL=accounts/fireworks/models/rune
+# --8<-- [end:endpoint-fireworks]
+
+# --8<-- [start:endpoint-ollama-cloud]
+export TYPESAFE_BASE_URL=https://ollama.com
+export TYPESAFE_API_KEY=$OLLAMA_API_KEY
+export TYPESAFE_DEFAULT_MODEL=clef
+# --8<-- [end:endpoint-ollama-cloud]
+
+# --8<-- [start:endpoint-databricks]
+export TYPESAFE_BASE_URL=https://<workspace-host>/ai-gateway/typesafe
+export TYPESAFE_API_KEY=$DATABRICKS_TOKEN
+export TYPESAFE_DEFAULT_MODEL=system.ai.openjev-qwen35-4b
+# --8<-- [end:endpoint-databricks]
+
+# --8<-- [start:endpoint-microsoft-foundry]
+export TYPESAFE_BASE_URL=https://<resource-name>.services.ai.azure.com/providers/microsoft
+# A Microsoft Entra token, which lasts about an hour
+export TYPESAFE_API_KEY=$AZURE_ENTRA_TOKEN
+export TYPESAFE_DEFAULT_MODEL=<your-deployment-name>
+# --8<-- [end:endpoint-microsoft-foundry]
+
+# --8<-- [start:endpoint-ollama]
+export TYPESAFE_BASE_URL=http://localhost:11434
+# Ollama ignores the key; jev4k needs one
+export TYPESAFE_API_KEY=none
+export TYPESAFE_DEFAULT_MODEL=nimble
+# --8<-- [end:endpoint-ollama]
+
+# --8<-- [start:endpoint-sglang]
+export TYPESAFE_BASE_URL=http://127.0.0.1:30000
+# Ignored unless the server was started with --api-key
+export TYPESAFE_API_KEY=none
+export TYPESAFE_DEFAULT_MODEL=jev-latest
+# --8<-- [end:endpoint-sglang]
+
+# --8<-- [start:endpoint-vllm]
+export TYPESAFE_BASE_URL=http://localhost:8000
+# Ignored unless the server was started with --api-key
+export TYPESAFE_API_KEY=none
+export TYPESAFE_DEFAULT_MODEL=Qwen/Qwen3-0.6B
+# --8<-- [end:endpoint-vllm]
+
+# --8<-- [start:endpoint-openjev]
+export TYPESAFE_BASE_URL=http://127.0.0.1:8080
+# Ignored unless the server sets OPENJEV_API_KEY
+export TYPESAFE_API_KEY=none
+export TYPESAFE_DEFAULT_MODEL=pplx-decider-v1.3
+# --8<-- [end:endpoint-openjev]
+
+# --8<-- [start:endpoint-laya]
+export TYPESAFE_BASE_URL=http://localhost:8000
+# Ignored unless the server sets LAYA_API_KEY
+export TYPESAFE_API_KEY=none
+export TYPESAFE_DEFAULT_MODEL=english
+# --8<-- [end:endpoint-laya]
+
+# --8<-- [start:endpoint-local-jev]
+export TYPESAFE_BASE_URL=http://127.0.0.1:8765
+# Ignored unless the server sets LOCAL_JEV_API_KEY
+export TYPESAFE_API_KEY=none
+export TYPESAFE_DEFAULT_MODEL=local-jev-latest
+# --8<-- [end:endpoint-local-jev]
+
+# --8<-- [start:endpoint-jev-style]
+export TYPESAFE_BASE_URL=http://127.0.0.1:8765
+# The server accepts any key
+export TYPESAFE_API_KEY=none
+export TYPESAFE_DEFAULT_MODEL=jev-style-0.8b-decision-v3
+# --8<-- [end:endpoint-jev-style]
+
+# --8<-- [start:endpoint-jev-rs]
+export TYPESAFE_BASE_URL=http://127.0.0.1:8090
+# Ignored unless the server was started with --api-keys
+export TYPESAFE_API_KEY=none
+export TYPESAFE_DEFAULT_MODEL=jev-latest
+# --8<-- [end:endpoint-jev-rs]
+
+# --8<-- [start:endpoint-sys1]
+export TYPESAFE_BASE_URL=http://localhost:3000
+# sys1 ignores the key
+export TYPESAFE_API_KEY=none
+export TYPESAFE_DEFAULT_MODEL=convaiinnovations/laya
+# --8<-- [end:endpoint-sys1]
+
+# --8<-- [start:endpoint-opendecision]
+export TYPESAFE_BASE_URL=http://127.0.0.1:8000
+# OpenDecision ignores the key, and answers with the model it was started with
+export TYPESAFE_API_KEY=none
+export TYPESAFE_DEFAULT_MODEL=MoritzLaurer/ModernBERT-large-zeroshot-v2.0
+# --8<-- [end:endpoint-opendecision]
+
+# --8<-- [start:endpoint-openthai]
+export TYPESAFE_BASE_URL=http://127.0.0.1:8000
+# The server ignores the key
+export TYPESAFE_API_KEY=none
+export TYPESAFE_DEFAULT_MODEL=iapp/OpenThai-SystemOne
+# --8<-- [end:endpoint-openthai]
+
+# --8<-- [start:endpoint-strands-decider]
+export TYPESAFE_BASE_URL=http://localhost:8000
+# The server has no authentication
+export TYPESAFE_API_KEY=none
+export TYPESAFE_DEFAULT_MODEL=StrandsAgents/strands-decider-E2B-gemma4-v2-2611
+# --8<-- [end:endpoint-strands-decider]
+
+# --8<-- [start:endpoint-litellm]
+export TYPESAFE_BASE_URL=http://localhost:4000
+# The proxy's master key or a virtual key it issued
+export TYPESAFE_API_KEY=$LITELLM_API_KEY
+# A model_name from the proxy's config.yaml
+export TYPESAFE_DEFAULT_MODEL=jev
+# --8<-- [end:endpoint-litellm]

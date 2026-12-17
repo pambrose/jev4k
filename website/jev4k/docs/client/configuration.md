@@ -60,18 +60,11 @@ As of December 2026 the default endpoint processes requests in the US. TypeSafe 
 United States, switch to the US endpoint before then. TypeSafe's
 [Regional endpoints](https://docs.typesafe.ai/api/regional-endpoints) page has the details.
 
-## Running with Ollaya
+## Other endpoints
 
-jev4k works with [Ollaya](https://ollaya.dev), which serves the same API from your own machine. Ollaya runs
-Laya, a different model from Jev, so answers can differ from TypeSafe's. No code changes are needed; point the
-client at it with three environment variables:
-
-```bash
---8<-- "ClientConfig.txt:ollaya"
-```
-
-For an Ollaya server on another host, such as `http://ollaya:11435` in Docker, also set `allowInsecureHttp = true`:
-plain `http://` is accepted without it only for this machine (`localhost`, `127.x.x.x`, `::1`).
+Other servers, hosted APIs and gateways say they serve the same API, among them [Ollaya](endpoints.md#ollaya), which
+runs open models on your own machine. [Compatible Endpoints](endpoints.md) lists them, with the base URL, key and
+model that point jev4k at each.
 
 ## Retry policies
 
