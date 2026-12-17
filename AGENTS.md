@@ -551,20 +551,24 @@ without them keep compiling.
     - `.github/workflows/ci.yml` runs on every push to `develop` or `master`. Its ubuntu `build` job runs `build
       koverVerify koverXmlReport koverLog` (compile, kotlinter, detekt, the ABI check, and the jvm, js, wasmJs and
       linuxX64 tests), then `make docker-linux-tests` with QEMU (`docker/setup-qemu-action`), which is the only place CI
-      runs linuxArm64's tests, then uploads `build/reports/kover/report.xml` to Codecov with the `unittests` flag. A JVM
-      test failure leaves no report to upload, since Kover's reports depend on `jvmTest`. The upload needs a
-      `CODECOV_TOKEN` repository secret, and sets `disable_search` so koverLog's `build/kover/coverage.txt` isn't sent
-      too. Codecov only reports: both its statuses are `informational` (the project one flags a drop of more than 1%),
-      branch protection doesn't require them, and the upload can't fail CI, so the Kover floors are the coverage gate. A
-      failed build uploads `build/docker-linux-tests/` with the test reports, since a container run's TeamCity messages
-      are only there. The `binfmt` image QEMU installs runs privileged, so it is pinned by digest, as `LINUX_TEST_IMAGE`
-      is in the Makefile; neither zizmor nor Dependabot tracks image digests, so both are bumped by hand.
+      runs linuxArm64's tests, then saves `build/reports/kover/report.xml` as an artifact. A separate `coverage` job
+      uploads it to Codecov with the `unittests` flag, authenticated by a short-lived GitHub OIDC token (`use_oidc`;
+      it's the only job with `id-token: write`), so there's no Codecov secret. That job checks out the repository for
+      Codecov's path matching but builds nothing, so no code from a branch runs beside the token; never add a build
+      step to it. A JVM test failure leaves no report to upload, since Kover's reports depend on `jvmTest`. The upload
+      sets `disable_search` so koverLog's `build/kover/coverage.txt` isn't sent too. Codecov only reports: both its
+      statuses are `informational` (the project one flags a drop of more than 1%), branch protection doesn't require
+      them, and the upload can't fail CI, so the Kover floors are the coverage gate. A failed build uploads
+      `build/docker-linux-tests/` with the test reports, since a container run's TeamCity messages are only there. The
+      `binfmt` image QEMU installs runs privileged, so it is pinned by digest, as `LINUX_TEST_IMAGE` is in the
+      Makefile; neither zizmor nor Dependabot tracks image digests, so both are bumped by hand.
     - A `native` matrix job runs the tests Linux can't: the macOS and iOS, tvOS and watchOS simulator tests on
       macos-latest and `mingwX64Test` on windows-latest. The Apple row passes `-Pjev4k.requireSimulators=true`, which
       fails the build when a simulator platform has no device, instead of letting its disabled tests report SKIPPED.
       iosX64 is compiled and published but its tests run nowhere: they need an Intel Mac. A final `ci-ok` job passes
-      only when every other job succeeded; branch protection on `develop` and `master` requires it, the `docs` check
-      and GitGuardian (and `master`'s the `base-branch` check too), so the JDK matrix and the native jobs gate a merge.
+      only when every other job but `coverage` succeeded; branch protection on `develop` and `master` requires it, the
+      `docs` check and GitGuardian (and `master`'s the `base-branch` check too), so the JDK matrix and the native jobs
+      gate a merge.
     - Every job that compiles native code caches `~/.konan`, keyed on the Kotlin version alone (read from the catalog)
       with no `restore-keys`, so an old toolchain is never carried forward. `docs.yml` uses no cache at all, neither
       that one nor setup-gradle's or setup-uv's: it publishes the site, and zizmor's `cache-poisoning` audit accepts
