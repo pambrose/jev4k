@@ -85,8 +85,8 @@ text, use generated references: a user who types a chosen reference into their t
 
 A Box question finds one target and answers with the box around it. Each edge is a fraction, from 0 to 1, of the
 image's height (`top`, `bottom`) or width (`left`, `right`), measured from the top-left corner. A Box always returns a
-box, even when the target isn't there, so ask a Noul in the same request. Box needs Jev 1.14 (`jev-latest` or
-`jev-1.14.0`).
+box, even when the target isn't there, so ask a Noul in the same request. Box needs Jev 1.14 or later, such as
+`jev-latest` or `jev-1.16.0`.
 
 ```kotlin
 --8<-- "ImageExamples.kt:box"

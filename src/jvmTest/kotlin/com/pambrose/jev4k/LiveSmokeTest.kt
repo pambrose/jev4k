@@ -82,8 +82,9 @@ class LiveSmokeTest : StringSpec() {
         "an image and a Box question come back as typed answers".liveTest {
             val photo = JevImage.of(redSquarePng())
             JevClient().use { jev ->
-                // Box needs Jev 1.14, so the model is named: a TYPESAFE_DEFAULT_MODEL in .env can't send it elsewhere.
-                val r = jev.query(buildJsonObject { put("photo", photo.reference) }, model = "jev-1.14.0") {
+                // Box needs Jev 1.14 or later, so the model is named: a TYPESAFE_DEFAULT_MODEL in .env can't send it
+                // elsewhere.
+                val r = jev.query(buildJsonObject { put("photo", photo.reference) }, model = "jev-1.16.0") {
                     attach(photo)
                     noul("square", "Is there a red square in `photo`?")
                     box("where", "the red square in `photo`")

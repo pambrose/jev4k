@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Re-download the TypeSafe docs into jev-docs/pages/ as Markdown.
 # Pages come from https://docs.typesafe.ai/llms.txt. If any page fails, jev-docs/pages/ is left as it was.
-# Each page is cleaned of the Mintlify index banner and footer, trailing blank lines, and the inline JS
-# component that only builds "Try it in the Playground" links.
+# Each page is cleaned of its leading front matter (the site's search-API pointer for agents, added 2026-12), the
+# Mintlify index banner and footer, leading and trailing blank lines, and the inline JS component that only builds
+# "Try it in the Playground" links.
 set -euo pipefail
 
 BASE=https://docs.typesafe.ai
@@ -26,7 +27,10 @@ while read -r page; do
   mkdir -p "$tmp/pages/$(dirname "$page")"
   if curl -fsSL "$BASE/$page" -o "$tmp/raw.md"; then
     awk '
-      NR <= 4 && (/^> ## Documentation Index/ || /^> Fetch the complete documentation index/ || /^> Use this file to discover/ || /^$/) { next }
+      NR == 1 && /^---$/ { front = 1; next }
+      front { if (/^---$/) front = 0; next }
+      !body && (/^> ## Documentation Index/ || /^> Fetch the complete documentation index/ || /^> Use this file to discover/ || /^$/) { next }
+      { body = 1 }
       /^export function [A-Za-z]+\(/ { skip = 1 }
       skip { if ($0 == "}") skip = 0; next }
       /^This documentation is built and hosted on \[Mintlify\]/ { next }

@@ -144,8 +144,8 @@ suspend fun routeTicket(
 - **Enum constants are UPPER_CASE.** A constant's name is the option key sent to the model, and the key in the
   answer, unless `JevOption.optionKey` overrides it. `JevOption.description` describes the option to the model.
 - **Images are experimental.** Every image or Box declaration needs `@OptIn(ExperimentalJevImages::class)`, or the
-  module's opt-in; without it the code doesn't compile. Box needs Jev 1.14, which `jev-latest` is; don't pin an older
-  model. See [references/images.md](references/images.md).
+  module's opt-in; without it the code doesn't compile. Box needs Jev 1.14 or later, which `jev-latest` is; don't pin
+  an older model. See [references/images.md](references/images.md).
 - **A failed call is an error, never an answer.** Catch `JevException` and its subclasses, and don't turn a timeout
   or a 5xx into a "no". The client already retries 408, 429, 5xx, timeouts and connection errors.
 - **Blocking calls are for the JVM only.** `jev.blocking` mirrors every call for Java or plain threads; never call it
