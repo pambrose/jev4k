@@ -6,6 +6,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Narrative notes for each release are in
 [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
+## [Unreleased]
+
+### Added
+
+- `make release-check` checks, without changing anything, that a release is ready: the release documents name the
+  version consistently, it isn't tagged or on Maven Central yet, `master` can fast-forward to the commit, and the
+  signing key and Central's keychain entries exist. It reports every problem at once.
+- `make release` runs steps 6 and 7 of the release checklist from the merged release commit: it asks before
+  publishing, publishes, stops the daemons that saw the credentials, waits until Central serves the release, tags and
+  pushes the commit, moves `master` with `make release-promote`, and creates the GitHub release from
+  `RELEASE_NOTES.md`. A step already done is skipped, so a run that failed partway is resumed by running it again.
+  `.claude/settings.json` makes Claude Code ask before running it, as for the other publishing targets.
+
+### Changed
+
+- The publishing targets' credential checks only look up the keychain entries instead of reading their values, so
+  they no longer set off a keychain prompt for each entry before the publish asks again.
+- `settings.gradle.kts` lists Maven Central after the Gradle Plugin Portal again. The portal redirects some plugins,
+  KSP among them, to Central, and twice on 2026-12-16 a CI job failed because the portal reported KSP 2.3.16 as not
+  found; Gradle now tries Central next.
+
 ## [0.5.1] - 2026-12-16
 
 The library's API, behavior and dependencies are unchanged from 0.5.0. The docs follow Jev 1.16, TypeSafe's first
@@ -728,6 +749,7 @@ First release: a Kotlin DSL and client for [TypeSafe](https://docs.typesafe.ai)'
 - Dokka KDocs for the public API at <https://jev4k.com/kdocs/>.
 - `llms.txt` at <https://jev4k.com/llms.txt>, indexing the site for coding agents.
 
+[Unreleased]: https://github.com/pambrose/jev4k/compare/0.5.1...HEAD
 [0.5.1]: https://github.com/pambrose/jev4k/compare/0.5.0...0.5.1
 [0.5.0]: https://github.com/pambrose/jev4k/compare/0.4.2...0.5.0
 [0.4.2]: https://github.com/pambrose/jev4k/compare/0.4.1...0.4.2

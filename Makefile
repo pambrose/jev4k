@@ -3,9 +3,9 @@
         abi-update coverage coverage-html coverage-xml coverage-log \
         coverage-verify coverage-open coverage-clean versions versions-all api-docs example hotdog-example live-tests \
         llm-evals publish-local publish-local-snapshot publish-snapshot publish-maven-central release-promote \
-        upgrade-wrapper test-jdk all-tests docker-linux-tests platform-tests _check-gpg-env _check-maven-central-env \
-        _check-promotable _require-version \
-        _require-gradle-version _require-jdk _require-macos _require-docker _require-zizmor
+        release-check release upgrade-wrapper test-jdk all-tests docker-linux-tests platform-tests _check-gpg-env \
+        _check-maven-central-env _check-promotable _release-tree-check _release-docs-check _release-unreleased-check \
+        _require-version _require-gradle-version _require-jdk _require-macos _require-docker _require-zizmor _require-gh
 
 VERSION := $(shell sed -n 's/^version=\(.*\)/\1/p' gradle.properties)
 GRADLE_VERSION := $(shell sed -n 's/^gradle-wrapper = "\(.*\)"/\1/p' gradle/libs.versions.toml)
@@ -46,6 +46,16 @@ SITE_DIR := $(WEBSITE_DIR)/jev4k
 # Central serves it, and nothing else moves it but a hotfix (AGENTS.md's Branches).
 RELEASE_BRANCH := develop
 RELEASED_BRANCH := master
+# This Makefile, for the recipes that run another of its targets, so `make -f <path> release` runs that file's targets
+# against the checkout in the current directory.
+SELF := $(abspath $(firstword $(MAKEFILE_LIST)))
+SUBMAKE = $(MAKE) --no-print-directory -f $(SELF)
+# VERSION with its dots escaped, for grep -E and sed.
+VERSION_RE = $(subst .,\.,$(VERSION))
+CENTRAL_URL := https://repo1.maven.org/maven2/com/pambrose/jev4k
+# The HTTP status Maven Central answers for a file under CENTRAL_URL (000 when it can't be reached). A recipe fragment.
+CENTRAL_STATUS = curl -s -o /dev/null -w '%{http_code}' -I "$(CENTRAL_URL)/$(1)"
+CENTRAL_JAR = jev4k-jvm/$(VERSION)/jev4k-jvm-$(VERSION).jar
 
 # Signing credentials for Maven Central: the GPG key comes from the local keyring (GPG_SIGNING_KEY_ID) and its
 # passphrase from the macOS keychain. Maven Central's credentials come from the keychain too (MAVEN_CENTRAL_ENV,
@@ -334,6 +344,90 @@ release-promote: _require-version  ## Fast-forward master to the release tagged 
 	git push --quiet origin "$$tagged:refs/heads/$(RELEASED_BRANCH)" \
 		&& echo "Fast-forwarded $(RELEASED_BRANCH) to $$(git rev-parse --short "$$tagged"), the $(VERSION) release"
 
+# Step 3 of docs/release-checklist.md, run once the release documents are edited and again before publishing: the
+# documents name VERSION consistently, VERSION isn't tagged or on Central yet, master can fast-forward to this commit,
+# and the signing key and Central's credentials are in place. It changes nothing (beyond what a fetch updates), reads
+# no keychain secret, and reports every problem rather than stopping at the first.
+release-check: _require-version _require-macos  ## Check the release docs, the version and the credentials before releasing VERSION
+	@status=0; \
+	for check in _release-docs-check _release-unreleased-check _check-promotable _check-gpg-env \
+		_check-maven-central-env; do \
+		$(SUBMAKE) $$check || status=1; \
+	done; \
+	[ $$status -eq 0 ] || exit 1; \
+	echo "$(VERSION) is ready to release; once its PR is merged, run make release from the squash commit"
+
+# Steps 6 and 7 of docs/release-checklist.md, run in your own terminal from the merged release commit, since signing
+# asks for the GPG passphrase: publish VERSION from HEAD, stop the daemons that saw the credentials, wait until Central
+# serves the release, tag HEAD and push the tag, fast-forward master (release-promote), and create the GitHub release
+# from RELEASE_NOTES.md's section. It asks before publishing. A step already done is skipped (Central serves VERSION,
+# the tag names HEAD, master is there, the release exists), so after a failure, fix the cause and run it again from
+# the same commit. The docs deploy that the release starts still waits for your approval.
+release: _require-version _require-macos _require-gh  ## Publish VERSION from HEAD, then tag, promote and create the GitHub release (asks first)
+	@set -e; \
+	head=$$(git rev-parse HEAD); short=$$(git rev-parse --short HEAD); subject=$$(git log -1 --format=%s); \
+	$(SUBMAKE) _release-tree-check _release-docs-check; \
+	published=no; \
+	case "$$($(call CENTRAL_STATUS,$(CENTRAL_JAR)))" in \
+	200) echo "Maven Central already serves $(VERSION), so it isn't published again" ;; \
+	404) \
+		$(SUBMAKE) _release-unreleased-check _check-promotable _check-gpg-env _check-maven-central-env; \
+		printf 'Publish %s to Maven Central from %s, "%s"? [y/N] ' "$(VERSION)" "$$short" "$$subject"; \
+		read -r answer || answer=; \
+		case "$$answer" in y|Y) ;; *) echo "Nothing was published"; exit 1 ;; esac; \
+		status=0; $(SUBMAKE) publish-maven-central || status=$$?; \
+		$(GRADLE) --stop >/dev/null 2>&1 || true; \
+		pkill -f org.jetbrains.kotlin.daemon.KotlinCompileDaemon || true; \
+		[ $$status -eq 0 ] || exit $$status; \
+		published=yes ;; \
+	*) echo "ERROR: couldn't reach Maven Central" >&2; exit 1 ;; \
+	esac; \
+	printf 'Waiting for Maven Central to serve the jar, its signature and the root module'; \
+	tries=0; \
+	until [ "$$($(call CENTRAL_STATUS,$(CENTRAL_JAR)))" = 200 ] \
+		&& [ "$$($(call CENTRAL_STATUS,$(CENTRAL_JAR).asc))" = 200 ] \
+		&& [ "$$($(call CENTRAL_STATUS,jev4k/$(VERSION)/jev4k-$(VERSION).module))" = 200 ]; do \
+		tries=$$((tries + 1)); \
+		[ $$tries -le 60 ] || { echo; echo "ERROR: Central doesn't serve all of $(VERSION) after 30 minutes;" \
+			"run make release again later" >&2; exit 1; }; \
+		printf .; sleep 30; \
+	done; \
+	echo " done"; \
+	tagged=$$(git rev-parse -q --verify "refs/tags/$(VERSION)^{commit}" || true); \
+	if [ -z "$$tagged" ]; then \
+		if [ $$published = no ]; then \
+			printf 'Central already served %s. Tag %s, "%s", as %s? Only if it is the commit published [y/N] ' \
+				"$(VERSION)" "$$short" "$$subject" "$(VERSION)"; \
+			read -r answer || answer=; \
+			case "$$answer" in y|Y) ;; *) echo "Not tagged"; exit 1 ;; esac; \
+		fi; \
+		git tag "$(VERSION)" "$$head"; \
+	elif [ "$$tagged" != "$$head" ]; then \
+		echo "ERROR: the tag $(VERSION) names $$(git rev-parse --short "$$tagged"), not HEAD ($$short)" >&2; exit 1; \
+	fi; \
+	remote=$$(git ls-remote --tags origin "refs/tags/$(VERSION)"); \
+	[ -n "$$remote" ] || git push --quiet origin "refs/tags/$(VERSION)"; \
+	$(SUBMAKE) release-promote; \
+	if gh release view "$(VERSION)" >/dev/null 2>&1; then \
+		echo "The GitHub release $(VERSION) already exists"; \
+	else \
+		notes=$$(mktemp); \
+		awk -v h='## v$(VERSION) — ' 'index($$0, h) == 1 { f = 1; next } /^## v/ { f = 0 } f' RELEASE_NOTES.md \
+			| sed '/./,$$!d' > "$$notes"; \
+		gh release create "$(VERSION)" --verify-tag --title "v$(VERSION)" --notes-file "$$notes"; \
+		rm -f "$$notes"; \
+	fi; \
+	sleep 5; \
+	run=$$(gh run list --workflow docs.yml --event release --branch "$(VERSION)" --limit 1 \
+		--json url,status,conclusion --jq '.[0] | "\(.url) \(.status) \(.conclusion)"' 2>/dev/null || true); \
+	case "$$run" in \
+	*" completed success") echo "Released $(VERSION), and $${run%% *} deployed the site" ;; \
+	"" | null*) echo "Released $(VERSION). The site deploys once you approve the docs.yml run the release starts:" \
+		"open it, click Review deployments, tick github-pages and choose Approve and deploy" ;; \
+	*) echo "Released $(VERSION). The site deploys once you approve it: open $${run%% *}," \
+		"click Review deployments, tick github-pages and choose Approve and deploy" ;; \
+	esac
+
 # Gradle's documented upgrade procedure: the first run rewrites gradle-wrapper.properties using the *old*
 # wrapper jar; the second run regenerates the wrapper itself with the new version. Both runs carry the
 # checksum, so gradle-wrapper.properties keeps pinning the distribution that gradlew is allowed to unpack.
@@ -352,18 +446,78 @@ _check-gpg-env:
 	@if ! gpg --list-secret-keys "$$GPG_SIGNING_KEY_ID" >/dev/null 2>&1; then \
 		echo "ERROR: no GPG secret key found for GPG_SIGNING_KEY_ID=$$GPG_SIGNING_KEY_ID" >&2; exit 1; \
 	fi
-	@if [ -z "$$(security find-generic-password -a 'gpg-signing' -s 'gradle-signing-password' -w 2>/dev/null)" ]; then \
-		echo "ERROR: keychain entry 'gradle-signing-password' (account 'gpg-signing') is missing or empty" >&2; exit 1; \
+	@if ! security find-generic-password -a 'gpg-signing' -s 'gradle-signing-password' >/dev/null 2>&1; then \
+		echo "ERROR: keychain entry 'gradle-signing-password' (account 'gpg-signing') is missing" >&2; exit 1; \
 	fi
 
-# Fails, naming the keychain entry and never its value, when either of Maven Central's credentials is missing or empty
+# Fails, naming the keychain entry, when either of Maven Central's credentials is missing. Like _check-gpg-env, it only
+# looks the entries up: reading a value (-w) decrypts it, which the keychain asks about first when the entry trusts no
+# app, so a check would ask for each entry before the publish asks again.
 _check-maven-central-env:
 	@for entry in maven-central-username maven-central-password; do \
-		if [ -z "$$(security find-generic-password -a 'maven-central' -s "$$entry" -w 2>/dev/null)" ]; then \
-			echo "ERROR: keychain entry '$$entry' (account 'maven-central') is missing or empty; add it with: security add-generic-password -a maven-central -s $$entry -U -w" >&2; \
+		if ! security find-generic-password -a 'maven-central' -s "$$entry" >/dev/null 2>&1; then \
+			echo "ERROR: keychain entry '$$entry' (account 'maven-central') is missing; add it with: security add-generic-password -a maven-central -s $$entry -U -w" >&2; \
 			exit 1; \
 		fi; \
 	done
+
+# The checkout `make release` publishes: clean, and a commit already merged into develop, or into master for a hotfix.
+_release-tree-check:
+	@git fetch -q origin $(RELEASE_BRANCH) $(RELEASED_BRANCH) || { echo "ERROR: could not fetch origin" >&2; exit 1; }
+	@[ -z "$$(git status --porcelain)" ] \
+		|| { echo "ERROR: the checkout has uncommitted or untracked changes; release from a clean one" >&2; exit 1; }
+	@{ git merge-base --is-ancestor HEAD origin/$(RELEASE_BRANCH) \
+		|| git merge-base --is-ancestor HEAD origin/$(RELEASED_BRANCH); } \
+		|| { echo "ERROR: HEAD isn't on origin/$(RELEASE_BRANCH) or origin/$(RELEASED_BRANCH);" \
+			"release the merged commit (docs/release-checklist.md, step 6)" >&2; exit 1; }
+
+# The release documents name VERSION, as step 3 of docs/release-checklist.md has them: CHANGELOG.md's dated section,
+# with nothing left under [Unreleased], and its compare link; RELEASE_NOTES.md's section, on the same date, ending with
+# its Full Changelog link; every jev4k dependency line in the README, the Installation page's snippets and the skill;
+# and the plugin's version. A date other than today is only a warning.
+_release-docs-check:
+	@problems=0; problem() { echo "ERROR: $$*" >&2; problems=1; }; \
+	date=$$(sed -n 's/^## \[$(VERSION_RE)\] - \([0-9]\{4\}-[0-9]\{2\}-[0-9]\{2\}\)$$/\1/p' CHANGELOG.md); \
+	[ -n "$$date" ] || problem "CHANGELOG.md has no '## [$(VERSION)] - YYYY-MM-DD' section"; \
+	grep -qE '^\[$(VERSION_RE)\]: https://github\.com/pambrose/jev4k/(compare/[^ ]+\.\.\.|releases/tag/)$(VERSION_RE)$$' \
+		CHANGELOG.md || problem "CHANGELOG.md has no '[$(VERSION)]: .../compare/<previous>...$(VERSION)' link"; \
+	unreleased=$$(awk '/^## \[Unreleased\]/ { f = 1; next } /^## / { f = 0 } f && NF' CHANGELOG.md); \
+	[ -z "$$unreleased" ] || problem "CHANGELOG.md's [Unreleased] section isn't empty; move its entries to [$(VERSION)]"; \
+	notes_date=$$(sed -n 's/^## v$(VERSION_RE) — \([0-9]\{4\}-[0-9]\{2\}-[0-9]\{2\}\)$$/\1/p' RELEASE_NOTES.md); \
+	if [ -z "$$notes_date" ]; then \
+		problem "RELEASE_NOTES.md has no '## v$(VERSION) — YYYY-MM-DD' section"; \
+	else \
+		[ "$$notes_date" = "$$date" ] || problem "RELEASE_NOTES.md dates $(VERSION) $$notes_date, CHANGELOG.md $$date"; \
+		awk -v h='## v$(VERSION) — ' 'index($$0, h) == 1 { f = 1; next } /^## v/ { f = 0 } f' RELEASE_NOTES.md \
+			| grep -qE '^\*\*Full Changelog\*\*: <?https://github\.com/pambrose/jev4k/(compare/[^ >]+\.\.\.|commits/)$(VERSION_RE)>?$$' \
+			|| problem "RELEASE_NOTES.md's $(VERSION) section has no Full Changelog link to $(VERSION)"; \
+	fi; \
+	[ -z "$$date" ] || [ "$$date" = "$$(date +%Y-%m-%d)" ] \
+		|| echo "WARNING: CHANGELOG.md dates $(VERSION) $$date, not today" >&2; \
+	for f in README.md src/jvmTest/kotlin/website/GettingStarted.txt plugins/jev4k/skills/jev4k/SKILL.md; do \
+		other=$$(grep -noE 'com\.pambrose\.jev4k:jev4k[a-z0-9-]*:[0-9][0-9.]*[0-9]|<version>[^<]*</version>' "$$f" \
+			| grep -vE ':$(VERSION_RE)$$|<version>$(VERSION_RE)</version>$$' | tr '\n' ' '); \
+		[ -z "$$other" ] || problem "$$f names a version other than $(VERSION): $$other"; \
+	done; \
+	grep -qE '"version": "$(VERSION_RE)"' plugins/jev4k/.claude-plugin/plugin.json \
+		|| problem "plugins/jev4k/.claude-plugin/plugin.json's version isn't $(VERSION)"; \
+	exit $$problems
+
+# VERSION isn't released yet: no tag for it here or on origin, and Maven Central doesn't serve it.
+_release-unreleased-check:
+	@problems=0; problem() { echo "ERROR: $$*" >&2; problems=1; }; \
+	! git rev-parse -q --verify "refs/tags/$(VERSION)" >/dev/null || problem "there's already a local tag $(VERSION)"; \
+	if remote=$$(git ls-remote --tags origin "refs/tags/$(VERSION)"); then \
+		[ -z "$$remote" ] || problem "origin already has a tag $(VERSION)"; \
+	else \
+		problem "could not reach origin to look for a tag $(VERSION)"; \
+	fi; \
+	case "$$($(call CENTRAL_STATUS,$(CENTRAL_JAR)))" in \
+	404) ;; \
+	200) problem "Maven Central already serves $(VERSION), which can't be replaced; bump gradle.properties" ;; \
+	*) problem "could not reach Maven Central to check for $(VERSION)" ;; \
+	esac; \
+	exit $$problems
 
 # A release must be one master can fast-forward to (release-promote), so a commit that lacks any of origin/master's,
 # such as a hotfix not yet merged back into develop, is refused before anything is published.
@@ -381,6 +535,9 @@ _require-docker:
 
 _require-zizmor:
 	@command -v zizmor >/dev/null || { echo "ERROR: this target needs zizmor (brew install zizmor)" >&2; exit 1; }
+
+_require-gh:
+	@command -v gh >/dev/null || { echo "ERROR: this target needs the GitHub CLI (brew install gh)" >&2; exit 1; }
 
 _require-version:
 	@[ -n "$(VERSION)" ] || { echo "ERROR: Could not determine project version from gradle.properties" >&2; exit 1; }
