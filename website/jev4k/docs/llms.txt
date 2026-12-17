@@ -46,7 +46,8 @@ written inline with string ids or declared once as a typed `JevQuery` object who
 
 ## Client
 
-- [Configuration](https://jev4k.com/client/configuration/): API key, base URL (including TypeSafe's US-only endpoint), model, timeout, supplying a custom Ktor engine, the settings the builder refuses, security defaults, and running against a local Ollaya server (which runs Laya, a different model)
+- [Configuration](https://jev4k.com/client/configuration/): API key, base URL (including TypeSafe's US-only endpoint), model, timeout, supplying a custom Ktor engine, the settings the builder refuses, and security defaults
+- [Compatible endpoints](https://jev4k.com/client/endpoints/): servers, hosted APIs and gateways whose makers say they serve TypeSafe's System One API, and how to point jev4k at each
 - [Making calls](https://jev4k.com/client/calls/): the suspend API, the blocking mirror, per-call options (timeout, retry, headers, extra body fields), concurrency, and testing code with a mocked `JevApi` and `jevResult`
 - [Retries and errors](https://jev4k.com/client/errors/): the exception hierarchy, retry rules, and server retry hints
 

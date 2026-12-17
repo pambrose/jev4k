@@ -40,6 +40,32 @@ fun clientBuilder(): JevClient {
     return jev
 }
 
+fun clientCompatibleEndpoint(): JevClient {
+    // --8<-- [start:compatible-endpoint]
+    val jev =
+        JevClient {
+            baseUrl = "https://decisions.example.com" // the endpoint's base URL, without /v1/systemone
+            apiKey = System.getenv("EXAMPLE_API_KEY") // the key the endpoint issues
+            defaultModel = "example-model"            // a model the endpoint serves
+        }
+    // --8<-- [end:compatible-endpoint]
+    return jev
+}
+
+fun clientNaceEndpoint(): JevClient {
+    // --8<-- [start:endpoint-nace-builder]
+    val jev =
+        JevClient {
+            baseUrl = "https://console.nace.ai"
+            apiKey = System.getenv("NACE_API_KEY") // nace_sk_...
+            defaultModel = "drex-latest"
+            headers["X-Nace-Legend"] = "object"    // a Score legend as an object, which jev4k reads
+            timeout = 120.seconds                  // Nace's advice: Drex may wait 90 s for the model
+        }
+    // --8<-- [end:endpoint-nace-builder]
+    return jev
+}
+
 fun clientRetry(): List<JevClient> =
     listOf(
         // --8<-- [start:retry]

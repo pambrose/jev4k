@@ -498,6 +498,13 @@ TYPESAFE_DEFAULT_MODEL=laya
 
 For an Ollaya server on another host, such as `http://ollaya:11435` in Docker, also set `allowInsecureHttp = true`.
 
+### Other compatible endpoints
+
+Other hosted APIs (such as Celeris, OpenRouter and Microsoft Foundry), servers you run yourself (such as Ollama, SGLang
+and vLLM) and gateways (LiteLLM) say they serve the same System One API. jev4k hasn't tested them.
+[Compatible Endpoints](https://jev4k.com/client/endpoints/) lists each one with the base URL, key and model that point
+jev4k at it, and what its maker says differs from Jev.
+
 ### Retries and timeouts
 
 `RetryPolicy`'s defaults match TypeSafe's official JS SDK:
