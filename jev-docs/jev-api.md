@@ -1,14 +1,14 @@
 # TypeSafe / Jev API — compressed reference
 
-Condensed from https://docs.typesafe.ai: fetched 2026-09-18, then updated 2026-10-15 for Jev 1.14, the request rules,
+Condensed from <https://docs.typesafe.ai>: fetched 2026-09-18, then updated 2026-10-15 for Jev 1.14, the request rules,
 compression, images and Box questions, with release facts from TypeSafe's Jev 1.14 announcement
-(https://typesafe.ai/blog/jev-1-14, 2026-10-14). Updated again 2026-12-07, when the API reference became pages generated
-from the OpenAPI spec, `jev-latest` had moved to `jev-1.14.0`, the minimum image side had risen to 280 px and the docs
-had moved from gating on `confidence` to gating on probability (`docs/api-check-2026-12-07.md`). Updated 2026-12-16 for
-Jev 1.16 (`jev-1.16.0`), the first long-term-support ("LTSafe") model, and the US-only endpoint, with release facts from
-TypeSafe's announcement (https://typesafe.ai/blog/jev-1-16, 2026-12-16; `docs/api-check-2026-12-16.md`). The full page
-mirror is in `pages/`; paths below are relative to it. Lines marked **(inferred)** are my reading, not a statement in
-the docs.
+(<https://typesafe.ai/blog/jev-1-14>, 2026-10-14). Updated again 2026-12-07, when the API reference became pages
+generated from the OpenAPI spec, `jev-latest` had moved to `jev-1.14.0`, the minimum image side had risen to 280 px and
+the docs had moved from gating on `confidence` to gating on probability (`docs/api-check-2026-12-07.md`). Updated
+2026-12-16 for Jev 1.16 (`jev-1.16.0`), the first long-term-support ("LTSafe") model, and the US-only endpoint, with
+release facts from TypeSafe's announcement (<https://typesafe.ai/blog/jev-1-16>, 2026-12-16;
+`docs/api-check-2026-12-16.md`). The full page mirror is in `pages/`; paths below are relative to it. Lines marked
+**(inferred)** are my reading, not a statement in the docs.
 
 ## 1. What Jev is
 
