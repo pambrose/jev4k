@@ -21,7 +21,7 @@ rows on 2026-12-16.
 | Pages source                          | ✅ GitHub Actions (`build_type: workflow`)                  |
 | Custom domain `jev4k.com`             | ✅ serving, certificate approved for the apex and `www`     |
 | Enforce HTTPS                         | ✅ on; `http://` 301s to `https://`                         |
-| `CODECOV_TOKEN` repository secret     | ✅ set                                                      |
+| Codecov upload secret                 | ✅ none; the `coverage` job uploads with OIDC               |
 | `master` on the remote                | ✅ pushed, with `ci.yml` green on it                        |
 | `develop` on the remote               | ✅ created from `master` (`e2a5486`); pull requests go here |
 | Published site                        | ✅ live at <https://jev4k.com/>, KDocs included             |
