@@ -3,6 +3,40 @@
 Narrative notes for each jev4k release, newest first. The itemized list of changes is in
 [CHANGELOG.md](CHANGELOG.md).
 
+## v0.5.1 — 2026-12-16
+
+A documentation and maintenance release. The library's API, behavior and dependencies are the same as in 0.5.0, so
+upgrading means changing the version number:
+
+- Gradle builds: `com.pambrose.jev4k:jev4k:0.5.1`
+- Maven builds: `com.pambrose.jev4k:jev4k-jvm:0.5.1`
+
+### Jev 1.16 and the US-only endpoint
+
+TypeSafe released Jev 1.16 (`jev-1.16.0`) on 2026-12-16 as its first long-term-support ("LTSafe") model, available
+until at least 2028-12-16. The examples that pin a model now pin `jev-1.16.0`, and the
+[Concepts](https://jev4k.com/concepts/) page explains the aliases: `jev-latest`, still jev4k's default, points to
+`jev-1.14.0`, and `jev-preview` to `jev-1.16.0`. The Configuration page's new
+[Regional endpoints](https://jev4k.com/client/configuration/#regional-endpoints) section covers TypeSafe's US-only
+endpoint, `https://api.us.typesafe.ai`, which `baseUrl` or `TYPESAFE_BASE_URL` selects at 1.1× the usual rate.
+
+### A Compatibility page
+
+The new [Compatibility](https://jev4k.com/getting-started/compatibility/) page lists 24 hosted APIs, self-hosted
+servers and gateways whose makers say they serve TypeSafe's System One API. Each comes with the base URL, API key and
+model that point jev4k at it, what its maker says differs from Jev, and a link to the maker's docs. jev4k hasn't tested
+any of them.
+
+### Tooling
+
+The build runs on Gradle 9.9.4 and applies kotlinter 6.0.0 directly instead of through the author's convention
+plugins, the non-JVM tests use KSP 2.3.16, and the site builds with Zensical 0.1.6. The js and wasmJs test toolchains
+pin patched npm packages, none of which ships in an artifact. CI uploads coverage to Codecov from a job of its own
+with a GitHub OIDC token instead of a stored secret, and the repository now requires a review for every merge, lets
+only admins push tags, and has each site deploy approved. The changelog lists each change.
+
+**Full Changelog**: <https://github.com/pambrose/jev4k/compare/0.5.0...0.5.1>
+
 ## v0.5.0 — 2026-12-08
 
 ### A skill for coding agents
