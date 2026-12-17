@@ -98,16 +98,18 @@ and the `x-typesafe-request-id` header on the [`JevResult`](results/reading.md).
 
 ## Models
 
-| Name          | Meaning                                   |
-|---------------|-------------------------------------------|
-| `jev-latest`  | The latest stable release (the default).  |
-| `jev-preview` | The latest release, official or not.      |
-| `jev-1.14.0`  | A pinned version.                         |
+| Name          | Meaning                                                 |
+|---------------|---------------------------------------------------------|
+| `jev-latest`  | The latest stable release (the default).                |
+| `jev-preview` | The latest preview, or `jev-latest` when there is none. |
+| `jev-1.16.0`  | A pinned version.                                       |
 
-Aliases move when TypeSafe ships a new release. As of December 2026, `jev-latest` and `jev-preview` both point to
-`jev-1.14.0`, released on 2026-10-14: `jev-preview` moves ahead of `jev-latest` only while TypeSafe has a preview
-build out. `jev-1.13.0` is still available, and TypeSafe has said it will give 60 days' notice before deprecating it.
-If you've tuned thresholds against a particular version, pin it by name; see
+Aliases move when TypeSafe ships a new release. As of mid-December 2026, `jev-latest` points to `jev-1.14.0` and
+`jev-preview` to `jev-1.16.0`, released on 2026-12-16. Jev 1.16 is TypeSafe's first long-term-support ("LTSafe")
+model: it stays available until at least 2028-12-16, and TypeSafe will give at least 12 months' notice before retiring
+it. `jev-1.13.0` and `jev-1.14.0` are still available, and TypeSafe expects to announce their deprecation within about
+a month of the 1.16 release. Answers and probabilities can shift between versions, so if you've tuned thresholds
+against one, check them on your own data before moving to another, and pin the version you tuned by name; see
 [Making Calls](client/calls.md#choosing-a-model).
 
 Jev reads text: strings, JSON objects, and arrays of text. It also reads PNG and JPEG images, and its Box question

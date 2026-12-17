@@ -51,7 +51,7 @@ suspend fun findMug(
 }
 ```
 
-- **Box needs Jev 1.14:** `jev-latest` (the default) or `jev-1.14.0`.
+- **Box needs Jev 1.14 or later:** `jev-latest` (the default) or `jev-1.16.0`.
 - **Formats and limits:** PNG or JPEG, up to 16 MiB each; the API wants each side 280 to 1568 pixels. Resize and
   rotate images before sending them.
 - **jev4k refuses to send** an attached image that nothing references, a generated reference placed without its image

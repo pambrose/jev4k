@@ -1,12 +1,13 @@
 # TypeSafe cookbooks — compressed notes
 
-All 31 cookbooks from https://docs.typesafe.ai/cookbooks, read in full (code and output cells included): 18 on
-2026-09-18, the two in Part 4 on 2026-10-15, and the 11 in Part 5 on 2026-12-07. Sources are under `pages/cookbooks/`.
-Question wording is kept verbatim where it carries the technique. Most cookbooks pin **`jev-1.12`** (the two
-self-consistency cookbooks ran `jev-latest` → `jev-1.13.0`, and the two Part 4 cookbooks pin `jev-1.13.0`), so treat
-their thresholds and numbers as version-specific examples to re-evaluate, not defaults. By December the site had rerun
-all 20 on `jev-1.14.0`; Parts 1–4 keep the numbers from the runs they were read from. Part 5's cookbooks pin
-`jev-1.14.0`.
+All 36 cookbooks from https://docs.typesafe.ai/cookbooks, read in full (code and output cells included): 18 on
+2026-09-18, the two in Part 4 on 2026-10-15, the 11 in Part 5 on 2026-12-07, and the five in Part 6 on 2026-12-16.
+Sources are under `pages/cookbooks/`. Question wording is kept verbatim where it carries the technique. Most of Parts
+1–3 pin **`jev-1.12`** (the two self-consistency cookbooks ran `jev-latest` → `jev-1.13.0`), and the two Part 4
+cookbooks pin `jev-1.13.0`, so treat their thresholds and numbers as version-specific examples to re-evaluate, not
+defaults. By December the site had rerun all 20 on `jev-1.14.0`; Parts 1–4 keep the numbers from the runs they were
+read from. Part 5's and Part 6's cookbooks pin `jev-1.14.0`, and the same caution applies to them: `jev-1.16.0`
+launched on 2026-12-16, and none of the 36 pages uses it yet.
 The cookbooks show Python SDK calls, not raw HTTP; wire-format question JSON was recovered by decoding their Playground
 share links (lz-string), and it matches `jev-api.md`.
 
@@ -45,6 +46,11 @@ share links (lz-string), and it matches `jev-api.md`.
 | 5.9  | Pydantic AI quickstart          | Output-model fields → 1 Choice + 1 Noul (`float` field)             | Each field is a question; keep P(yes), threshold by error cost (fraud 0.3)    |
 | 5.10 | Reading scanned documents       | Noul + Box per vaccine; year Choice + `unreadable`; text-only Noul  | Closed lists with `unreadable`; judge the readings in a text-only request     |
 | 5.11 | Verifying LLM answers           | 3 Nouls per answer: answerable, declines, supported                 | risk = declined ? answerable : 1 − supported; review ≥ 0.2: 88.5% → 95.7%     |
+| 6.1  | Web search answers              | Plan req (Nouls + Choice); per page: screen, copy-pair, answer reqs | Each small decision a thresholded Noul; split meanings; 16/16 vs 13/16        |
+| 6.2  | DSPy quickstart                 | Signature output fields → 1 Noul, 1 Choice, 1 Score in one request  | Docstring + inputs are the state, `desc` the question; criteria 0.34 → 0.89   |
+| 6.3  | Question tuning                 | 1 Noul; a loop adds examples or has an LLM rewrite its rules        | Keep a change only if held-out Brier falls; test Brier 0.107 → 0.026          |
+| 6.4  | n8n quickstart                  | Evaluate node: Choice + Noul + Score per item; If node on the Noul  | Answers land on the item as fields; fraud ≥ 0.3 → fraud team, else topic      |
+| 6.5  | n8n support triage              | Route node: 5-team Choice, Fallback < 0.8 → risk Noul (0.7 / 0.3)   | 44/50 routed, 43 right; a 0.99 wrong pick needs new descriptions              |
 
 ## Cross-cutting lessons
 
@@ -81,13 +87,21 @@ share links (lz-string), and it matches `jev-api.md`.
    with a presence Noul, and name one target per Box by what it is: positional words ("leftmost") put two Boxes on
    one bird (feeder, scanned record).
 10. **Missing context looks like confidence, not doubt.** Without the customer's account in the state, Jev answered
-    `review` at 1.00 where `refuse` was right; no confidence floor catches a thin state (safety gate).
+    `review` at 1.00 where `refuse` was right; no confidence floor catches a thin state (safety gate). An option whose
+    description covers the wrong case does the same: a wrong pick at 0.99 that only rewording the descriptions moves
+    (n8n triage).
 11. **Unbounded output becomes a loop or a funnel in code.** Unknown count: shrink a Choice's options by each pick and
     stop on a sentinel. Too many options: a Noul per item, a longer re-read, then a Choice over the shortlist, and
     gate on the Choice, since independent Nouls can all be high (shopping cart, infinite cardinality).
 12. **Keep the probability through an integration.** Built-in middleware and `bool` fields threshold every Noul at 0.5;
-    keep the probability (a `float` field, `provider_details`, a custom middleware over a Choice) so each decision
-    gets its own threshold and an unsure path (LangChain, Pydantic AI).
+    keep the probability (a `float` field, `provider_details`, a custom middleware over a Choice, DSPy's `Noul` type,
+    the n8n node's `noul` field) so each decision gets its own threshold and an unsure path (LangChain, Pydantic AI,
+    DSPy, n8n).
+13. **Tune a question against labels, and judge each change on rows it wasn't built from.** Criteria decide what a
+    question means (0.34 → 0.89 once they counted a canceled purchase as a refund). A loop that moves confident errors
+    into criteria examples or has an LLM rewrite the rules, keeping a change only when held-out Brier falls, took a
+    Noul from 0.107 to 0.026 on test rows; one rewrite made almost all the gain, and the next made it worse. Refit the
+    threshold afterwards, and first check that the labels say what you want (DSPy quickstart, question tuning).
 
 ---
 
@@ -2058,6 +2072,8 @@ name for Shopify and CookSafe.)
     `(p_max − 1/n) / (1 − 1/n)`, which uses only the top probability, so it doesn't separate those two cases; for a
     fixed number of options, gating on it is gating on the winner's probability. A near-tie shows in the top two
     probabilities (`jev-api.md` §6). Score confidence does count the spread.
+  - **As of 2026-12-16 the page no longer says this.** It dropped the quoted paragraph, still gates on `confidence`,
+    and now only says `confidence` "says how concentrated that spread was".
 - Division ranges (major-group numbers):
   | range | division |
   |---|---|
@@ -2599,9 +2615,12 @@ SDK arguments as JSON; `<ref>` is the reference the SDK puts in place of the `Im
 ### Code-side logic
 
 - Ranking: sort by (−p, id), so ties break by id.
-- `THRESHOLD = 0.8` on the Choice: at or above → show the one film; below → show the top three. The prose says "top
-  probability", but the code gates on `confidence`; at 20 options that is (p − 0.05) / 0.95, so 0.8 ≈ p 0.81
-  **(inferred)**. Both count 48 requests here.
+- `THRESHOLD = 0.8` on the Choice's top probability: at or above → show the one film; below → show the top three.
+  The code reads it with `top_answer(f["probabilities"])`, the same helper the band table uses (highest probability,
+  ties broken by id).
+  - **Changed by 2026-12-16.** The 2026-12-07 copy said "top probability" in the prose but gated on `confidence` in
+    the code; at 20 options that is (p − 0.05) / 0.95, so 0.8 ≈ p 0.81 **(inferred)**. Now the code matches the
+    prose. The printed results didn't change: 48 requests at 0.8 or more, all right.
 - To search another catalog, give each item a short and a long description and rewrite `FILMS`, `proposition()` and
   `decision_question()`: "Nothing else mentions films."
 - Questions are cached as their API JSON, "so the cache key changes when their wording does".
@@ -3470,9 +3489,9 @@ SDK arguments for request 2 as JSON; `<ref-…>` is an `Image` reference that `a
 - **Questions**: infinite's 5,000 Nouls send instructions only, no criteria (§2 allows it). Cart's field Choices send
   `None` descriptions next to a described `unspecified`. Choice option keys can be opaque ids (`f3745`), with the
   meaning in the description. No question omits `instructions`.
-- **Confidence vs probability**: infinite's prose gates on the Choice's top probability and its code on `confidence`
-  (§6: (p − 1/n) / (1 − 1/n), ~0.01 apart at n = 20). Intelliprompter's threshold is on `score`, the expected level, and
-  says it isn't a confidence.
+- **Confidence vs probability**: infinite gates on the Choice's top probability. On 2026-12-07 only its prose did, and
+  its code read `confidence` (§6: (p − 1/n) / (1 − 1/n), ~0.01 apart at n = 20); the 2026-12-16 copy's code reads the
+  top probability too. Intelliprompter's threshold is on `score`, the expected level, and says it isn't a confidence.
 - **Score**: `score` = Σ level·p on 0..n−1 ("can land between two levels"), as §2 says; Intelliprompter adds 1 for a
   1–5 display.
 - **Latency**: 17 requests of 300 Nouls each, sent together, the slowest 0.4 s (infinite). Intelliprompter's app polls
@@ -3603,3 +3622,699 @@ SDK arguments for request 2 as JSON; `<ref-…>` is an `Image` reference that `a
   (banking); a gpt-5.5 fallback took 2–3.3 s.
 - **Playground**: `make_playground_link(state, questions)` from cooksafe, with no `models=`; the decoded links hold
   `{documentText, promptsText, apiVersion: "v1"}` and no `selectedModels`.
+
+---
+
+# Part 6
+
+Covers the five cookbooks added after 2026-12-07, read in full on 2026-12-16: one on web search, two on DSPy and two on
+n8n. All pin **`jev-1.14.0`** and were run between 2026-10-30 and 2026-12-07; none uses `jev-1.16.0`, which launched on
+2026-12-16. The Python ones replay a published cache by default, so they run without an API key, and use
+`cooksafe>=0.4.0,<0.5.0`. The two n8n cookbooks build their workflows in n8n itself, and only the triage one has a
+Python script, which tests the workflow from outside. The JSON below is SDK arguments written as JSON unless it says
+otherwise.
+
+---
+
+## 1. Answers from web search
+
+- **Source**: `cookbooks/web_search_answers.md`
+- **Problem / data**: answer questions from a web search API. A basic pipeline (search, give the top five results to a
+  model, return its answer) answers "Can a jaguar reach 200 km/h?" for the animal only: all five results are about the
+  cat, though the Jaguar F-Type car reaches 300 km/h. Data: 16 hand-written questions (`questions.json`): sums and
+  textbook facts, figures that are easy to misremember, answers that changed this year, and three names with two
+  meanings, each with its right answer on 2026-11-26. Three answer types: `yes_no`; `which`, one of its options; and
+  `how_much`, one of its ranges ("between 0.3 kg and 0.5 kg"), so a number gets a probability too. Search results: the
+  top 15 per query from "a commercial web search API", saved in `search_results.json` (title, address, an extract of up
+  to a few hundred words). Run 2026-11-26 on `jev-1.14.0`; `TODAY = "2026-11-26"`, the day the results were saved.
+- **Core idea**: Jev makes the small decisions around the search, each a Noul or a Choice whose probability code acts
+  on: whether to search at all, which results to keep (relevant, not a copy, not low quality, not out of date), whether
+  the question has two meanings, and whether to read the next page. Seven steps, each switched on by name in a `steps`
+  set, so one `answer()` runs every version of the pipeline. Each step is one of TypeSafe's patterns.
+
+### Decomposition
+
+- **Plan request (1, before any search)**: state `{today, question}`; the `no_search_needed` Noul, plus the `changes`
+  Choice (step 5) and one `means_<kind>` Noul per kind (step 6), all in one request.
+- **Per page read, 3 requests** (`PAGE_SIZE = 5`, up to `MAX_PAGES = 3`):
+    1. Screening: state `{today, question, meaning?, results: {r6: {title, url, text}, ...}}`, keyed by rank id
+       (`r1`..`r15`); per result a `<id>_relevant` Noul, plus `<id>_low_quality` (step 4) and `<id>_out_of_date`
+       (step 5). One request screens a whole page.
+    2. Copies: state `{results: {...}}` holding the results kept so far and the page's new ones; one Noul per (new,
+       earlier) pair, keyed `<new>_copies_<earlier>`. Skipped when nothing is new or the pool has fewer than 2.
+    3. Answer: state `{today, question, meaning?, sources: [{title, url, text}, ...]}` with every result kept so far;
+       one `answer` question. With no `sources`, "Jev answers from what it knows".
+- **Per meaning**: when two or more meanings pass, the whole read loop runs once for each of the two likeliest, with
+  `" (meaning {description})"` added to the search query and `meaning` in the state of every request.
+- Costs: a skipped search is 2 requests (plan, answer). "Is Java more than 100 years old?" took 3 searches and 10
+  requests.
+- `web_search(query)` is the one place to call your own search API; the rest of the code reads results only through
+  `search()`.
+
+### Questions (exact wording)
+
+- `answer`, by question type; `{about}` is " Read `question` as being about `meaning`." when the run has a meaning:
+    - `yes_no` (Noul), a statement rather than a question: "The correct answer to `question` is yes.{about}"
+      `true`: "Yes is the correct answer, as of `today`", `false`: "No is the correct answer, as of `today`".
+    - `which` and `how_much` (Choice): "Which option is the correct answer to `question`, as of `today`?{about}",
+      criteria = the question's own options.
+- `no_search_needed` (Noul): "`question` can be answered correctly from general knowledge, with no need to look
+  anything up"
+    - `true`: "Arithmetic, a definition, or a well-known fact that does not change"
+    - `false`: "A specific figure, date or name that is easy to misremember, a fact about recent events, or anything
+      that can change"
+- `changes` (Choice): "How fast can the correct answer to `question` change?"
+    - `never`: "Never: arithmetic, science, geography, or a fixed fact about the past"
+    - `years`: "Over years: a record, a ranking, a population, the tallest or largest"
+    - `weeks`: "Within weeks or months: the latest release, the most recent winner, the current holder of a post, an
+      upcoming event"
+- `means_<kind>` (Noul, one per kind): "A reader could take `question` to be about {description}"
+    - `true`: "The question names something, and {description} goes by that name; the rest of the question does not
+      rule it out"
+    - `false`: "Nothing that is {description} goes by the name in the question, or the question's wording makes clear
+      it is about something else"
+    - Kinds: `animal` "an animal", `vehicle` "a car, a car maker, or another vehicle", `place` "a place, such as a
+      country, island or city", `software` "a programming language or other software", `substance` "a chemical element
+      or other substance", `space_object` "a planet, moon or other object in space". "You set the list of meanings".
+- `<id>_relevant` (Noul): "`results.{id}` helps answer `question`{about}", with `{about}` = " about `meaning`"
+    - `true`: "The result states or directly supports an answer to the question"
+    - `false`: "The result is about something else, or mentions the topic without saying anything that answers the
+      question"
+- `<id>_low_quality` (Noul): "`results.{id}` is a low-quality source"
+    - `true`: "A page written to rank in search: a content farm, a homework-answer or quiz site, an unattributed fact
+      list, or a page that copies other sites"
+    - `false`: "A primary, official, reference, news, academic or expert source"
+- `<id>_out_of_date` (Noul): "`results.{id}` is out of date for `question` as of `today`"
+    - `true`: "It describes an earlier state of affairs: an older release, a previous winner, or plans that have since
+      happened"
+    - `false`: "What it says still holds on `today`"
+- `<new>_copies_<earlier>` (Noul): "`results.{new}` is a copy of `results.{earlier}`"
+    - `true`: "The same page or article: the same text at another address, a mirror, a republished copy, or a page that
+      repeats the other almost word for word"
+    - `false`: "Different pages, even if they agree on the facts or cover the same event"
+- Every instruction names its target by a backticked state path (`question`, `today`, `meaning`, `results.r7`). Every
+  Noul is a statement, not a question; only the two Choices ask.
+
+### Code-side logic
+
+- Thresholds, each with its reason:
+    - `NO_SEARCH_NEEDED = 0.9`: "nothing checks an answer given without a search, so it needs a clear yes".
+    - `RELEVANT = 0.5`: drop below it, "keep a result unless Jev leans towards no".
+    - `DUPLICATE`, `LOW_QUALITY` and `OUT_OF_DATE`, each 0.7: drop only "on a clear yes".
+    - `MEANING_FITS = 0.6` ("leans clearly towards yes"); `MAX_MEANINGS = 2`, since "each meaning is a whole run of
+      the pipeline".
+    - `SETTLED = 0.95`, `STEADY = 0.03`, `MAX_PAGES = 3`.
+- Skip the search only when `no_search_needed` ≥ 0.9, `changes` is `never` (or wasn't asked) and fewer than two
+  meanings pass. `years` or `weeks` forces a search, "because what Jev remembers can be out of date". `changes` is the
+  Choice's argmax.
+- A result is dropped, in this order, as not relevant, low quality, or out of date; out of date counts only when
+  `changes` isn't `never`.
+- Copies: each new result is checked against every result kept before it, and the higher-ranked one stays.
+- Read loop: stop when the answer's probability reaches 0.95; when the last page kept the same answer and moved its
+  probability by less than 0.03; or after 3 pages, returning the answer as it stands.
+- `read_answer`: a Noul is yes with P(yes) at ≥ 0.5, else no with 1 − P(yes); a Choice is its argmax with its
+  probability.
+- A question with two meanings counts as right only when both meanings are answered and both answers are right.
+- Each call is cached (`JsonCache`) on (state, questions, model); search results come from the saved file.
+
+### Results
+
+- The answer request alone (the top-five pipeline): 2 + 2 yes 0.99; Voyager 1 before Voyager 2 no 0.98; jaguar no 0.97,
+  about the cat only.
+- Plan, `no_search_needed`: 2 + 2 0.99 (answer now); kilograms in a pound 0.87, Voyager 0.47, jaguar 0.65 (all
+  search). Over the 16, three skip the search, and all three answers are right.
+- Relevance, jaguar page 2: keeps only `r6` (a top speed of about 80 km/h); drops four pages on how jaguars hunt and
+  where they live.
+- Copies: the Shard's `r7` is the Skyscraper Center page `r3` at a second address. The World Cup's BBC match report,
+  BBC live page and FIFA pages agree on every fact but aren't copies. Every copy in this run sits past the first page.
+- Low quality: kilograms in a pound drops three converter sites and keeps Wikipedia and a UN statistical yearbook; the
+  Great Wall drops a fact-check site and keeps NASA and Scientific American. Neither answer changes.
+- `changes`: latest Python `weeks`, JWST still operating `weeks`, Voyager `never`. JWST page 2 drops a January 2026
+  status report as out of date (ten months before `today`) and a NASA fact sheet as not relevant (no status).
+- Meanings, top three: jaguar animal 0.98, vehicle 0.78, software 0.26; Java software 0.98, place 0.69, animal 0.58;
+  Mercury substance 0.98, space_object 0.69, software 0.57; Python software 1.00, animal 0.32 ("stable version" rules
+  out the snake); the Shard 0.10 or less for all six, so one run with no meaning.
+- Read loop, jaguar: animal no 0.97 after one page (2 results kept); vehicle yes 0.90 → 0.92 after two (moved 0.02,
+  under `STEADY`; 9 kept).
+- Java with every step: software no 0.98 from 5 results; place yes 0.86 from 6, after a second page.
+
+| pipeline                    | right    | searches | results read | requests |
+|-----------------------------|----------|----------|--------------|----------|
+| top five results            | 13 of 16 | 16       | 80           | 16       |
+| + decide whether to search  | 13 of 16 | 13       | 65           | 32       |
+| + keep relevant results     | 13 of 16 | 13       | 63           | 45       |
+| + collapse duplicates       | 13 of 16 | 13       | 63           | 58       |
+| + drop low-quality sources  | 13 of 16 | 13       | 56           | 57       |
+| + check results are current | 13 of 16 | 13       | 55           | 57       |
+| + split two meanings        | 16 of 16 | 16       | 68           | 67       |
+| + read until settled        | 16 of 16 | 19       | 74           | 75       |
+
+- "Results read" counts the results in each final answer request, summed over the 16.
+- The first five steps keep 13 right and cut results read from 80 to 55: 15 from the three skipped searches, 7 low
+  quality, 2 not relevant, 1 out of date, 0 copies. Splitting meanings takes it to 16 of 16 (+3 searches); reading
+  until settled adds a second page for the three answers still under 0.95 (+3 searches).
+- The low-quality step lowers requests from 58 to 57, presumably because a smaller pool skips a copy check
+  **(inferred)**.
+
+### Lessons / gotchas
+
+- **One Noul per meaning, not one Choice over the meanings**, so more than one can come back yes: the "one Noul
+  question per option" variant of the companion Noul pattern.
+- **Extra checks ride in requests already sent** (speculative fan-out): the low-quality and out-of-date Nouls add no
+  requests, and neither does the `changes` Choice.
+- **The bar follows what checks the result.** An answer given without a search has nothing to check it, so 0.9;
+  dropping a result needs a clear yes, 0.7; keeping one needs only that Jev doesn't lean no.
+- A question that needs no search "could go anywhere else, such as to an LLM"; when a request depends on a fact you
+  can look up, send that fact in the state.
+- The search API ranked well: the relevance check dropped only 2 of the 65 first-page results, so most steps choose
+  among on-topic results.
+- Each meaning costs a whole run, so `MAX_MEANINGS` keeps two; the third meanings came close (0.58, 0.57).
+- The steps cost requests: 75 for the 16 questions against 16 for the top-five pipeline.
+
+### Reusable takeaway
+
+- Around a retrieval step, ask the small decisions (search at all, keep this result, is it a copy, is it current, does
+  the question have two meanings, read more) as Nouls and Choices in the requests the pipeline already sends, give each
+  a threshold set by what checks its outcome, and loop on the answer's probability.
+
+---
+
+## 2. DSPy quickstart
+
+- **Source**: `cookbooks/dspy_quickstart.md`
+- **Problem / data**: use Jev as the model of a DSPy program. DSPy describes each model call as a signature (typed
+  inputs and outputs, plus a description of the task) and builds the request from it. Demo: messages to a bank's
+  support chat, with one question of each type: does the customer ask for a refund, what is the message about, how
+  upset is the customer. Two messages. Run 2026-11-13 on `jev-1.14.0`.
+- **Core idea**: DSPy has three output field types that Jev answers with probabilities. Each output field of a
+  signature becomes one System One question, all in one request, and comes back as an object holding the value and
+  Jev's probabilities. Then `set_criteria()` gives the Noul structured criteria, and one message's answer flips.
+
+### Decomposition
+
+- **1 request per predictor call**: `read_message = dspy.Predict(SupportMessage)`, then `read_message(message=...)`.
+- Output field type → question type:
+    - `Noul` (or `bool`) → Noul: `True` or `False`, and P(yes).
+    - `Choice[(value, description), ...]` (or `Literal`) → Choice: the likeliest option, a probability per option.
+    - `Score[level, level, ...]`, lowest to highest → Score: a number on the scale, a probability per level.
+    - "Jev doesn't write text, so a `str` output field raises an error."
+- Signature → request:
+    - the docstring → `state.instructions`
+    - the input fields and their values → `state.input_fields` (a numbered string) and `state.inputs` (an object)
+    - each output field → one question, its type from the field type; its `desc` → the question's `instructions`; the
+      descriptions in `Noul[...]`, `Choice[...]` or `Score[...]` → its `criteria`
+- Put the task and the facts the questions need in the docstring and inputs, the state every question reads; "Keep
+  each output field's `desc` to the question itself."
+- Request as sent (printed by the cookbook from `engine.sent`, after `set_criteria`):
+
+```json
+{"state": {"instructions": "A message that a customer sent to a bank's support chat.",
+           "input_fields": "1. `message` (str): The customer's message.",
+           "inputs": {"message": "I need to cancel a purchase I made."}},
+ "questions": {
+  "is_refund": {"instructions": "Does the customer ask for a refund?", "type": "noul",
+                "criteria": {"true": {"what": "...", "examples": ["...", "..."]},
+                             "false": {"what": "...", "examples": ["...", "..."]}}},
+  "topic": {"instructions": "What is the message about?", "type": "choice",
+            "criteria": {"card_payment": "...", "transfer": "...", "refund": "..."}},
+  "upset": {"instructions": "How upset is the customer?", "type": "score",
+            "criteria": ["Calm: a neutral question.", "Annoyed: unhappy but polite.", "Angry: upset or demanding."]}}}
+```
+
+### Questions (exact wording)
+
+- Docstring: "A message that a customer sent to a bank's support chat." Input `message`: "The customer's message."
+- `is_refund` (Noul): "Does the customer ask for a refund?" No criteria at first.
+- `topic` (Choice): "What is the message about?"
+    - `card_payment`: "A card payment: declined, reverted, charged twice, or not recognized."
+    - `transfer`: "A bank transfer: sending one, canceling one, or one that hasn't arrived."
+    - `refund`: "A refund: asking for one, or one that hasn't arrived."
+- `upset` (Score): "How upset is the customer?" levels "Calm: a neutral question.", "Annoyed: unhappy but polite.",
+  "Angry: upset or demanding."
+- Criteria for `is_refund`, set with `read_message.set_criteria("is_refund", {...})` in the structured form ("DSPy
+  passes them to Jev unchanged"):
+    - `true`: `what` "The customer wants money back, including by canceling or reversing a purchase."; `examples`
+      "Can i cancel this purchase?", "How do I reverse a transaction on my account?"
+    - `false`: `what` "The customer asks about something else, such as a refund they are still waiting for.";
+      `examples` "Why isn't my refund showing in my statement?", "I need to cancel a transfer I made."
+
+### Code-side logic
+
+- In your own program: `jev = dspy.LM("typesafe:jev-latest")`, which reads `TYPESAFE_API_KEY`, then
+  `dspy.configure(lm=jev)`.
+- The cookbook passes an engine: `dspy.LM(f"typesafe:{TYPESAFE_MODEL}", engine=CachedJev(), cache=False)`. `CachedJev`
+  sets `supports_decision_requests = True` ("DSPy sends Jev questions, not a chat prompt"), rebuilds the body with
+  `TypeSafeLM.build_request(request, stream=False).body`, logs each `{state, questions}` in `engine.sent`, caches
+  `TypeSafeLM.complete(request).provider_data["typesafe"]["answers"]` on (state, questions, model), and returns a
+  `Response` with the answers under `provider_data["typesafe"]["answers"]`, "where DSPy reads the answers". DSPy's own
+  disk cache is off.
+- Reading a field (each comes back as an object; code reads `value`):
+    - Noul: `probability` is P(yes); `value` is `True` at or above the threshold, 0.5 by default. Jev returns no Noul
+      confidence, but DSPy's `Noul` object has a `confidence` DSPy works out itself: "how far the probability is from
+      the threshold, scaled to run from 0 to 1".
+    - Choice: `value` the argmax, `probabilities`, and `confidence`, which is Jev's.
+    - Score: `value` the probability-weighted average of the level numbers, which can fall between levels; `level` the
+      level it falls in, by DSPy's default boundaries 0.5 and 1.5; `confidence`, Jev's.
+    - A `bool` or `Literal` field returns the plain value only.
+
+### Results
+
+- "I think there is a mistake. I am being charged twice.": `is_refund` False (0.18); `topic` `card_payment` 1.0,
+  confidence 1.0; `upset` 0.68, probabilities 0: 0.32, 1: 0.68, 2: 0.0, confidence 0.52, level 1.
+- "I need to cancel a purchase I made.": `is_refund` False at 0.34 without criteria, True at 0.89 with them.
+
+### Lessons / gotchas
+
+- The docstring and inputs go into the state, not the questions, so task context written there reaches every question.
+- **Criteria say what counts as yes.** At a bank where canceling a purchase counts as a refund request, the question
+  doesn't say so until its criteria do (0.34 → 0.89). "Criteria that fix one answer can make another wrong, so test a
+  change on labeled messages" (§3 does it in a loop).
+- The three field types live in `dspy.experimental` "and can change between DSPy releases", so the install pins
+  `dspy==3.5.0`.
+- DSPy's Noul `confidence` isn't a Jev value; don't compare it with a Choice's or a Score's.
+- The `upset` confidence matches `jev-api.md` §6's Score formula: 1 − 0.32 / (2/3) = 0.52 **(inferred)**.
+
+### Reusable takeaway
+
+- In DSPy a signature is a question set: the docstring and inputs are the state, each typed output field is one
+  question (its `desc` the instructions, its type's descriptions the criteria), and the field objects keep Jev's
+  probabilities for code to threshold.
+
+---
+
+## 3. Question tuning
+
+- **Source**: `cookbooks/question_tuning.md`
+- **Problem / data**: a bank asks one Noul, "Does the customer ask for a refund?". Its labels count "how do I cancel a
+  purchase?" as a refund request and "my refund still hasn't arrived" as not one, and Jev answers both the other way.
+  Data: 811 Banking77 messages (PolyAI, CC BY 4.0) in `banking77_refunds.json`. Yes: every message tagged
+  `request_refund`. No: 8 intents close to a refund request (such as `Refund_not_showing_up` and
+  `transaction_charged_twice`) plus a random sample of the other intents. Fixed splits: train 196 (50 yes), validation
+  196 (50 yes), test 419 (109 yes). Run 2026-11-13 on `jev-1.14.0` with `openai/gpt-5-mini`; the side questions on
+  2026-12-07.
+- **Core idea**: `TailTune`, a DSPy optimizer written in the cookbook, tunes the Noul's text against the labels. Each
+  step takes the confident errors on the train rows and makes one change: add some of them to the criteria examples
+  (no LLM), or have an LLM rewrite the question and its yes and no rules. A change stays only if it lowers the Brier
+  score on the validation rows. DSPy's `ReAnchor` then fits the threshold, and the test rows score the result. Last,
+  Cmpnd's `SideQuestions` optimizer splits the question into several Nouls combined by a regression, for comparison.
+
+### Decomposition
+
+- **1 Jev request per (question, message)**: the predictor's state (the signature instructions and `message`) and the
+  one `is_refund` Noul, 8 at a time (`THREADS = 8`). A live run makes about 5,000 Jev requests and eight LLM calls.
+- The question is one JSON document: `instructions`, and for `true` and `false` a `what` rule and an `examples` list.
+  `to_request()` sends a side with no examples as a plain string, otherwise as `{what, examples}`. The LLM writes the
+  rules; only the loop adds examples.
+- `TailTune.compile(student, trainset=, valset=)` returns a new predictor. Each step starts from the best question so
+  far, and steps alternate examples and rules (an examples step with no fresh error to add becomes a rules step).
+- The rewrite is a DSPy signature too (`RewriteRules`), run on the LLM in `REFLECTION_LM`, never on Jev.
+- Side questions: Jev answers the original and the side questions in one request per message, each a separate
+  judgment, and a regression fitted on the train rows combines them into one probability.
+
+### Questions (exact wording)
+
+- Signature instructions: "A message that a customer sent to a bank's support chat."; input `message`: "the customer's
+  message".
+- Seed `is_refund` (Noul): "Does the customer ask for a refund?" `true`: "The customer asks for a refund." `false`:
+  "The customer does not ask for a refund."
+- Step 1 (kept) added four examples: yes "My order hasn't shown up yet, what can I do?" and "My product was faulty.";
+  no a duplicate-charge message and a refund-not-arrived message, both quoted in full on the page.
+- Step 2 (kept), the LLM's rewrite:
+    - instructions: "Is the customer asking the company to initiate, cancel, or explain a refund or arrange a return
+      for a purchase?"
+    - `true.what`: "Any request asking the company to give money back for a purchase, cancel an order, arrange a
+      return, or explain the company's refund/return policy or process."
+    - `false.what`: "Messages about disputed, unauthorized, or duplicate card/bank transactions, requests to investigate
+      or reimburse account-level charges, or questions about a refund already submitted but not yet received."
+    - Its diagnosis: the labels count cancellations, return requests and refund-policy questions as yes even without
+      the word "refund", and disputed, unauthorized or duplicate charges and refunds already requested as no.
+- The final question is these three texts with step 1's four examples, plus `"threshold": 0.8` when saved.
+- `RewriteRules` docstring, in part: "Labeled example messages are stored apart from your text … You cannot change them
+  and you must not repeat them. … Find the rule that the labels follow and that the current wording misses. …
+  Describe kinds of situations. Do not quote or paraphrase a specific message, and do not mention amounts, merchants,
+  names or dates. Do not add output-format rules: the classifier can only return a probability." Outputs: `diagnosis`
+  (two sentences), `new_question` (one sentence, ≤ 30 words), `counts_as_yes` and `counts_as_no` (≤ 50 words each).
+- The 7 side questions kept for the seed, written by the LLM:
+    - "Does the message explicitly ask the bank itself to issue a refund or to put money back into the customer's
+      account now?"
+    - "Does the message ask how to obtain a refund or explicitly ask about the bank's refund policy or procedure?"
+    - "Does the message ask to return purchased item(s) or say the customer wants to return items?"
+    - "Does the message ask where a refund is, when a refund will arrive, or why a previously requested refund hasn't
+      been applied?"
+    - "Does the message report being charged more than once or ask the bank to correct/remove duplicate or
+      overcharges?"
+    - "Does the message report an unfamiliar or unauthorised charge, possible fraud, or say someone else may have
+      access to the card?"
+    - "Does the message mention bank-specific operations (bank transfer, SWIFT, ATM withdrawal, direct debit, fees, top
+      up, pending transfer) rather than purchases or merchant-side refunds?"
+
+### Code-side logic
+
+- Metric: the Brier score, the mean of (Noul − label)²; 0 is perfect, and 0.5 on every message scores 0.25. The loop
+  lowers Brier rather than raising accuracy, because Brier "improves whenever a Noul moves toward the right answer,
+  even before it crosses 0.5", and a confident error costs the most.
+- Confident error: a Noul ≤ `TAIL = 0.25` on a yes row, or ≥ 0.75 on a no row ("the tails").
+- Examples step: `STEP_EXAMPLES = 4`, two false positives and two false negatives, most confident first; a false
+  negative becomes a yes example and a false positive a no example; `MAX_EXAMPLES = 8` per side, since "every example
+  adds tokens to every later request".
+- Rules step: up to `STEP_MISTAKES = 8` errors, the confident ones first, each sent to the LLM as `{message,
+  probability_of_yes, correct_answer, verdict, intent}`. The LLM runs at `temperature=1.0`, `max_tokens=16000`.
+- Guard: a rewritten text is rejected, and its field keeps the old text, if it is longer than `MAX_CHARS`
+  (instructions 300, `what` 500) or `CopyGuard` finds a labeled message in it: five words in a row from a train or
+  validation message, or a whole message of three or more words. "It cannot catch a paraphrase."
+- Stop: `PATIENCE = 2` steps in a row with no validation gain, or `STEPS = 8`.
+- Threshold: `ReAnchor(metric=decision_is_correct, num_threads=8, require_cache=False).compile(tuned, trainset=VAL)`.
+  It keeps 0.5 unless another threshold improves accuracy and passes a cross-validation check over groups of the
+  validation rows, and changes only the threshold in `predict.fields`.
+- Side questions: `SideQuestions(closeness, questions_proposer=propose, num_threads=8)`, with
+  `closeness = 1 − (p − label)²`, so it also lowers Brier. It holds back half the validation rows and keeps side
+  questions only if they score better there than the question alone.
+- `TYPESAFE_MODEL = "jev-1.14.0"  # pinned: "jev-latest" could switch to another model mid-loop`;
+  `dspy.LM(..., num_retries=6)`, because "a loop makes thousands of requests, so retry rate-limited ones".
+
+### Results
+
+- Seed on validation: Brier 0.1051, accuracy 0.862. 15 confident errors on the 196 train rows, from FP 0.99 (a
+  duplicate charge) and FP 0.95 (a refund not showing up) to FN 0.04 ("My order hasn't shown up yet, what can I do?")
+  and FN 0.09 ("Can you explain your refund policy, please?").
+
+| question              | step | validation Brier | outcome  |
+|-----------------------|------|------------------|----------|
+| seed                  | 0    | 0.1051           | kept     |
+| +4 examples           | 1    | 0.1036           | kept     |
+| LLM rewrote the rules | 2    | 0.0262           | kept     |
+| +2 examples           | 3    | 0.0479           | rejected |
+| LLM rewrote the rules | 4    | 0.1674           | rejected |
+
+- 2 LLM calls; the loop stopped after steps 3 and 4 gained nothing.
+- ReAnchor raised the threshold to 0.80: 3 validation rows had a Noul from 0.5 up to 0.80, all labeled no.
+- On the 419 test rows, which the loop never saw:
+
+| kept question         | validation Brier | test Brier | test accuracy at 0.5 | confident and wrong |
+|-----------------------|------------------|------------|----------------------|---------------------|
+| seed                  | 0.1051           | 0.1073     | 0.862                | 42 of 387           |
+| +4 examples           | 0.1036           | 0.1040     | 0.864                | 40 of 379           |
+| LLM rewrote the rules | 0.0262           | 0.0256     | 0.976                | 2 of 386            |
+
+- At the fitted 0.80 threshold, test accuracy 0.981.
+- Side questions: the seed with 7 side questions reached test Brier 0.0237 and accuracy 0.974; on the tuned question
+  SideQuestions kept none (0.0256 and 0.976, unchanged).
+- Three test messages, seed alone → combined with the side questions:
+    - "I asked for a refund last week but nothing has happened yet, …" (labeled no): 0.77 → 0.00; the "where a refund
+      is" side question 0.96.
+    - A duplicate restaurant charge, "Can you reverse the additional charge?" (no): 0.93 → 0.00; "issue a refund" 0.93
+      and "charged more than once" 0.99.
+    - "I am interested in cancelling a purchase" (yes): 0.27 → 0.98, with no side question at yes.
+
+### Lessons / gotchas
+
+- **The labels decide what "wrong" means.** Banking77 labels "My product was faulty." `request_refund`, so "check that
+  they describe the behavior you want before you tune against them."
+- **The rule rewrite made almost all the gain**: the four examples moved test Brier from 0.1073 to 0.1040, one rewrite
+  to 0.0256.
+- **A rewrite can make the question worse**: step 4 scored 0.1674 against 0.0262 for its parent, and the validation
+  check rejected it.
+- **Refit the threshold after tuning**; the best cutoff moves with the question.
+- Keep examples in their own field: code maintains the lists, caps their length, "and can swap in different examples
+  per customer".
+- GEPA, one of DSPy's built-in prompt optimizers, "runs with Jev but doesn't do this job": it rewrites the signature's
+  instructions, which Jev receives as state, and leaves the question and its criteria unchanged.
+- One tuned question and seven side questions score about the same. The tuned question is one plain Jev request; the
+  side questions' `probability` is a regression run in the DSPy program, so it "can't be sent as a plain Jev request
+  from another client". Side questions keep each factor usable on its own (an unauthorized-charge yes could go to the
+  fraud team).
+- `THREADS = 8`: "more than about 16 in total hits the rate limit".
+- SideQuestions is a prototype; the install pins `dspy-side-questions==0.2.0` with `dspy==3.5.0`.
+
+### Reusable takeaway
+
+- To fit a Noul to your labels: score it by Brier on held-out rows, turn its confident errors into criteria examples or
+  an LLM rewrite of its rules, keep a change only if validation improves, refit the threshold, and report on test rows
+  the loop never saw. Or split it into side questions and combine their answers in code.
+
+---
+
+## 4. n8n quickstart
+
+- **Source**: `cookbooks/n8n_quickstart.md`
+- **Problem / data**: an n8n workflow has to act on what a support message says. An LLM node answers in text that the
+  next node must parse, and doesn't say how sure it is; the TypeSafe AI node returns each answer as a field the next
+  node reads. Demo: one bank support message, edited by hand twice. Run 2026-10-30 on `jev-1.14.0`; "Jev's
+  probabilities can shift by a few hundredths from one run to the next".
+- **Core idea**: one TypeSafe AI node with the **Evaluate** operation asks a Choice, a Noul and a Score about the
+  message; an If node thresholds the Noul to send it to the fraud team or to its topic's queue. No code: the workflow
+  is imported from `quickstart.json`.
+
+### Decomposition
+
+- Workflow: Manual Trigger → **Message** (Edit Fields, sets `message`) → **Triage** (TypeSafe AI, Evaluate) →
+  **Fraud?** (If) → **Fraud team** or **Topic queue** (Edit Fields; `queue` = `{{ $json.answers.topic.choice }}`).
+- **1 request per item**, with the state and all three questions.
+- Triage settings: Operation Evaluate; Model By ID `jev-1.14.0`; State Format Text; State `{{ $json.message }}`;
+  Questions Format Using Fields Below.
+- Each question has an **ID** ("the key its answer comes back under"; "The ID is not sent to Jev") and
+  **Instructions**. A Choice option has a **Description**, a Noul **True Means** and **False Means**, a Score one text
+  per level, lowest first.
+
+### Questions (exact wording)
+
+- `topic` (Choice): "What is the message about?" `cards`: "Debit and credit cards: lost, stolen, blocked, declined, or
+  new." `payments`: "Transfers, direct debits, and payments in or out." `account`: "Logging in, personal details,
+  statements, and account settings."
+- `fraud` (Noul): "Does the customer report that someone else used their account or card?" `true`: "The customer says
+  someone else used their account or card." `false`: "The customer does not report use by someone else."
+- `urgency` (Score): "How soon does the bank need to act?" levels "It can wait a few days.", "It should be handled
+  today.", "Money is at risk until someone acts."
+- The page prints the `questions` object the node sends: these three as plain wire questions (`type`, `instructions`,
+  `criteria`), string instructions and string criteria.
+- The topic options and the fraud instruction are word for word the Pydantic AI quickstart's (Part 5 §9), which sent
+  object instructions and no fraud criteria.
+
+### Code-side logic
+
+- **Fraud?**: `{{ $json.answers.fraud.noul }}` is greater than or equal to 0.3 → Fraud team, else Topic queue. 0.3, not
+  0.5, because the bank "loses more by missing a fraud report than by checking a payment that turns out to be fine".
+- The page's starting point for a Noul: 0.7 for yes and 0.3 for no, with the band between as unsure (the triage
+  cookbook's risk check). Here the fraud team should see unsure messages too, so 0.3 alone is enough.
+- `urgency` is asked only to show a Score: "ask only the questions whose answers a later node reads".
+- More than two outcomes: the node's Route operation (§5).
+
+### Results
+
+| message                                          | `topic` (conf.) | `fraud` | `urgency` (conf.) | goes to        |
+|--------------------------------------------------|-----------------|---------|-------------------|----------------|
+| card declined, "plenty of money in my account"   | cards (0.98)    | 0.03    | 1.04 (0.82)       | cards queue    |
+| three card payments in another city              | payments (0.53) | 0.37    | 1.92 (0.88)       | fraud team     |
+| a 45.99 payment to NTFLX DIGITAL, not recognised | payments (0.94) | 0.11    | 1.2 (0.34)        | payments queue |
+
+- The second customer implies fraud without saying someone else used the card: 0.37, over 0.3 and well under 0.5. At
+  0.5 it would go to the payments queue.
+- The first message is the Pydantic AI quickstart's first message (Part 5 §9: cards at confidence 1.0, fraud 0.04).
+
+### Lessons / gotchas
+
+- Answers land on the item under `answers.<ID>`, read by later nodes as `{{ $json.answers.topic.choice }}` or
+  `{{ $json.answers.fraud.noul }}`. A Noul has no confidence. The node also adds `model` next to `answers`.
+- **Simplify**, on by default, keeps each answer's value plus a confidence for a Choice or Score. Turning it off adds
+  the request's `usage` and `probabilities` for every option or level, which "you need … when each option has its own
+  threshold".
+- **Questions Format: Using Raw JSON** takes a `questions` object in the API's shape, so an earlier node can build the
+  questions from data; the state still goes in **State**.
+- Choose a threshold on your own messages: raise it when a wrong yes costs more, lower it when a wrong no does.
+
+### Reusable takeaway
+
+- In a workflow tool, one node asks every question about an item in one request and writes typed answers onto it; If
+  nodes threshold the probabilities, so a policy change is a number in a node.
+
+---
+
+## 5. Support inbox triage (n8n)
+
+- **Source**: `cookbooks/n8n_support_triage.md`
+- **Problem / data**: send an online store's support messages to five teams: orders, returns, shipping, accounts and
+  products. A keyword rule on "order" sends "I ordered the wrong size by mistake. Can I swap it for the right one?" to
+  orders, though it is a returns question that never says "return". Data: 50 hand-written messages (`messages.json`),
+  each with a `team` label (9 to 11 per team) and a `risk` label, true for 5 where the customer's money or account is
+  at risk. Some were written to fit two teams: an item missing from a set, a customer who can't log in to check on a
+  delivery, a charge for a canceled order. Run 2026-10-30 on `jev-1.14.0`; the screenshots come from a separate run.
+- **Core idea**: the TypeSafe AI node's **Route** operation picks a team with a Choice and gives the node one output
+  per team; a pick under a confidence threshold leaves by a **Fallback** output to a second Route node, a risk Noul
+  with a yes and a no threshold. A Python script posts the 50 labeled messages to the workflow's webhook and chooses
+  the threshold from the replies.
+
+### Decomposition
+
+- Workflow: **Message received** (Webhook) → **Pick a team** (Route, Choice) → five team endings (Edit Fields, `queue`
+  = the team), or Fallback → **Money or access at risk?** (Route, Noul) → **Urgent review** or **Review** (each also
+  copies the probability into `risk`; Not at risk and Uncertain both go to Review) → **Return result** (Respond to
+  Webhook).
+- **1 Jev request per message, 2 if it is held.**
+- Webhook: `POST`, path `support-triage`, Respond "Using 'Respond to Webhook' Node"; each request is
+  `{"message": "..."}`. Its production URL, after **Publish**, ends in `/webhook/support-triage`.
+- Pick a team: Operation Route; Model By ID `jev-1.14.0`; State Format Text; State `{{ $json.body.message }}`; Question
+  Type Choice; Confidence Handling "Route to Separate Fallback Output"; Confidence Threshold 0.8 (the node's default is
+  0.5); Options, Simplify Off, so the `route` field it adds holds every route's probability.
+- Each route's **Name** is an option key and the label on its output; its **Description** tells Jev when to pick it.
+  The script rebuilds the question from the workflow file as `{"type": "choice", "instructions":
+  parameters.routeInstructions, "criteria": {name: description, ...}}`.
+- Risk node: Route with Question Type Noul (Yes/No); True Means "At risk" with True Probability Threshold 0.7, False
+  Means "Not at risk" with False Probability Threshold 0.3. Outputs: At risk at 0.7 or more, Not at risk at 0.3 or
+  less, Uncertain between. "With both thresholds at the default of 0.5, there would be no Uncertain output." The script
+  sends the same Noul with `criteria = {"true": routeTrueMeans, "false": routeFalseMeans}`, so the output labels double
+  as the criteria, as True Means and False Means do in Evaluate (§4) **(inferred)**.
+- Return result answers with `{{ JSON.stringify({ queue: $json.queue, route: $('Pick a team').item.json.route, risk:
+  $json.risk ?? null }) }}`. It exists for the test script and sends nothing to the customer or the teams.
+
+### Questions (exact wording)
+
+- Pick a team (Choice): "Which team should handle this message from a customer of an online store?"
+    - `orders`: "Placing, changing, or cancelling an order, a missing confirmation, or a charge for an order."
+    - `returns`: "Sending an item back, exchanging it, or a refund for a return."
+    - `shipping`: "Delivery times, tracking, a parcel that is late, lost, or damaged in transit, or the delivery
+      address."
+    - `account`: "Logging in, passwords, personal details, saved cards, marketing emails, loyalty points, or closing the
+      account."
+    - `product`: "A question about a product itself: sizes, materials, compatibility, stock, or how to use it."
+- Money or access at risk? (Noul): "Is the customer's money or access to their account at risk until someone acts? For
+  example a charge they did not make, a payment taken twice, or someone else in their account." `true` "At risk",
+  `false` "Not at risk".
+- Two risks share one Noul because the workflow sends both to the same review; "If your workflow handles them
+  differently, ask one Noul question per risk".
+
+### Code-side logic
+
+- `triage(message)` POSTs `{"message": ...}` to `N8N_WEBHOOK_URL` (60 s timeout) and caches the reply by message text;
+  the script keeps `queue`, `route.choice`, `route.confidence`, `route.probabilities` and `risk`.
+- Threshold sweep from the saved confidences, with no new runs: a pick goes to its team at `confidence` ≥ threshold.
+- Direct risk check: the risk node's question, read from the workflow file and sent through the Python SDK for the 5
+  risk-labeled messages, with no n8n involved. It is the script's only use of the API key.
+
+### Results
+
+- First message (change the quantity on an order): `orders`, probability 1, confidence 1; `risk` null, never held.
+- At 0.8: 44 of 50 routed to a team, 43 correctly; 6 held, and Jev's pick was wrong for 3 of them.
+- The held six, by confidence: 0.31 `shipping` (labeled returns: a glass missing from a set); 0.39 `shipping` (orders:
+  still processing after four days); 0.61 `shipping` (right); 0.68 `account` (right); 0.71 `orders` (right); 0.73
+  `orders` (account: a TV order the customer never placed).
+- The one wrong automatic pick: a card charge while the account shows no orders, labeled `account` (someone else may
+  be using the account), picked `orders` at confidence 0.99. The `orders` description includes "a charge for an
+  order", so the pick matches it. "No threshold would hold this message"; the fix is the descriptions, tried in the
+  playground link the script builds.
+
+| threshold | routed automatically | correct of those | held |
+|-----------|----------------------|------------------|------|
+| 0.3       | 50 of 50             | 46 of 50 (92%)   | 0    |
+| 0.4       | 48 of 50             | 46 of 48 (96%)   | 2    |
+| 0.5       | 48 of 50             | 46 of 48 (96%)   | 2    |
+| 0.6       | 48 of 50             | 46 of 48 (96%)   | 2    |
+| 0.7       | 46 of 50             | 44 of 46 (96%)   | 4    |
+| 0.8       | 44 of 50             | 43 of 44 (98%)   | 6    |
+| 0.9       | 43 of 50             | 42 of 43 (98%)   | 7    |
+
+- By confidence band: below 0.5, 0 of 2 right; 0.5 to 0.9, 5 picks, "too few to draw a conclusion from" (4 right
+  **(inferred)**); 0.9 and up, 42 of 43.
+- The risk node on the held six: the TV order 0.95 → `urgent-review`; the other five 0.02–0.09 → `review`.
+- Direct check of the 5 risk-labeled messages: a double charge 0.85, a password changed by someone else 0.95, the TV
+  order 0.94 (0.95 in the workflow, "because this is a separate request"), a charge for a canceled order 0.70 ("only
+  just"), a charge on an account with no orders 0.79. All would have left by At risk, but four were routed
+  automatically, at confidence 0.99 or more, and never reached the risk check.
+
+### Lessons / gotchas
+
+- **Confidence isn't correctness.** It "measures how much of Jev's probability is on one team, not whether the pick is
+  right, so a pick can be confident and wrong". A wrong pick that an option's description covers gets 0.99; only the
+  descriptions fix it.
+- A threshold helps only because, in this sample, higher-confidence picks were right more often. Check it against
+  labeled messages, and rerun them (publish, delete the cache, `DOWNLOAD_CACHE = False`) after every description
+  change.
+- At 0.8, a person checks about one message in eight.
+- A risk check behind the Fallback output sees only held messages. To flag every risky message, put an Evaluate node
+  with the risk Noul before Pick a team and read `answers.risk.noul` on every path.
+- n8n ignores pinned data once the workflow is published.
+- "The node waits five seconds for the API to respond"; turn on **Retry On Fail** in its Settings so a request that
+  times out is sent again.
+- Next steps named on the page: a Gmail or IMAP trigger, with **State Format: JSON** to send the subject and body as
+  named fields; Route with a Score question (one output per level) and the **On Error** settings, in the node's README.
+
+### Reusable takeaway
+
+- Route with one Choice whose options are the destinations, hold low-confidence picks for a person, check held items
+  with a risk Noul that has a yes and a no threshold, and choose the threshold by replaying labeled messages through
+  the real workflow.
+
+---
+
+## API facts observed (these five cookbooks)
+
+### Web search answers, DSPy quickstart, question tuning
+
+- **Model**: all three pin `jev-1.14.0`: web search with the usual comment (`"jev-latest" runs the newest, live`), DSPy
+  with `# the model that produced this page's numbers; "jev-latest" needs a live run`, tuning with `# pinned:
+  "jev-latest" could switch to another model mid-loop`. Runs: DSPy and tuning 2026-11-13 (side questions 2026-12-07),
+  web search 2026-11-26. None uses `jev-1.16.0`.
+- **Install**: web search `pip install ipython 'cooksafe>=0.4.0,<0.5.0'` (no `typesafe-sdk` line, though it imports
+  `typesafe_sdk`); DSPy `pip install 'dspy==3.5.0' ipython 'cooksafe>=0.4.0,<0.5.0'`; tuning adds
+  `'dspy-side-questions==0.2.0' matplotlib`. `uv run <name>.py` installs the dependencies.
+- **Published code**: typesafe-public-examples at `pub-20261201-22cf86` (web search, under `cookbooks/`) and
+  `pub-20261203-033bf1` (both DSPy cookbooks, under `integrations/dspy/`).
+- **Keyless replay**: `DOWNLOAD_CACHE = True` and a `"cache-only"` placeholder key, as in Part 5. Web search also
+  replays saved search results; tuning needs `OPENAI_API_KEY` too for a live run and uses `JsonCache(CACHE,
+  indent=None)`.
+- **Client (web search)**: `TypeSafeClient(api_key=..., base_url=os.environ.get("TYPESAFE_ENDPOINT"), timeout=120.0)`;
+  `client.system_one(state=, questions=, model=)`; `response.answers.items()`, `answer.type == "noul"`, `.noul`,
+  `.probabilities`. Questions are SDK `Noul` with `NoulCriteria(true=, false=)` and `Choice` with a dict of criteria.
+- **DSPy 3.5.0**:
+    - `dspy.LM("typesafe:<model>")` reads `TYPESAFE_API_KEY`. Its engine is `dspy.lm15.TypeSafeLM(api_key=...)`:
+      `build_request(request, stream=False).body` is the JSON body (`state`, `questions`, `model`), and
+      `complete(request).provider_data["typesafe"]["answers"]` holds the API's `answers`. A custom engine sets
+      `supports_decision_requests = True`.
+    - Types: `from dspy.experimental import Choice, Noul, Score, ReAnchor`; `Choice[(value, description), ...]`,
+      `Score[level, ...]`.
+    - Request: `state` is always an object, `{instructions, input_fields, inputs}`, with `input_fields` a numbered
+      string ("1. `message` (str): …"). Each question is `{instructions, type, criteria}`, its `instructions` the
+      field's `desc` as a plain string. Score `criteria` is a list of strings, Choice a map, Noul `{true, false}`, each
+      side a string or a `{what, examples}` object passed through unchanged (`jev-api.md` §2's EntryType).
+    - Predictor: `predict.fields[name]` holds `instructions`, `criteria` and `threshold`; `get_criteria(name)` and
+      `set_criteria(name, criteria)`; `save(path)` and `load(path)` keep the threshold. "The threshold isn't an API
+      field", so code outside DSPy applies it to `noul`.
+    - `dspy.LM(..., num_retries=6)` retries rate-limited requests; `cache=False` turns DSPy's own disk cache off.
+    - GEPA rewrites only the signature instructions, which reach Jev as state.
+- **Confidence**: DSPy's Choice and Score `confidence` is Jev's; its Noul `confidence` is DSPy's own. The Score example
+  ((0.32, 0.68, 0) → 0.52) matches §6's formula.
+- **Concurrency**: tuning runs 8 threads, "more than about 16 in total hits the rate limit"; a live run is about 5,000
+  Jev requests.
+- **Statements as instructions**: web search's Nouls are propositions ("`results.r7` is a copy of `results.r3`"), as in
+  infinite cardinality (Part 5 §3).
+- **Playground**: `make_playground_link(state, questions)`, without `models=`, as in Part 5.
+
+### n8n: quickstart and support triage
+
+- **Node**: `@typesafe-ai/n8n-nodes-typesafe-ai`, version 0.10.0 "when this page was written", a community node built
+  by TypeSafe and verified by n8n. Needs n8n Cloud or self-hosted 2.40 or later, 3.x included, and an owner or admin
+  account. Credential: **TypeSafe AI API**, one **API Key** field; n8n checks the key when it is saved.
+- **Model**: both workflows set Model "By ID" `jev-1.14.0`; both ran 2026-10-30. The triage script's direct check also
+  pins `jev-1.14.0` (`"jev-latest" runs the newest, live`).
+- **Settings**: State Format Text or JSON; State an n8n expression; Questions Format "Using Fields Below" or "Using Raw
+  JSON", which takes a `questions` object in the API's shape. Parameter names in the workflow JSON include
+  `routeInstructions`, `routes.route[].name` and `.description`, `routeTrueMeans` and `routeFalseMeans`.
+- **Evaluate**: one request per item with every question; adds `answers` keyed by ID and `model`. Simplified answers:
+  Choice `{choice, confidence}`, Noul `{noul}`, Score `{score, confidence}`. With Simplify off, also `usage` and
+  `probabilities`.
+- **Route**: one question. A Choice gets one output per option, in order, plus a Fallback output under the Confidence
+  Threshold (default 0.5) when Confidence Handling is "Route to Separate Fallback Output". A Noul gets True and False
+  Probability Thresholds (default 0.5 each) and an Uncertain output between them. A Score gets one output per level
+  (README). With Simplify off, the added field (`route`) has the API answer's shape: `{type: "choice", choice,
+  confidence, probabilities}`, with `1` and `0` written as integers after `JSON.stringify`.
+- **Gating**: Route gates a Choice on `confidence`, and the page cites "routing by confidence", whose pattern page uses
+  a Score; TypeSafe's Confidence page gates on the chosen option's probability (`jev-api.md` §6). With 5 options,
+  confidence 0.8 is a top probability of 0.84 **(inferred, from §6's formula)**.
+- **Timeout and retries**: the node waits five seconds for the API; **Retry On Fail** in its settings resends. Neither
+  page gives the retry rules.
+- **Ids**: "The ID is not sent to Jev", as `jev-api.md` §2 says of every question id.
+- **Python (triage script)**: `pip install 'typesafe-sdk>=0.7.0' matplotlib ipython 'cooksafe>=0.4.0,<0.5.0'`;
+  `TypeSafeClient(api_key=...)` with no `timeout` or `base_url`; `Noul(instructions=, criteria={"true": ..., "false":
+  ...})`, a plain dict rather than `NoulCriteria`; `client.system_one(message, {"risk": question}, model=model)` with a
+  plain-string state. Published at `pub-20261213-6fca9e` (triage); `quickstart.json` at `pub-20261203-aea37a`.
+- **Nondeterminism**: both pages say "Jev's probabilities can shift by a few hundredths from one run to the next"; the
+  TV order read 0.95 in the workflow and 0.94 in the direct request.

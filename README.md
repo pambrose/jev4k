@@ -181,7 +181,7 @@ The question definitions themselves are `NoulQuestion`, `ChoiceQuestion`, `Score
 
 TypeSafe's experimental Box question type finds where something is in an image. jev4k supports it, and images in the
 state, instructions and criteria, behind the `@ExperimentalJevImages` opt-in; see [Images](#images). Box needs Jev 1.14
-(`jev-latest` or `jev-1.14.0`).
+or later, such as `jev-latest` or `jev-1.16.0`.
 
 ## Defining questions
 
@@ -431,7 +431,7 @@ calls for scripts, `main`, and tests.
 also carries the call's `requestId`. Any other `JevApi`, a fake say, gets the blocking calls from `api.blocking()`.
 
 Each call accepts `model = "..."` to override the default for that request. `jev-latest` points at the newest stable
-model. If you've tuned thresholds against a particular version, pin it by name, e.g. `jev-1.14.0`, because an alias can
+model. If you've tuned thresholds against a particular version, pin it by name, e.g. `jev-1.16.0`, because an alias can
 move to a new model.
 
 Close the client when done. `use { }` does this for you.
@@ -454,7 +454,9 @@ val result = jev.withOptions(interactive).ask(Triage, state = ticket)
 `evaluate` and `models` also take options directly. A setting left unset keeps the client's value.
 
 TypeSafe's long context is a header. `headers["TypeSafe-Danger-Zone-Long-Context"] = "true"` raises both context limits
-to 262k tokens, at the same price per token but slower and less accurate, so set it only on the calls that need it.
+to 262k tokens, on every current Jev version, at the same price per token. The header only raises the limits: a request
+that fits them behaves the same with or without it, and it's a longer request that is slower and may be less accurate,
+so set it on the calls that need the room.
 
 ### Configuration
 
@@ -476,6 +478,11 @@ printable ASCII with no spaces, and `headers` must have HTTP token names and ASC
 `Content-Type`, `Transfer-Encoding` and `Upgrade` can't be set, here or in `JevCallOptions`. A missing key fails on its
 own; otherwise the builder reports every problem at once in a `JevConfigException`, and neither its messages nor
 `JevConfig.toString()` print the key.
+
+To keep processing in the United States, set `baseUrl` (or `TYPESAFE_BASE_URL`) to TypeSafe's US-only endpoint,
+`https://api.us.typesafe.ai`, which costs 1.1× the usual rate. TypeSafe has announced that `api.typesafe.ai` will also
+process requests in the EU and APAC from mid-January 2027, not before January 16. See
+[Regional endpoints](https://jev4k.com/client/configuration/#regional-endpoints).
 
 ### Running with Ollaya
 

@@ -21,6 +21,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The build runs on Gradle 9.9.4 (from 9.9.3).
 - The documentation site builds with Zensical 0.1.6 (from 0.1.4), `zensical-ui` 0.0.45 (from 0.0.44),
   pymdown-extensions 14.0 (from 13.1.2) and PyYAML 6.0.5 (from 6.0.4).
+- The docs and examples follow Jev 1.16 (`jev-1.16.0`), which TypeSafe released on 2026-12-16 as its first
+  long-term-support ("LTSafe") model, available until at least 2028-12-16. The examples that show pinning a model, the
+  Java example and the live Box test pin `jev-1.16.0` (from `jev-1.14.0`, which TypeSafe expects to deprecate soon).
+  The Concepts page says `jev-latest` still points to `jev-1.14.0` and `jev-preview` to `jev-1.16.0`, and what LTSafe
+  promises. "Box needs Jev 1.14" now says "or later", in the `BoxQuestion` KDoc and the skill too, and the long-context
+  header is described as working on every current Jev version. jev4k's default model is still `jev-latest`.
+- The Configuration page has a Regional endpoints section, and the README a paragraph, on TypeSafe's US-only endpoint,
+  `https://api.us.typesafe.ai`, which `baseUrl` or `TYPESAFE_BASE_URL` selects at 1.1× the usual rate. TypeSafe has
+  announced that the default endpoint will also process requests in the EU and APAC from mid-January 2027.
+- The README's long-context paragraph says the header only raises the limits, and that it's a longer request that is
+  slower and may be less accurate, as the Making Calls page has since 0.5.0.
+- The cached TypeSafe docs notes in `jev-docs/` are refreshed to 2026-12-16: Jev 1.16, LTSafe, the aliases, the US-only
+  endpoint, and notes on the five cookbooks the site gained. `refresh.sh` strips the YAML front matter TypeSafe's pages
+  now start with. `docs/api-check-2026-12-16.md` records the check.
 
 ### Security
 

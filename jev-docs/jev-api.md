@@ -2,11 +2,13 @@
 
 Condensed from https://docs.typesafe.ai: fetched 2026-09-18, then updated 2026-10-15 for Jev 1.14, the request rules,
 compression, images and Box questions, with release facts from TypeSafe's Jev 1.14 announcement
-(https://typesafe.ai/blog/jev-1-14, 2026-10-14). Updated again 2026-12-07, when the API reference became pages
-generated from the OpenAPI spec, `jev-latest` had moved to `jev-1.14.0`, the minimum image side had risen to 280 px and
-the docs had moved from gating on `confidence` to gating on probability (`docs/api-check-2026-12-07.md`). The full
-page mirror is in `pages/`; paths below are relative to it. Lines marked **(inferred)** are my reading, not a
-statement in the docs.
+(https://typesafe.ai/blog/jev-1-14, 2026-10-14). Updated again 2026-12-07, when the API reference became pages generated
+from the OpenAPI spec, `jev-latest` had moved to `jev-1.14.0`, the minimum image side had risen to 280 px and the docs
+had moved from gating on `confidence` to gating on probability (`docs/api-check-2026-12-07.md`). Updated 2026-12-16 for
+Jev 1.16 (`jev-1.16.0`), the first long-term-support ("LTSafe") model, and the US-only endpoint, with release facts from
+TypeSafe's announcement (https://typesafe.ai/blog/jev-1-16, 2026-12-16; `docs/api-check-2026-12-16.md`). The full page
+mirror is in `pages/`; paths below are relative to it. Lines marked **(inferred)** are my reading, not a statement in
+the docs.
 
 ## 1. What Jev is
 
@@ -41,9 +43,17 @@ Official SDK environment variables (explicit option > env var > default; blank v
 `TYPESAFE_LOG_LEVEL`. Some cookbooks use `TYPESAFE_ENDPOINT` for the base URL; that is only a cookbook convention.
 Responses carry an `x-typesafe-request-id` header (on errors too); log it.
 
+Regional endpoints (`api/regional-endpoints.md`, new 2026-12-16): `https://api.typesafe.ai` picks a processing region
+per request from the caller's location and load, with no promise of the same region twice; `https://api.us.typesafe.ai`
+processes only in the US, at **1.1×** the model's rate. Path and body are the same; the SDKs reach it through
+`base_url`/`baseURL` or `TYPESAFE_BASE_URL`. The blog adds that `api.typesafe.ai` will start processing in the EU and
+APAC as well as the US in mid-January 2027, not before 2027-01-16, to give callers 30 days to switch. The OpenAPI spec
+still lists only `https://api.typesafe.ai` under `servers`.
+
 The HTTP reference is generated from the OpenAPI spec (https://api.typesafe.ai/openapi.json, `info.version` 0.2.0 on
-2026-12-07) and split into `api/system-one.md`, `api/list-models.md` and `api/errors.md` (request rules, compression
-and status codes). The single `api.md` page is gone. Where the spec and the prose pages disagree, this file says so.
+2026-12-07, and still on 2026-12-16) and split into `api/system-one.md`, `api/list-models.md` and `api/errors.md`
+(request rules, compression and status codes). The single `api.md` page is gone. Where the spec and the prose pages
+disagree, this file says so.
 
 ### Request
 
@@ -61,7 +71,7 @@ Question (discriminated by `type`):
 | `"noul"`   | EntryType, required | optional `{ "true": EntryType, "false": EntryType }` (each optional)                              |
 | `"choice"` | EntryType, required | required map `option → EntryType \| null`; **≤ 255 options**                                      |
 | `"score"`  | EntryType, required | required ordered array of level EntryTypes, low→high; **2–10 levels**; level number = array index |
-| `"box"`    | EntryType           | none. Experimental; needs an image and Jev 1.14. See "Images and Box" below                       |
+| `"box"`    | EntryType           | none. Experimental; needs an image and Jev 1.14+. See "Images and Box" below                       |
 
 **EntryType** = `string | object | array` (arbitrary JSON); a Choice option may also be `null`. The API reference now
 types every criteria value this way; in September it said `string` for Noul `true`/`false` and Score levels. Field
@@ -110,8 +120,9 @@ Both are labeled "Dreamer-ready": the request format, answers and limits can cha
 (`images.md`, `primitives/box.md`).
 
 - **Off by default.** Every request with an image or a Box question needs `TypeSafe-Danger-Zone-Images: true`, or it
-  gets a 400. Jev 1.13 and 1.14 accept images; Box needs Jev 1.14 (`jev-latest` or `jev-1.14.0`; in October, while
-  `jev-latest` was still 1.13, that meant `jev-preview`).
+  gets a 400. Jev 1.13, 1.14 and 1.16 accept images; Box needs "Jev 1.14 or later" (`jev-latest`, or a pinned
+  `jev-1.14.0` or `jev-1.16.0`; in October, while `jev-latest` was still 1.13, that meant `jev-preview`). TypeSafe says
+  1.16 handles images better; they stay a Danger Zone feature.
 - **`assets`** maps each reference string to an Asset: `{"type": "image", "format": "png" | "jpg" | "jpeg",
   "data_base64": "…"}`, or `{"type": "image", "part": "<multipart part name>"}`. `type` is optional; `part` wins if
   both are set. Base64 uses the standard alphabet with `=` padding, no whitespace and no `data:` prefix.
@@ -171,14 +182,16 @@ Both are labeled "Dreamer-ready": the request format, answers and limits can cha
   follow them.
 - `usage` counts may be `null` when the API didn't report them (JS 0.7.0 types; Python always had `int | None`).
 - Key order inside `probabilities`/`answers` is not the request order in the examples — don't rely on it.
-- `model`: the **versioned ID** that answered (examples now show `jev-1.14.0` for a `jev-latest` request). Treat it as a
+- `model`: the **versioned ID** that answered (examples show `jev-1.14.0` for a `jev-latest` request, and the Models
+  page `jev-1.16.0` as an example). Treat it as a
   string and log it.
 - The spec types Box `confidence` as required but nullable, and `usage` counts as required integers.
 
 ### Models endpoint
 
 `GET https://api.typesafe.ai/v1/models` (Bearer auth) → `{ "models": [ { "name", "description", "release_date" } ] }`.
-Currently lists aliases only; versioned IDs such as `jev-1.14.0` are accepted in `model` even if unlisted.
+Currently lists aliases only; versioned IDs such as `jev-1.16.0` and `jev-1.14.0` are accepted in `model` even if
+unlisted.
 
 ### Errors
 
@@ -213,34 +226,58 @@ Retry behavior both official SDKs share (details and error class trees in `sdks.
 
 ## 3. Models, limits, pricing
 
-|          | Jev 1.14 (`jev-1.14.0`)                                         | Jev 1.13 (`jev-1.13.0`) |
-|----------|-----------------------------------------------------------------|-------------------------|
-| Released | 2026-10-14                                                      | —                       |
-| Price    | $0.042 per million **input** tokens ($42/Btok); **output free** | same                    |
-| Context  | 64k per request, 32k per question (below)                       | same                    |
-| Input    | Text; images experimentally                                     | same                    |
-| Box      | yes                                                             | no                      |
+|          | Jev 1.16 (`jev-1.16.0`)                      | Jev 1.14 (`jev-1.14.0`) | Jev 1.13 (`jev-1.13.0`) |
+|----------|----------------------------------------------|-------------------------|-------------------------|
+| Released | 2026-12-16                                   | 2026-10-14              | —                       |
+| Support  | LTSafe: until at least 2028-12-16            | deprecation expected    | deprecation expected    |
+| Price    | $0.042/M **input** tokens; **output free**   | same                    | same                    |
+| Context  | 64k per request, 32k per question (below)    | same                    | same                    |
+| Input    | Text; images experimentally                  | same                    | same                    |
+| Box      | yes                                          | yes                     | no                      |
+
+- **Introductory price**: `jev-1.16.0` costs $0.021 per million input tokens until 2026-12-31 (UTC), then the standard
+  $0.042 from 2027-01-01 00:00 UTC. Output stays free.
+- **Regional price**: requests to `api.us.typesafe.ai` cost 1.1× the model's rate (§2).
 
 - **Context**: `per_request_context` (64k) covers the `state` plus all questions; `per_question_context` (32k) covers
-  the `state` plus any one question. The models table now says "Text, images" for both versions, and has a "Question
-  types" row that lists Box for 1.14 only.
-- **Long context**: `TypeSafe-Danger-Zone-Long-Context: true` on a request raises both limits to 262k, on 1.13 and
-  1.14, at the same price per token. As of December the page says the header only raises the limits: a request that
-  fits the default limits behaves the same with or without it, and it's a longer request that is slower and may be
-  less accurate.
+  the `state` plus any one question. The models table says "Text, images" for every version, and its "Question
+  types" row lists Box for 1.16 and 1.14.
+- **Long context**: `TypeSafe-Danger-Zone-Long-Context: true` on a request raises both limits to 262k, on 1.13, 1.14
+  and 1.16, at the same price per token. As of December the page says the header only raises the limits: a request
+  that fits the default limits behaves the same with or without it, and it's a longer request that is slower and may
+  be less accurate. "Jev 1.16 improves long-context handling"; the header stays a Danger Zone opt-in.
 - **Rate limits**: set per organization, in tokens per second and requests per second, and shown in the console
   (console.typesafe.ai/rate-limits). Over either → 429. The September figures (250,000 tokens/s, 1,200 requests/min)
   are gone. Cookbooks report ~8 concurrent requests on a shared key already hitting limits. Higher limits on custom and
   enterprise plans, now requested through a form (support.typesafe.ai/forms/rate-limit-increase-request) rather than
   sales@typesafe.ai.
 
-Aliases (2026-12-07): `jev-latest` → `jev-1.14.0` (latest stable; SDK default) · `jev-preview` → `jev-1.14.0` too
-(newest release, official or not). The Models page warns that `jev-preview` "currently points to the same model as
-`jev-latest`. There is no preview build available right now." On 2026-10-15 `jev-latest` was still `jev-1.13.0`.
-Aliases move on release; **pin the versioned ID if you tuned thresholds**.
+Aliases (2026-12-16): `jev-latest` → `jev-1.14.0` ("the latest stable release and the default in our client SDKs") ·
+`jev-preview` → `jev-1.16.0` ("the latest preview when available. Otherwise it tracks `jev-latest`"). Neither the page
+nor the blog says when `jev-latest` moves to 1.16. On 2026-12-07 both aliases were `jev-1.14.0`, and on 2026-10-15
+`jev-latest` was still `jev-1.13.0`. Aliases move on release; **pin the versioned ID if you tuned thresholds**. The
+Models page now has a "Pinning a model version" section that pins `jev-1.16.0` in each example, and suggests
+`TYPESAFE_DEFAULT_MODEL="jev-1.16.0"` to pin both SDKs' default.
 
-`changelog.md` (new in December) lists each Jev release's principal changes. Its only entry is Jev 1.14, so no release
-has followed it.
+**Long-term support** (`models.md#long-term-support`): Jev 1.16 is the first **LTSafe** model, guaranteed for 24
+months from its 2026-12-16 launch, through at least 2028-12-16. TypeSafe will give at least **12 months' notice**
+before retiring it or any later LTSafe model. Only "a subset of future model releases" will be LTSafe (blog).
+
+`changelog.md` lists each Jev release's principal changes: Jev 1.14 (2026-10-14) and Jev 1.16 (2026-12-16). For 1.16:
+better images and long context (both still behind their Danger Zone headers); "answers and probabilities can shift
+between model versions", so evaluate `jev-1.16.0` on your own data before moving thresholds tuned on 1.13 or 1.14; and
+"Jev 1.14 and Jev 1.13 remain available and are not being deprecated with this release".
+
+From the Jev 1.16 announcement (blog, 2026-12-16):
+
+- TypeSafe expects 1.16 "to be a strict improvement for almost all use cases".
+- **"We expect to give deprecation notices for both 1.13 and 1.14 in the next month"**, so by about mid-January 2027.
+  With the notice periods the 1.14 announcement promised (below), 1.14 could be retired 30 days after its notice.
+- There is no public 1.15: it was kept internal so as not to split the serving fleet further.
+- `jev-1.16.0` is 50% off through 2026-12-31.
+- Account-level, not API: organizations can have up to 100 workspaces, each with its own rate and spend limits, plus an
+  organization-wide spend limit; HIPAA (with BAAs on enterprise plans) and SSO.
+- Regions beyond the US are coming in January for lower latency, with region locks, starting with US-only (§2).
 
 From the Jev 1.14 announcement (blog, 2026-10-14):
 
@@ -249,7 +286,7 @@ From the Jev 1.14 announcement (blog, 2026-10-14):
 - **Deprecation notice**: 60 days before `jev-1.13.0` is formally deprecated, 30 days for `jev-1.14.0`. A deprecation
   policy is promised but not yet published.
 - 1.14 is "small, subtle improvements to everything", with the largest gain expected in multilingual support.
-- `jev-1.13.0` "was multimodal all along": images work on it too. Box is 1.14-only.
+- `jev-1.13.0` "was multimodal all along": images work on it too. Box needs 1.14 or later.
 - The "danger zone" headers mark features TypeSafe says are here to stay but still too jagged to vouch for in
   production.
 - A new opt-in lets TypeSafe use your queries to find model jaggedness (still no training on them). Neither the post

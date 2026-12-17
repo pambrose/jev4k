@@ -38,6 +38,28 @@ blank after trimming counts as unset.
 A missing API key throws a `JevConfigException` that names `TYPESAFE_API_KEY`, on its own; the other settings are
 checked, and reported together, once there is a key. `JevConfig.toString()` redacts the key, so it's safe to log.
 
+## Regional endpoints
+
+TypeSafe serves the same API from two base URLs. The default picks a processing region for each request, based on
+where the request comes from and on load, and doesn't promise the same region twice. The US endpoint processes every
+request in the United States, at 1.1 times the model's usual rate:
+
+| Base URL                     | Processing region  | Price |
+|------------------------------|--------------------|-------|
+| `https://api.typesafe.ai`    | Automatic          | 1×    |
+| `https://api.us.typesafe.ai` | United States only | 1.1×  |
+
+To use the US endpoint, set `baseUrl` or `TYPESAFE_BASE_URL` to it. Nothing else about the requests changes:
+
+```bash
+--8<-- "ClientConfig.txt:us-endpoint"
+```
+
+As of December 2026 the default endpoint processes requests in the US. TypeSafe has announced that, from mid-January
+2027 and not before January 16, it will also process them in the EU and Asia-Pacific. If your requests must stay in the
+United States, switch to the US endpoint before then. TypeSafe's
+[Regional endpoints](https://docs.typesafe.ai/api/regional-endpoints) page has the details.
+
 ## Running with Ollaya
 
 jev4k works with [Ollaya](https://ollaya.dev), which serves the same API from your own machine. Ollaya runs
