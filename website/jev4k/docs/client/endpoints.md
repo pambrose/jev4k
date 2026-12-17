@@ -28,7 +28,7 @@ section below gives them for its endpoint:
   so a base URL that already ends in `/v1/systemone` sends every request to `…/v1/systemone/v1/systemone`. A path
   prefix, such as Celeris's `/celeris-1-decision`, is kept.
 - **API key.** The key the endpoint issues, sent as `Authorization: Bearer <key>`. jev4k won't build a client without
-  a key, so for a server that takes none, set a placeholder: the blocks below use `none`, which such a server ignores.
+  a key, so for a server that takes none, set a placeholder, such as `none`, which such a server ignores.
   An endpoint that wants another `Authorization` gets it from a `headers["Authorization"]` entry, on the client or
   [per call](calls.md#per-call-options), which replaces the built-in one.
 - **Model.** jev4k sends `jev-latest` unless it's told otherwise, and many other endpoints don't serve that name, so set
@@ -153,11 +153,11 @@ Source: [POST /inference/v1/systemone](https://docs.fireworks.ai/api-reference/p
 
 ## JevStyle API
 
-The hosted JevStyle API is free, with shared capacity and no fixed per-account quota: when it's busy it answers 429
-with a `Retry-After` header, which jev4k's retries wait out. It serves two text-only models, `rwkv7-decision-2.9b` (the
-default, reading up to 16,000 model tokens) and `jev-style-2b-decision-v4` (8,192 tokens); any other model name gets
-the default. Keys come from its console after you create an account at [jevstyle.com](https://jevstyle.com/api/). The
-same models run locally as [JevStyle](#jevstyle).
+The hosted JevStyle API is free, with shared capacity and no fixed per-account quota: when it's busy it answers 429 with
+a `Retry-After` header, which jev4k follows on its two default retries when it asks for 60 seconds or less. It serves
+two text-only models, `rwkv7-decision-2.9b` (the default, reading up to 16,000 model tokens) and
+`jev-style-2b-decision-v4` (8,192 tokens); any other model name gets the default. Keys come from its console after you
+create an account at [jevstyle.com](https://jevstyle.com/api/). The same models run locally as [JevStyle](#jevstyle).
 
 ```bash
 --8<-- "ClientConfig.txt:endpoint-jev-style-api"
@@ -287,10 +287,10 @@ Source: [local-jev](https://github.com/amithgc/local-jev).
 ## Ollama
 
 Ollama 0.35.0 and later answer Choice, Noul and Score questions on `/v1/systemone` with a decision model from its
-library, such as `nimble`, `clef-flash`, `laya`, `kev` or `pplx-decider`. The local server needs no key, and an unknown
-model name gets a 404, so set the model and pull it first (`ollama pull nimble`). Choice questions take 2 to 26
-options, there are no Box questions, and images go in a JSON `images` field rather than in TypeSafe's form.
-[Ollama Cloud](#ollama-cloud) serves Clef on the same route.
+library, such as `nimble`, `laya`, `kev` or `pplx-decider`, and 0.35.1 and later with `clef` and `clef-flash`, which
+also read images. The local server needs no key, and an unknown model name gets a 404, so set the model and pull it
+first (`ollama pull nimble`). Choice questions take 2 to 26 options, there are no Box questions, and images go in a JSON
+`images` field rather than in TypeSafe's form. [Ollama Cloud](#ollama-cloud) serves Clef on the same route.
 
 ```bash
 --8<-- "ClientConfig.txt:endpoint-ollama"
@@ -390,8 +390,8 @@ Source:
 
 sys1, by Alvaro Bartolome, is a Rust inference server for open System One models "with a TypeSafe AI compatible API".
 It serves Convai's Laya models and Cloudflare's Clef and Clef-flash, and the model is the `--model-id` it was started
-with, such as `convaiinnovations/laya`. Install it with `cargo install sys1 --features cpu` (or `metal` or `cuda`),
-then run `sys1 --model-id convaiinnovations/laya --dtype auto`.
+with, such as `convaiinnovations/laya`. Install it with `cargo install sys1 --features cpu` (or, for a GPU,
+`--no-default-features --features metal` or `cuda`), then run `sys1 --model-id convaiinnovations/laya --dtype auto`.
 
 ```bash
 --8<-- "ClientConfig.txt:endpoint-sys1"
@@ -441,9 +441,10 @@ changing the endpoint and model." Workers AI serves Clef at
 `https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/@cf/cloudflare/clef-2`, though, and wraps the
 answer in a `{"result": …}` envelope. These routes reach the Clef models on `/v1/systemone`:
 
-- [Ollama Cloud](#ollama-cloud) serves `clef`, and a local [Ollama](#ollama) serves `clef-flash`.
+- A local [Ollama](#ollama) 0.35.1 or later serves `clef` and `clef-flash`, and [Ollama Cloud](#ollama-cloud) serves
+  `clef`.
 - Cloudflare publishes the open weights on Hugging Face under the Apache 2.0 license (`Cloudflare/clef-2`,
-  `Cloudflare/clef`, `Cloudflare/clef-flash` and `Cloudflare/clef-omni`). [Ollaya](#ollaya) serves them as `clef`,
+  `Cloudflare/clef`, `Cloudflare/clef-flash` and `Cloudflare/clef-omni`). [Ollaya](#ollaya) serves Clef-Flash as `clef`,
   [OpenJev](#openjev) as `clef-1.0` and `clef-flash-1.0`, and [sys1](#sys1) as `Cloudflare/clef` and
   `Cloudflare/clef-flash`. [SGLang](#sglang) 0.5.22 and later serve Clef and Clef-Flash.
 - [LiteLLM](#litellm) calls Workers AI for `cloudflare/clef`, `cloudflare/clef-flash` and `cloudflare/clef-omni`, and

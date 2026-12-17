@@ -486,14 +486,14 @@ process requests in the EU and APAC from mid-January 2027, not before January 16
 
 ### Running with Ollaya
 
-jev4k works with [Ollaya](https://ollaya.dev), which serves the same API from your own machine. Ollaya runs Laya, a
-different model from Jev, so answers can differ from TypeSafe's. No code changes are needed; point the client at it
-with three environment variables:
+[Ollaya](https://ollaya.dev) serves the same API from your own machine, and says its `/v1/*` API is "wire-identical
+to TypeSafe's". It runs open decision models from many authors rather than Jev, so answers can differ from TypeSafe's.
+No code changes are needed; point the client at it with three environment variables:
 
 ```bash
-TYPESAFE_API_KEY=demo
-TYPESAFE_BASE_URL=http://localhost:11435
-TYPESAFE_DEFAULT_MODEL=laya
+export TYPESAFE_API_KEY=demo
+export TYPESAFE_BASE_URL=http://localhost:11435
+export TYPESAFE_DEFAULT_MODEL=laya
 ```
 
 For an Ollaya server on another host, such as `http://ollaya:11435` in Docker, also set `allowInsecureHttp = true`.

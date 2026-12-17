@@ -213,6 +213,7 @@ The documentation describes the latest release. When the project names an older 
 - [Reading Results](https://jev4k.com/results/reading/),
   [Confidence & Thresholds](https://jev4k.com/results/confidence/).
 - [Configuration](https://jev4k.com/client/configuration/), [Making Calls](https://jev4k.com/client/calls/),
-  [Retries & Errors](https://jev4k.com/client/errors/).
+  [Retries & Errors](https://jev4k.com/client/errors/), and
+  [Compatible Endpoints](https://jev4k.com/client/endpoints/) for servers other than TypeSafe's.
 - [Patterns](https://jev4k.com/patterns/): routing, extraction, verification, classification and more.
 - [KDocs](https://jev4k.com/kdocs/): every public type and function.

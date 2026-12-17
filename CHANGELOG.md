@@ -18,7 +18,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   snippets: a `compatible-endpoint` builder example, an environment block per endpoint in `ClientConfig.txt`, and a
   builder for Nace Drex, which needs an `X-Nace-Legend: object` header for jev4k to read its Score answers.
 - The Configuration page's "Running with Ollaya" section moved to the new page, and Configuration links to it, as do
-  the Installation page's iOS note, the README and `llms.txt`.
+  the Installation page's iOS note, the README, `llms.txt` and the jev4k skill. The README's Ollaya section says what
+  Ollaya says of itself rather than that jev4k works with it, and its block exports the three variables.
 
 ### Changed
 
