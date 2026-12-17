@@ -12,7 +12,8 @@ and a hotfix (see [Hotfixes](#hotfixes)). `AGENTS.md`'s Branches section has the
 
 ## Current state
 
-Verified 2026-09-20; the release rows on 2026-12-08, and the branch rows on 2026-12-06.
+Verified 2026-09-20; the release rows on 2026-12-08, the branch rows on 2026-12-06, and the review, tag and deploy
+rows on 2026-12-16.
 
 | Item                                  | State                                                       |
 |---------------------------------------|-------------------------------------------------------------|
@@ -24,9 +25,11 @@ Verified 2026-09-20; the release rows on 2026-12-08, and the branch rows on 2026
 | `master` on the remote                | ✅ pushed, with `ci.yml` green on it                        |
 | `develop` on the remote               | ✅ created from `master` (`e2a5486`); pull requests go here |
 | Published site                        | ✅ live at <https://jev4k.com/>, KDocs included             |
-| Site deploys                          | on a published GitHub release, or a manual `docs.yml` run   |
+| Site deploys                          | on a release or a manual `docs.yml` run, once approved      |
 | Required checks on `master`           | `ci-ok`, `docs`, GitGuardian and `base-branch`              |
 | Required checks on `develop`          | `ci-ok`, `docs` and GitGuardian                             |
+| Required reviews                      | 1 on `develop` and `master`; admins merge with `--admin`    |
+| Tag ruleset                           | "Protect tags": only admins create, move or delete tags     |
 | Git tags                              | ✅ `0.1.0` through `0.4.2` (`c22e5af`), all released        |
 | `com.pambrose:jev4k` on Maven Central | ✅ 0.1.0 published, signed, and resolvable                  |
 | `com.pambrose.jev4k:jev4k` on Central | ✅ 0.4.2 published, signed, and resolvable                  |
@@ -66,6 +69,11 @@ Verified 2026-09-20; the release rows on 2026-12-08, and the branch rows on 2026
       one that had reported it, so no other app can satisfy it.
     - [x] Left `master` the default branch, so visitors see the last release.
     - [x] Retargeted Dependabot's open pull request (#30), opened against `master` before the change, to `develop`.
+10. [x] **Lock down merges, tags and deploys (2026-12-16),** after a review of what a stolen write token could reach:
+    - [x] Required one approving review on `develop` and `master`. Admins still bypass it, so the owner merges with
+      `gh pr merge --admin`, and `make release-promote` still pushes to `master`.
+    - [x] Named the owner as a required reviewer on the `github-pages` environment, so every deploy waits for approval.
+    - [x] Added the "Protect tags" ruleset: only the admin role can create, update or delete a tag.
 
 ## Every release
 
@@ -89,6 +97,10 @@ From an up-to-date `develop` checkout (`git switch develop && git pull`).
   git fetch origin && git merge-base --is-ancestor origin/master origin/develop && echo ok
   ```
 
+- [ ] Read everything merged since the last release before anything builds it:
+  `git diff <previous-tag>..origin/develop`, or from the last commit you reviewed. Build scripts, the `Makefile` and
+  test sources all run on this Mac, beside the signing key and Central's credentials, so start with `*.gradle.kts`,
+  `gradle/`, the `Makefile` and `src/*Test/`.
 - [ ] `make tests` on a Mac — kotlinter, detekt, the ABI check, and the suite on the JVM, Node.js (js and wasmJs),
   macOS and the iOS simulator (and the tvOS and watchOS simulators where a device is installed), forced to re-run.
   The Windows tests run in CI (step 4).
@@ -134,9 +146,9 @@ The release is published after the merge, from the squash commit on `develop`, s
 from exactly the commit the tag names. Merging into `develop` changes nothing visitors see: the README GitHub shows is
 `master`'s, which moves to the release only in step 7, once Central serves it.
 
-- [ ] Squash-merge the release PR, then update `develop` locally (`git switch develop && git pull`) and delete the
-  release branch. Branch protection only merges a PR that is up to date with `develop`, so the squash commit's tree is
-  the one the checks passed on.
+- [ ] Squash-merge the release PR with `gh pr merge <number> --squash --admin`, since nobody else can approve it, then
+  update `develop` locally (`git switch develop && git pull`) and delete the release branch. Branch protection only
+  merges a PR that is up to date with `develop`, so the squash commit's tree is the one the checks passed on.
 - [ ] Note the squash commit's hash (`git rev-parse HEAD`). Step 6 publishes that commit, and step 7 tags it and
   fast-forwards `master` to it, even if something else lands on `develop` in between.
 
@@ -199,7 +211,8 @@ Then:
   ```
 
   The javadoc jars published in step 6 link their sources to `tree/<version>`, so those links work once this tag
-  exists, and open the lines that were published, since the tag is the commit they were built from.
+  exists, and open the lines that were published, since the tag is the commit they were built from. The "Protect
+  tags" ruleset lets only admins push a tag, so the owner's push goes through.
 
 - [ ] `make release-promote` — fast-forwards `master` to the tagged commit, so GitHub shows visitors the release
   Central now serves. It pushes the tag's commit, whatever is checked out, and never forces: it refuses a tag origin
@@ -219,8 +232,10 @@ Then:
 - [ ] If the release breaks anything, the notes open with a `> [!WARNING]` callout saying what breaks and what
   doesn't, and it is the first thing on the release page (GitHub renders it as a Warning box). 0.2.0's is the
   move to the `com.pambrose.jev4k` group. Check the page after publishing: `gh release view <version> --web`.
-- [ ] Publishing the release starts `docs.yml`, which deploys jev4k.com from the tag. Watch it finish:
-  `gh run list --workflow docs.yml --limit 1`, then `gh run watch <run-id>`.
+- [ ] Publishing the release starts `docs.yml`, which deploys jev4k.com from the tag. Its `deploy` job waits for your
+  approval in the `github-pages` environment: open the run, click **Review deployments**, tick `github-pages` and
+  choose **Approve and deploy**. Then watch it finish: `gh run list --workflow docs.yml --limit 1`, then
+  `gh run watch <run-id>`.
 
 ### 8. After
 
@@ -243,8 +258,9 @@ Then:
 A fix the last release can't wait for goes to `master`, since `develop` holds work the release doesn't have:
 
 1. Branch from `master` with a `hotfix/` name (`git switch -c hotfix/<name> origin/master`), the only branches the
-   `Base Branch` check lets into `master`, and open its pull request with `gh pr create --base master`. For a docs
-   fix, that's the whole change: once it's merged, `gh workflow run docs.yml`, which runs on `master`, deploys it.
+   `Base Branch` check lets into `master`, and open its pull request with `gh pr create --base master`. Merge it with
+   `gh pr merge <number> --squash --admin`. For a docs fix, that's the whole change: `gh workflow run docs.yml`, which
+   runs on `master`, then deploys it once you approve the deployment.
 2. For a patch release, make steps 1-3 on the hotfix branch too, and once it's merged, follow steps 5-8 from an
    up-to-date `master` checkout in place of `develop`. `make release-promote` then has nothing to push.
 3. Merge `master` into `develop`, through a branch of `develop`:
@@ -258,9 +274,9 @@ A fix the last release can't wait for goes to `master`, since `develop` holds wo
    ```
 
    Where the changelogs conflict, keep `develop`'s `Unreleased` section above the hotfix's. Once the pull request's
-   checks pass, merge it with a merge commit, never a squash: `gh pr merge <number> --merge`. `develop` then holds
-   everything `master` does, so the next release fast-forwards `master` again; `make publish-maven-central` refuses one
-   that couldn't.
+   checks pass, merge it with a merge commit, never a squash: `gh pr merge <number> --merge --admin`. `develop` then
+   holds everything `master` does, so the next release fast-forwards `master` again; `make publish-maven-central`
+   refuses one that couldn't.
 
    Don't open the pull request from `master` itself. `develop`'s branch protection refuses a branch that lacks any of
    its commits, as `master` does, and GitHub's **Update branch** button would merge `develop` into `master`.

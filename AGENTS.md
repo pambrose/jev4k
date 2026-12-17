@@ -33,16 +33,20 @@ of `docs/release-checklist.md`), so never squash, merge or rebase `develop` into
 apart. `make publish-maven-central` refuses a commit `master` couldn't fast-forward to (`_check-promotable`). The
 `Base Branch` workflow fails a pull request into `master` from any branch but a `hotfix/` one, and `master`'s branch
 protection requires its `base-branch` check. Both branches' protection requires `ci-ok`, `docs` and GitGuardian,
-strictly, so a pull request goes behind when its base moves.
+strictly, so a pull request goes behind when its base moves, and one approving review. The maintainer can't approve
+their own pull requests and only an admin can skip the review, so merge each one, Dependabot's included, with
+`gh pr merge <number> --squash --admin` (`--merge --admin` for a merge of `master`, below); a plain `gh pr merge` is
+refused. A token with write access but no admin rights therefore can't merge unreviewed code. A tag ruleset likewise
+lets only admins create, move or delete a tag.
 
 Dependabot's version updates go to `develop` (`target-branch`), but its security updates always open against `master`,
 whatever the config says: retarget each with `gh pr edit <number> --base develop`. A fix the last release can't wait
 for goes to `master` from a `hotfix/` branch (the checklist's Hotfixes): released from there as a patch, or, for a docs
 fix, deployed with `gh workflow run docs.yml` alone, which runs on `master`. Then `master` is merged into `develop`, so
 `develop` again holds everything `master` does and the next release can fast-forward it: merge `origin/master` into a
-branch of `develop`, and merge that branch's pull request with a merge commit (`gh pr merge --merge`), never a squash.
-Never open that pull request from `master` itself: it's behind `develop`, so it can't merge, and updating its branch
-would merge `develop` into `master`.
+branch of `develop`, and merge that branch's pull request with a merge commit (`gh pr merge --merge --admin`), never a
+squash. Never open that pull request from `master` itself: it's behind `develop`, so it can't merge, and updating its
+branch would merge `develop` into `master`.
 
 ## Architecture
 
@@ -266,8 +270,9 @@ without them keep compiling.
   as a required check. It deploys to GitHub Pages only when a release is published, or on manual dispatch, so
   jev4k.com never shows a version that isn't on Maven Central yet; a separate deploy job can be re-run on its own. A
   release runs on its tag, so the `github-pages` environment allows tags matching `[0-9]*.[0-9]*.[0-9]*` as well as
-  `master`, but not `develop`, so a manual run from there can't deploy unreleased pages. The pages' edit links
-  (`edit_uri`) open `develop`, where pull requests go.
+  `master`, but not `develop`, so a manual run from there can't deploy unreleased pages. The environment also names
+  the maintainer as a required reviewer, so every deploy job waits until they approve it (**Review deployments** on the
+  run's page). The pages' edit links (`edit_uri`) open `develop`, where pull requests go.
   `zensical.toml` sets `site_url`, `repo_url` and `edit_uri`, and Dokka's `homepageLink` points at
   `github.com/pambrose/jev4k`; its source links open the ref in `jev4k.sourceRef` (see Build). The repository's Pages
   source must be set to "GitHub Actions".
