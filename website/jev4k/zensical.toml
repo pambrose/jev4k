@@ -44,6 +44,7 @@ nav = [
     { "Getting Started" = [
         { "Installation" = "getting-started/installation.md" },
         { "Quick Start" = "getting-started/quick-start.md" },
+        { "Compatibility" = "getting-started/compatibility.md" },
         { "Using a Coding Agent" = "getting-started/coding-agents.md" },
     ] },
     { "Questions" = [
@@ -66,7 +67,6 @@ nav = [
     ] },
     { "Client" = [
         { "Configuration" = "client/configuration.md" },
-        { "Compatible Endpoints" = "client/endpoints.md" },
         { "Making Calls" = "client/calls.md" },
         { "Retries & Errors" = "client/errors.md" },
     ] },
@@ -108,7 +108,6 @@ features = [
     "content.tabs.link",
     "content.tooltips",
     "navigation.footer",
-    "navigation.indexes",
     "navigation.instant",
     "navigation.instant.prefetch",
     "navigation.instant.progress",

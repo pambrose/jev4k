@@ -10,7 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- A Compatible Endpoints page (Client → Compatible Endpoints) lists the hosted APIs, self-hosted servers and gateways
+- A Compatibility page (Getting Started → Compatibility) lists the hosted APIs, self-hosted servers and gateways
   whose makers say they serve TypeSafe's System One API, as of December 2026: 24 of them, each with the base URL, API
   key and model that point jev4k at it, what its maker says differs from Jev, and a link to the maker's own docs. The
   page says jev4k hasn't tested any of them. Cloudflare's Clef models, which Workers AI serves at a path `baseUrl`
@@ -23,6 +23,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Every section of the documentation site's navigation now has a plain group title. The site no longer turns on
+  `navigation.indexes`, which made the Overview, Questions and Patterns titles links to their first pages, drawn with
+  those pages' icons, and left Home, Choosing a Type and the Patterns overview out of the nav. They're listed again,
+  at the same URLs.
 - The build no longer uses the author's convention plugins (`com.pambrose.kotlinter`, `com.pambrose.envvar`). It
   applies kotlinter directly, at 6.0.0 (from 5.7.0, which the plugins' 1.1.10 applied), with the same checkstyle and
   plain reporters, and loads `.env` into the `Test` and `JavaExec` tasks itself, parsing it as the plugin did.
