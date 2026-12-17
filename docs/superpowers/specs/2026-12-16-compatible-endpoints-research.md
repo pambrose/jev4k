@@ -21,7 +21,7 @@ API, but at a path `baseUrl` can't reach), `excluded: <reason>`.
 - claim: "Ollaya's /v1/* API is wire-identical to TypeSafe's, as defined by the wire schema and error handling of
   typesafe-sdk 0.7.1" (compatibility page); "a self-hosted, Jev-compatible API (TypeSafe's `/v1/systemone` wire
   format)" (README)
-- base_url: `http://localhost:11435` — "export TYPESAFE_BASE_URL=http://localhost:11435"
+- base_url: `http://localhost:11435` — "export TYPESAFE_BASE_URL=`http://localhost:11435`"
 - auth: none by default — "Ollaya accepts any key, unless the server sets OLLAYA_API_KEY; then the SDK's key must match
   it."
 - key_source: none needed (`OLLAYA_API_KEY` on the server, if set)
@@ -42,7 +42,7 @@ API, but at a path `baseUrl` can't reach), `excluded: <reason>`.
 - maker: razorback16
 - sources: <https://github.com/razorback16/openjev>, its `docs/settings.md`
 - claim: "It speaks TypeSafe's Jev wire API (`/v1/systemone`), so the Jev SDKs work with it unchanged"
-- base_url: `http://127.0.0.1:8080` — "export TYPESAFE_BASE_URL=https://api.codiv.ai   # or http://127.0.0.1:8080 for
+- base_url: `http://127.0.0.1:8080` — "export TYPESAFE_BASE_URL=`https://api.codiv.ai`   # or `http://127.0.0.1:8080` for
   your own server"; "The `gateway` container always runs and holds `127.0.0.1:8080`."
 - auth: none unless set — `OPENJEV_API_KEY`: "require `Authorization: Bearer <key>`" (settings.md, default unset)
 - key_source: your own `OPENJEV_API_KEY`, if set
@@ -64,7 +64,7 @@ API, but at a path `baseUrl` can't reach), `excluded: <reason>`.
 - sources: <https://codiv.ai>, <https://codiv.ai/docs/guides/jev-compatibility>, <https://github.com/razorback16/openjev>
 - claim: "Codiv implements the same wire API as TypeSafe's Jev, so code written for Jev runs against OpenJev with a new
   base URL and key."
-- base_url: `https://api.codiv.ai` — "export TYPESAFE_BASE_URL=\"https://api.codiv.ai\""
+- base_url: `https://api.codiv.ai` — "export TYPESAFE_BASE_URL=\"`https://api.codiv.ai`\""
 - auth: Bearer key — "export TYPESAFE_API_KEY=\"sk-codiv-...\""
 - key_source: <https://codiv.ai/signup> ("Get a free API key")
 - models: "pplx-decider-v1.3 (the default, also called openjev-latest) and diffusiongemma-26b, with jev-latest and
@@ -104,8 +104,8 @@ API, but at a path `baseUrl` can't reach), `excluded: <reason>`.
 - sources: <https://github.com/yijunyu/jev-rs>, its `src/server.rs`
 - claim: "Wire-compatible with TypeSafe's Jev `POST /v1/systemone`"; "`jev serve` speaks the same wire format as
   `api.typesafe.ai`"
-- base_url: `http://127.0.0.1:8090` — "jev --backend http://127.0.0.1:8089 serve --bind 127.0.0.1:8090"; "export
-  TYPESAFE_BASE_URL=http://127.0.0.1:8090 TYPESAFE_API_KEY=local"
+- base_url: `http://127.0.0.1:8090` — "jev --backend `http://127.0.0.1:8089` serve --bind 127.0.0.1:8090"; "export
+  TYPESAFE_BASE_URL=`http://127.0.0.1:8090` TYPESAFE_API_KEY=local"
 - auth: none unless set — "`--api-keys` for bearer auth"
 - key_source: your own `--api-keys`, if set
 - models: `jev-latest`, an alias of the backend's model — `/v1/models` lists `{"id": "jev-latest", ...,
@@ -164,9 +164,9 @@ API, but at a path `baseUrl` can't reach), `excluded: <reason>`.
 - maker: Chaoliang Yan (jevstyle.com)
 - sources: <https://jevstyle.com/api/>, <https://github.com/lawrence3699/jev-style#hosted-api>
 - claim: "Free hosted API for RWKV7-Decision-2.9B, the default, and Jev-Style Decision 2B v4: send a state and typed
-  questions, get a probability for every option in one request."; "Call POST https://api.jevstyle.com/v1/systemone
+  questions, get a probability for every option in one request."; "Call POST `https://api.jevstyle.com/v1/systemone`
   with Authorization: Bearer …."
-- base_url: `https://api.jevstyle.com` — "Inference: https://api.jevstyle.com/v1/systemone"
+- base_url: `https://api.jevstyle.com` — "Inference: `https://api.jevstyle.com/v1/systemone`"
 - auth: Bearer key (`jev_...`)
 - key_source: <https://jevstyle.com/api/> — "Create an account (email or Google)"; "Open Console → Create API key (up to
   3 per account; shown once)."
@@ -187,7 +187,7 @@ API, but at a path `baseUrl` can't reach), `excluded: <reason>`.
 - sources: <https://github.com/deepanwadhwa/OpenDecision>, <https://deepanwadhwa.github.io/OpenDecision/quickstart/>
 - claim: "`POST /v1/systemone` accepts the core TypeSafe request shape. A local OpenDecision server can be used as the
   `base_url` for compatible clients."
-- base_url: `http://127.0.0.1:8000` — "curl http://127.0.0.1:8000/v1/systemone"
+- base_url: `http://127.0.0.1:8000` — "curl `http://127.0.0.1:8000/v1/systemone`"
 - auth: none documented
 - key_source: n/a
 - models: "The default model is MoritzLaurer/ModernBERT-large-zeroshot-v2.0."; "The optional model field in a
@@ -225,7 +225,7 @@ API, but at a path `baseUrl` can't reach), `excluded: <reason>`.
 - sources: <https://github.com/alvarobartt/sys1> (found from <https://www.dsebastien.net/sys1/>, which isn't cited)
 - claim: "Blazing fast structured decisions for System One open-models self-hosted with a TypeSafe AI compatible API";
   "just query your Jev-compatible API at `/v1/systemone` (or `/v1/decide`)"
-- base_url: `http://localhost:3000` — "curl http://localhost:3000/v1/systemone"
+- base_url: `http://localhost:3000` — "curl `http://localhost:3000/v1/systemone`"
 - auth: none documented — the SDK example passes `api_key="-"`
 - key_source: n/a
 - models: the `--model-id` it was started with: `convaiinnovations/laya`, `convaiinnovations/laya-multilingual`,
@@ -246,7 +246,7 @@ API, but at a path `baseUrl` can't reach), `excluded: <reason>`.
 - sources: <https://github.com/amithgc/local-jev>
 - claim: "Local, offline after the first model download, and wire-compatible with Jev's `/v1/systemone` (checked with
   the unmodified official `typesafe-sdk`)."
-- base_url: `http://127.0.0.1:8765` — "export TYPESAFE_BASE_URL=http://127.0.0.1:8765"
+- base_url: `http://127.0.0.1:8765` — "export TYPESAFE_BASE_URL=`http://127.0.0.1:8765`"
 - auth: none unless set — "Start the server with `LOCAL_JEV_API_KEY=<secret>` in its environment and every `/v1/*`
   request must send `Authorization: Bearer <secret>`"; "the SDK requires a value; local-jev ignores it unless
   LOCAL_JEV_API_KEY is set"
@@ -322,7 +322,7 @@ API, but at a path `baseUrl` can't reach), `excluded: <reason>`.
 - claim: "celeris-1.1-decision is served at POST /v1/systemone and accepts the System One request and response schema.
   An existing System One client runs against it by changing the base URL, API key and model name."
 - base_url: `https://inference.celeris.ai/celeris-1-decision` — "export
-  TYPESAFE_BASE_URL=https://inference.celeris.ai/celeris-1-decision"
+  TYPESAFE_BASE_URL=`https://inference.celeris.ai/celeris-1-decision`"
 - auth: Bearer key — "export TYPESAFE_API_KEY=$CELERIS_API_KEY"
 - key_source: <https://console.celeris.ai/>
 - models: "export TYPESAFE_DEFAULT_MODEL=celeris-1.1-decision"
@@ -343,8 +343,8 @@ API, but at a path `baseUrl` can't reach), `excluded: <reason>`.
 - claim: "POST /v1/systemone ... System One: state plus a map of noul, choice, score and box questions ... You already
   have TypeSafe Jev request bodies"; "LiteLLM translates between the two formats, so the route you call does not limit
   which provider you can use."
-- base_url: `http://localhost:4000` — "# RUNNING on http://0.0.0.0:4000"; "curl -X POST
-  'http://0.0.0.0:4000/v1/systemone'"
+- base_url: `http://localhost:4000` — "# RUNNING on `http://0.0.0.0:4000`"; "curl -X POST
+  '`http://0.0.0.0:4000/v1/systemone`'"
 - auth: Bearer proxy key — "Authorization: Bearer $LITELLM_API_KEY"; "Virtual keys, budgets, rate limits Yes Normal
   proxy key auth"
 - key_source: the proxy's master key or a virtual key it issues
@@ -432,7 +432,7 @@ API, but at a path `baseUrl` can't reach), `excluded: <reason>`.
 - sources: <https://docs.fireworks.ai/api-reference/post-systemone.md>, <https://docs.fireworks.ai/serverless/pricing.md>
 - claim: "Send a state and a set of typed questions to POST /inference/v1/systemone and get a calibrated probability
   distribution for every question in one pass." (System One decisions API; TypeSafe isn't named)
-- base_url: `https://api.fireworks.ai/inference` — "POST https://api.fireworks.ai/inference/v1/systemone"
+- base_url: `https://api.fireworks.ai/inference` — "POST `https://api.fireworks.ai/inference/v1/systemone`"
 - auth: Bearer — "Authenticate with your normal Fireworks API key."
 - key_source: <https://app.fireworks.ai/settings/users/api-keys>
 - models: "The public Serverless model is `accounts/fireworks/models/rune`, which serves this API and the Decisions API
@@ -478,7 +478,7 @@ API, but at a path `baseUrl` can't reach), `excluded: <reason>`.
 - maker: Google
 - sources: <https://aistudio.google.com/docs/decisions-api.md>, <https://aistudio.google.com/api-reference/decisions.md>
 - claim: none — no page mentions System One, TypeSafe, Jev or `/v1/systemone`
-- base_url: none — "curl -X POST "https://generativelanguage.googleapis.com/v1beta/decisions""
+- base_url: none — "curl -X POST "`https://generativelanguage.googleapis.com/v1beta/decisions`""
 - auth: `x-goog-api-key` header
 - key_source: <https://aistudio.google.com/apikey>
 - models: `gemini-decision-2`, `gemini-decision-1`
@@ -499,7 +499,7 @@ API, but at a path `baseUrl` can't reach), `excluded: <reason>`.
 - claim: "TypeSafe's System One API is a request and response format for evaluating application state against typed
   questions and returning structured answers. On Databricks, you send System One requests through Unity Gateway to a
   Unity Catalog model service."
-- base_url: `https://<workspace-host>/ai-gateway/typesafe` — "https://<workspace_host>/ai-gateway/typesafe/v1/systemone"
+- base_url: `https://<workspace-host>/ai-gateway/typesafe` — "`https://<workspace_host>/ai-gateway/typesafe/v1/systemone`"
 - auth: personal access token. The System One page's example uses Basic (`-u token:$DATABRICKS_TOKEN`); the PAT page
   says to "Provide the new token from the response in the Authorization header of subsequent calls to Databricks REST
   APIs" with `-H "Authorization: Bearer <your-new-pat>"`.
@@ -525,8 +525,8 @@ API, but at a path `baseUrl` can't reach), `excluded: <reason>`.
 - claim: "The request pattern is similar to a system-one API"; "The quickstart calls the model with the Jev Python SDK
   (typesafe-sdk)" with `base_url=f"{endpoint}/providers/microsoft"`
 - base_url: `https://<resource-name>.services.ai.azure.com/providers/microsoft` —
-  "<your-foundry-resource-endpoint>/providers/microsoft/v1/systemone"; "Use the resource endpoint, such as
-  https://<resource-name>.services.ai.azure.com, not the project endpoint."
+  "`<your-foundry-resource-endpoint>/providers/microsoft/v1/systemone`"; "Use the resource endpoint, such as
+  `https://<resource-name>.services.ai.azure.com`, not the project endpoint."
 - auth: Bearer with a Microsoft Entra token — `-H "Authorization: Bearer $AZURE_ENTRA_TOKEN"`; "Access tokens expire
   after about an hour"; "To use an API key instead, replace the Authorization header with: ... -H "api-key:
   $AZURE_API_KEY"" (jev4k always sends `Authorization: Bearer`, so the Entra token is the route)
@@ -551,7 +551,7 @@ API, but at a path `baseUrl` can't reach), `excluded: <reason>`.
   <https://developers.cloudflare.com/workers-ai/get-started/rest-api/>
 - claim: "Clef follows the System One API, so you can switch an existing Jev integration to Clef by changing the
   endpoint and model."
-- base_url: none reachable — "curl https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/ai/run/@cf/cloudflare/clef-2";
+- base_url: none reachable — "curl `https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/ai/run/@cf/cloudflare/clef-2`";
   REST responses are wrapped in `{"result": {...}, "success": true, ...}`; no `/v1/systemone` route is documented
 - auth: Bearer (`$CLOUDFLARE_AUTH_TOKEN`)
 - key_source: <https://dash.cloudflare.com/?to=/:account/ai/workers-ai>
@@ -576,7 +576,7 @@ API, but at a path `baseUrl` can't reach), `excluded: <reason>`.
   <https://ollama.com/search?c=decision>
 - claim: "Answer choice, yes/no, and scoring questions with a System One model, locally or in Ollama's cloud. Requires
   Ollama v0.35.0 or later, or v0.40.5 or later for cloud models." (TypeSafe isn't named)
-- base_url: `http://localhost:11434` — "curl http://localhost:11434/v1/systemone"; "Ollama binds 127.0.0.1 port 11434 by
+- base_url: `http://localhost:11434` — "curl `http://localhost:11434/v1/systemone`"; "Ollama binds 127.0.0.1 port 11434 by
   default."
 - auth: none — "The local API at `http://localhost:11434` does not require authentication."
 - key_source: n/a
@@ -597,7 +597,7 @@ API, but at a path `baseUrl` can't reach), `excluded: <reason>`.
 - maker: Ollama
 - sources: <https://docs.ollama.com/capabilities/decision#use-a-cloud-model>, <https://ollama.com/pricing>
 - claim: as Ollama's ("locally or in Ollama's cloud"); "Or call ollama.com directly with an API key"
-- base_url: `https://ollama.com` — "curl https://ollama.com/v1/systemone"
+- base_url: `https://ollama.com` — "curl `https://ollama.com/v1/systemone`"
 - auth: Bearer — "-H "Authorization: Bearer $OLLAMA_API_KEY""
 - key_source: <https://ollama.com/settings/keys>
 - models: `clef` — "Clef also runs in Ollama's cloud with a paid plan or purchased usage credits"
@@ -617,8 +617,9 @@ API, but at a path `baseUrl` can't reach), `excluded: <reason>`.
   <https://github.com/sgl-project/sglang/releases/tag/v0.5.21>
 - claim: "Clients written for that API, including the official TypeSafe SDKs, get decisions by pointing their base URL
   at the server, with the exceptions listed below."
-- base_url: `http://127.0.0.1:30000` — "http://127.0.0.1:30000/v1/systemone"
-- auth: none unless `--api-key` — "A server started without --api-key accepts any key, so a placeholder works."
+- base_url: `http://127.0.0.1:30000` — "`http://127.0.0.1:30000/v1/systemone`"
+- auth: none unless the server is started with `--api-key`; without one, SGLang says, it "accepts any key, so a
+  placeholder works."
 - key_source: your own `--api-key`, if set
 - models: "Any model name is accepted, including the SDK default jev-latest... The response model is always the served
   model."
@@ -642,7 +643,7 @@ API, but at a path `baseUrl` can't reach), `excluded: <reason>`.
   <https://github.com/vllm-project/vllm/releases/tag/v0.32.0>
 - claim: "TypeSafe System One Endpoint": "The `/v1/systemone` endpoint answers a set of typed questions about a state
   and returns a probability for every allowed answer."
-- base_url: `http://localhost:8000` — "curl -s http://localhost:8000/v1/systemone"
+- base_url: `http://localhost:8000` — "curl -s `http://localhost:8000/v1/systemone`"
 - auth: none unless `--api-key` / `VLLM_API_KEY` — "When `--api-key` is configured, the following endpoints require
   Bearer token authentication: ... `/v1/systemone`"
 - key_source: your own `--api-key`, if set
@@ -663,7 +664,7 @@ API, but at a path `baseUrl` can't reach), `excluded: <reason>`.
 - sources: <https://github.com/NandhaKishorM/laya>, <https://github.com/NandhaKishorM/laya/blob/main/docs/http-api.md>
 - claim: "`laya-serve` exposes Laya over the TypeSafe Jev `/v1/systemone` wire protocol. A client written against Jev
   -- `hs-jev`, `typesafe-sdk`, or your own -- can point its base URL at this server and keep working"
-- base_url: `http://localhost:8000` — "laya-serve            # http://0.0.0.0:8000"
+- base_url: `http://localhost:8000` — "laya-serve            # `http://0.0.0.0:8000`"
 - auth: none unless set — "`LAYA_API_KEY` | if set, require `Authorization: Bearer <key>` on every route"
 - key_source: your own `LAYA_API_KEY`, if set
 - models: `english`, `multilingual`, `typed-decisions`; "any other value that is not a path or a Hub repo id --
@@ -698,7 +699,7 @@ API, but at a path `baseUrl` can't reach), `excluded: <reason>`.
 - sources: <https://docs.bespokelabs.ai/nimble/typesafe-sdk.md>, <https://docs.bespokelabs.ai/api-reference/systemone.md>,
   <https://github.com/bespokelabsai/nimble>
 - claim: "Nimble accepts the System One request format, so you can call Nimble with TypeSafe's Python SDK"
-- base_url: `https://api.bespokelabs.ai` — "export TYPESAFE_BASE_URL="https://api.bespokelabs.ai""
+- base_url: `https://api.bespokelabs.ai` — "export TYPESAFE_BASE_URL="`https://api.bespokelabs.ai`""
 - auth: Bearer — "export TYPESAFE_API_KEY="$BESPOKE_API_KEY""
 - key_source: <https://console.bespokelabs.ai> (the docs' Nimble quickstart: "Get an API key")
 - models: "export TYPESAFE_DEFAULT_MODEL="nimble-latest""; `nimble-v4.1-max`, `nimble-v4-max`; "nimble-latest

@@ -58,9 +58,11 @@ page. `llms.txt`, the README and the CHANGELOG link to it.
 ### Task 1: Research the candidates
 
 **Files:**
+
 - Create: `docs/superpowers/specs/2026-12-16-compatible-endpoints-research.md`
 
 **Interfaces:**
+
 - Produces: one entry per candidate with these fields, which Tasks 2 and 3 copy from: `name`, `slug` (lowercase,
   hyphenated; becomes the snippet section `endpoint-<slug>` and the page heading), `kind` (hosted, self-hosted or
   gateway), `maker`, `sources` (the maker's URLs used), `claim` (the maker's compatibility sentence, quoted), `base_url`
@@ -91,6 +93,7 @@ page. `llms.txt`, the README and the CHANGELOG link to it.
 ### Task 2: Switch snippets
 
 **Files:**
+
 - Modify: `src/jvmTest/kotlin/website/ClientConfig.txt` (add one `endpoint-<slug>` section per `drop-in` entry; keep
   the existing `ollaya` and `us-endpoint` sections as they are)
 - Modify: `src/jvmTest/kotlin/website/ClientExamples.kt` (add `fun clientCompatibleEndpoint(): JevClient` with section
@@ -98,6 +101,7 @@ page. `llms.txt`, the README and the CHANGELOG link to it.
   each entry whose `extra` needs a header or `allowInsecureHttp`)
 
 **Interfaces:**
+
 - Consumes: Task 1's entries.
 - Produces: snippet sections `ClientExamples.kt:compatible-endpoint`, `ClientConfig.txt:endpoint-<slug>` and, where
   needed, `ClientExamples.kt:endpoint-<slug>-builder`, for Task 3 to include.
@@ -120,6 +124,7 @@ page. `llms.txt`, the README and the CHANGELOG link to it.
 ### Task 3: The page, the nav and the Ollaya move
 
 **Files:**
+
 - Create: `website/jev4k/docs/client/endpoints.md`
 - Modify: `website/jev4k/zensical.toml` (nav: `{ "Compatible Endpoints" = "client/endpoints.md" }` after
   Configuration)
@@ -131,6 +136,7 @@ page. `llms.txt`, the README and the CHANGELOG link to it.
 - Test: `src/jvmTest/kotlin/com/pambrose/jev4k/LlmsTxtTest.kt` (existing)
 
 **Interfaces:**
+
 - Consumes: Task 1's entries; Task 2's snippet sections.
 - Produces: the page at `client/endpoints.md`, with an `## Ollaya` heading (anchor `#ollaya`) that Installation and
   Configuration link to.
@@ -170,6 +176,7 @@ page. `llms.txt`, the README and the CHANGELOG link to it.
 ### Task 4: README and CHANGELOG
 
 **Files:**
+
 - Modify: `README.md` (in the Configuration area, after "Running with Ollaya": a short paragraph naming other
   compatible endpoints and linking `https://jev4k.com/client/endpoints/`)
 - Modify: `CHANGELOG.md` (`[Unreleased]` → `### Added`: the Compatible Endpoints page, and that Ollaya moved there)
