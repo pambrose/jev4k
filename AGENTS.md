@@ -371,8 +371,9 @@ without them keep compiling.
     - `JEV4K_LIVE=1` turns the live specs on in any test run. Never put it in `.env` (`.env.example` says so), where it
       would make every `make tests` spend tokens.
     - `make llm-evals` runs Claude Code on every eval case, twice over.
-    - `make publish-snapshot` and `make publish-maven-central` upload to Maven Central, and `make release-promote`
-      pushes to `master`.
+    - `make publish-snapshot` and `make publish-maven-central` upload to Maven Central, `make release-promote` pushes
+      to `master`, and `make release` does all of that, pushes a tag and creates the GitHub release.
+      `make release-check` only reads, so it's safe to run.
 
 ## Build
 
@@ -411,6 +412,10 @@ without them keep compiling.
       them; the publishing Makefile targets refuse to run elsewhere. The release checklist publishes after the release
       PR merges into `develop`, from its squash commit, tags that commit once Central serves it, and fast-forwards
       `master` to it with `make release-promote` before creating the GitHub release, whose tag the site deploys from.
+      `make release` runs those steps in the maintainer's terminal (signing asks for the GPG passphrase): it asks
+      before publishing, and skips any step already done, so a run that failed partway is resumed by running it again
+      from the same commit. `make release-check` checks the release documents, that the version isn't tagged or on
+      Central yet, and the credentials; it reads no keychain secret, since the entries ask before every read.
     - The Dokka HTML is packaged as the javadoc jar, alongside a sources jar and POM metadata (Apache 2.0,
       github.com/pambrose/jev4k).
     - `publishToMavenCentral(automaticRelease = true)`.
@@ -420,10 +425,11 @@ without them keep compiling.
       stops the Gradle and Kotlin daemons after a publish.
     - Maven Central credentials come from the macOS keychain (`maven-central-username` and `maven-central-password`,
       account `maven-central`), through the Makefile's `MAVEN_CENTRAL_ENV`, never `~/.gradle/gradle.properties`.
-      Both publishing targets run `_check-maven-central-env` first, which names a missing entry, never its value.
-    - `make publish-snapshot` and `make publish-maven-central` upload to Maven Central, and `make release-promote`
-      pushes to `master`, so never run them unasked. `make publish-local` and `make publish-local-snapshot` publish to
-      `~/.m2`.
+      Both publishing targets run `_check-maven-central-env` first, which names a missing entry; it only looks the
+      entries up, never reading a value, so it doesn't set off the keychain's prompt.
+    - `make publish-snapshot` and `make publish-maven-central` upload to Maven Central, `make release-promote`
+      pushes to `master`, and `make release` does both and creates the GitHub release, so never run them unasked.
+      `make publish-local` and `make publish-local-snapshot` publish to `~/.m2`.
 - Versions, libraries, and plugins are declared in the version catalog `gradle/libs.versions.toml` and referenced from
   `build.gradle.kts` as `libs.*` (e.g. `alias(libs.plugins.kotlin.serialization)`, `api(libs.ktor.client.core)`). Add
   new dependencies to the catalog, not as inline coordinates. Kotlin-family plugins share `version.ref = "kotlin"`.
@@ -471,7 +477,9 @@ without them keep compiling.
 - Kotlinter (`org.jmailen.kotlinter` 6.0.0, which runs ktlint 2.0) is applied directly and configured in
   `build.gradle.kts`, with the checkstyle and plain reporters; `lintKotlin` also runs as part of `check`. Until 0.5.1 it
   came through the author's `com.pambrose.kotlinter` convention plugin, which did nothing more, and the `.env` loading
-  below came through `com.pambrose.envvar`. Every plugin now resolves from the Gradle Plugin Portal alone.
+  below came through `com.pambrose.envvar`. Plugins resolve from the Gradle Plugin Portal, with Maven Central
+  listed after it: the portal redirects some plugins, KSP among them, to Central, and when it fumbles one, Gradle
+  tries Central next instead of failing the build.
     - Style comes from `.editorconfig`: ktlint's default `ktlint_official` code style with 4-space indentation and a
       120-character line limit. Function and class signatures with two or more parameters are wrapped one parameter per
       line.
@@ -624,6 +632,8 @@ make publish-local                                    # publish <version> to ~/.
 make publish-snapshot                                 # sign and upload <version>-SNAPSHOT to Maven Central
 make publish-maven-central                            # sign and release <version> to Maven Central (GPG + keychain)
 make release-promote                                  # fast-forward master to the <version> tag, once Central serves it
+make release-check                                    # check the release docs, version and credentials; changes nothing
+make release                                          # publish, tag, promote and create the GitHub release (asks first)
 make format                                           # auto-format sources with ktlint (formatKotlin)
 make detekt                                           # detekt static analysis only
 make detekt-baseline                                  # regenerate config/detekt/baseline.xml

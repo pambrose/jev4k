@@ -130,6 +130,11 @@ From an up-to-date `develop` checkout (`git switch develop && git pull`).
   the dependency snippets above, and `AgentSkillTest` fails until the snippets and the plugin name the same release.
   Its marketplace serves `master`, so users get the new skill when step 7 moves `master`.
 - [ ] Add a new `## [Unreleased]` section to `CHANGELOG.md` only if work continues before the next release.
+- [ ] `make release-check`, which changes nothing. It checks that the documents above name the version consistently:
+  the changelog's dated section and compare link, nothing left under `[Unreleased]`, the release notes' section on the
+  same date with its Full Changelog link, the snippets and the plugin. It also checks that the version isn't tagged or
+  on Central yet, that `master` can fast-forward to this commit, and that the signing key and Central's keychain
+  entries exist. It reports every problem at once, and doesn't read the keychain's secrets, so it asks for nothing.
 
 ### 4. Commit and open the release PR
 
@@ -152,6 +157,14 @@ from exactly the commit the tag names. Merging into `develop` changes nothing vi
   fast-forwards `master` to it, even if something else lands on `develop` in between.
 
 ### 6. Publish to Maven Central, from the squash commit
+
+`make release`, run in your own terminal with the squash commit checked out, does this step and step 7 but the
+deploy approval. It checks the checkout (clean, and merged into `develop`, or `master` for a hotfix) and the release
+documents. Then it asks before publishing, publishes, stops the daemons, waits until Central serves the release,
+tags and pushes the commit, runs `make release-promote`, and creates the GitHub release from this version's section
+of `RELEASE_NOTES.md`. It skips a step that's already done (Central serves the version, the tag names the commit,
+`master` is there, the release exists), so if it stops partway, fix the cause and run it again from the same commit.
+The items below are what it does, and how to do each by hand.
 
 Signing and credentials, all outside the repository:
 
@@ -217,7 +230,10 @@ Then:
   Central now serves. It pushes the tag's commit, whatever is checked out, and never forces: it refuses a tag origin
   doesn't have or has on another commit, a tag that isn't on `develop` or `master`, and a `master` that has commits the
   release lacks (an unmerged hotfix). `master`'s protection doesn't bind admins, so the owner's push goes through. Do
-  this before the GitHub release, whose docs deploy links to files on `master` (the release notes, for one).
+  this before the GitHub release, whose docs deploy links to files on `master` (the release notes, for one). GitHub
+  answers the push with "Bypassed rule violations for refs/heads/master", listing the pull request rule and "required
+  status checks have not succeeded: 2 expected". That's normal: `base-branch` and GitGuardian only run on pull
+  requests, so they never report on a pushed commit, and `ci-ok` is still running on `develop`'s push.
 
 - [ ] Create the release with the `v`-prefixed title and the notes for this version:
 
