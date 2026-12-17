@@ -62,9 +62,10 @@ United States, switch to the US endpoint before then. TypeSafe's
 
 ## Other endpoints
 
-Other servers, hosted APIs and gateways say they serve the same API, among them [Ollaya](endpoints.md#ollaya), which
-runs open models on your own machine. [Compatible Endpoints](endpoints.md) lists them, with the base URL, key and
-model that point jev4k at each.
+Other servers, hosted APIs and gateways say they serve the same API, among them
+[Ollaya](../getting-started/compatibility.md#ollaya), which runs open models on your own machine.
+[Compatibility](../getting-started/compatibility.md) lists them, with the base URL, key and model that point jev4k at
+each.
 
 ## Retry policies
 

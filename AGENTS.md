@@ -251,6 +251,10 @@ without them keep compiling.
   on white. Emoji and icons come from Zensical's own extension, so `mkdocs-material` isn't needed. `overrides/main.html`
   (the theme's `custom_dir`) appends the Context7 docs chat widget's `<script>` to every page's `scripts` block;
   `extra_javascript` can't carry the `data-library` attribute it reads.
+- **Every nav section has a plain title.** `navigation.indexes` is off: with it, a section whose first page is an
+  `index.md` (Overview, Questions, Patterns) turned that page into the section's title, a link with the page's icon
+  that looked like a page entry, and dropped the page's own entry from the nav. An `index.md` is listed like any other
+  page, under the title `zensical.toml` gives it.
 - **Context7 and Docs7.** Two settings live on Context7, not in the repository, under the owner's Personal teamspace:
     - The widget answers only while it is enabled in the `/pambrose/jev4k` library's owner settings, for the domains
       listed there (`jev4k.com`, `*.jev4k.com` and `localhost`). Otherwise every question gets "The chat widget is not

@@ -502,8 +502,8 @@ For an Ollaya server on another host, such as `http://ollaya:11435` in Docker, a
 
 Other hosted APIs (such as Celeris, OpenRouter and Microsoft Foundry), servers you run yourself (such as Ollama, SGLang
 and vLLM) and gateways (LiteLLM) say they serve the same System One API. jev4k hasn't tested them.
-[Compatible Endpoints](https://jev4k.com/client/endpoints/) lists each one with the base URL, key and model that point
-jev4k at it, and what its maker says differs from Jev.
+[Compatibility](https://jev4k.com/getting-started/compatibility/) lists each one with the base URL, key and model that
+point jev4k at it, and what its maker says differs from Jev.
 
 ### Retries and timeouts
 

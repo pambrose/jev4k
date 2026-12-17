@@ -21,6 +21,7 @@ written inline with string ids or declared once as a typed `JevQuery` object who
 - [Concepts](https://jev4k.com/concepts/): state, questions, answers, calibrated confidence, the wire format behind them, and the models and their aliases
 - [Installation](https://jev4k.com/getting-started/installation/): requirements, supported platforms and engines, embedding notes, dependencies, and calling jev4k from Java
 - [Quick Start](https://jev4k.com/getting-started/quick-start/): an API key and a first query in a few lines
+- [Compatibility](https://jev4k.com/getting-started/compatibility/): servers, hosted APIs and gateways whose makers say they serve TypeSafe's System One API, and how to point jev4k at each
 - [Using a coding agent](https://jev4k.com/getting-started/coding-agents/): the jev4k skill for Claude Code and other coding agents, TypeSafe's own skill, and rules to paste into an app's AGENTS.md
 
 ## Questions
@@ -47,7 +48,6 @@ written inline with string ids or declared once as a typed `JevQuery` object who
 ## Client
 
 - [Configuration](https://jev4k.com/client/configuration/): API key, base URL (including TypeSafe's US-only endpoint), model, timeout, supplying a custom Ktor engine, the settings the builder refuses, and security defaults
-- [Compatible endpoints](https://jev4k.com/client/endpoints/): servers, hosted APIs and gateways whose makers say they serve TypeSafe's System One API, and how to point jev4k at each
 - [Making calls](https://jev4k.com/client/calls/): the suspend API, the blocking mirror, per-call options (timeout, retry, headers, extra body fields), concurrency, and testing code with a mocked `JevApi` and `jevResult`
 - [Retries and errors](https://jev4k.com/client/errors/): the exception hierarchy, retry rules, and server retry hints
 

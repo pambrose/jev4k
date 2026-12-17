@@ -46,7 +46,7 @@ A few things differ by platform:
   (the `ca-certificates` package on Debian and Ubuntu). Without one, every request fails with a
   `JevConnectionException`.
 - **iOS refuses plain `http://`.** App Transport Security blocks an `http://` `baseUrl`, such as a local
-  [Ollaya](../client/endpoints.md#ollaya) server, unless the app's `Info.plist` allows it
+  [Ollaya](compatibility.md#ollaya) server, unless the app's `Info.plist` allows it
   (`NSAllowsLocalNetworking` covers local addresses).
 - **Environment variables** (`TYPESAFE_API_KEY` and the rest) are read on the JVM, on native platforms, and on
   Node.js.

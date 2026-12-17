@@ -207,13 +207,14 @@ The documentation describes the latest release. When the project names an older 
 [the changelog](https://github.com/pambrose/jev4k/blob/master/CHANGELOG.md) for what changed.
 
 - [llms.txt](https://jev4k.com/llms.txt): an index of every page, for reading more.
+- [Compatibility](https://jev4k.com/getting-started/compatibility/): servers other than TypeSafe's that serve the
+  same API.
 - [Inline DSL](https://jev4k.com/queries/inline/), [Typed Queries](https://jev4k.com/queries/typed/),
   [Enum Choices](https://jev4k.com/queries/enums/), [State](https://jev4k.com/queries/state/),
   [Images & Box](https://jev4k.com/queries/images/).
 - [Reading Results](https://jev4k.com/results/reading/),
   [Confidence & Thresholds](https://jev4k.com/results/confidence/).
 - [Configuration](https://jev4k.com/client/configuration/), [Making Calls](https://jev4k.com/client/calls/),
-  [Retries & Errors](https://jev4k.com/client/errors/), and
-  [Compatible Endpoints](https://jev4k.com/client/endpoints/) for servers other than TypeSafe's.
+  [Retries & Errors](https://jev4k.com/client/errors/).
 - [Patterns](https://jev4k.com/patterns/): routing, extraction, verification, classification and more.
 - [KDocs](https://jev4k.com/kdocs/): every public type and function.

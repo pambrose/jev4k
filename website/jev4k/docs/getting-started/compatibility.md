@@ -2,7 +2,7 @@
 icon: lucide/plug
 ---
 
-# Compatible Endpoints
+# Compatibility
 
 jev4k talks to TypeSafe's Jev by default, but other servers, hosted APIs and gateways say they serve the same System
 One API (`POST /v1/systemone`). Pointing jev4k at one takes three settings, the base URL, the API key and the model,
@@ -30,7 +30,7 @@ section below gives them for its endpoint:
 - **API key.** The key the endpoint issues, sent as `Authorization: Bearer <key>`. jev4k won't build a client without
   a key, so for a server that takes none, set a placeholder, such as `none`, which such a server ignores.
   An endpoint that wants another `Authorization` gets it from a `headers["Authorization"]` entry, on the client or
-  [per call](calls.md#per-call-options), which replaces the built-in one.
+  [per call](../client/calls.md#per-call-options), which replaces the built-in one.
 - **Model.** jev4k sends `jev-latest` unless it's told otherwise, and many other endpoints don't serve that name, so set
   the model each section names.
 
@@ -39,8 +39,8 @@ The blocks are shell `export` lines, so the app started from that shell sees all
 Plain `http://` is accepted only for this machine (`localhost`, `127.x.x.x`, `::1`). A self-hosted server on another
 host, such as `http://decisions:8000` in Docker, also needs `allowInsecureHttp = true` in the builder, which no
 environment variable sets. Everything else, from timeouts and retries to extra headers, works as
-[Configuration](configuration.md) describes, and TypeSafe's own US-only endpoint is under
-[Regional endpoints](configuration.md#regional-endpoints).
+[Configuration](../client/configuration.md) describes, and TypeSafe's own US-only endpoint is under
+[Regional endpoints](../client/configuration.md#regional-endpoints).
 
 Box questions and images are experimental in jev4k and follow TypeSafe's API, which takes images as a multipart upload.
 Where a maker says its endpoint differs (no Box questions, images in another form, no `GET /v1/models`), its section
@@ -172,9 +172,9 @@ resource, and Microsoft's quickstart calls them with TypeSafe's Python SDK. Use 
 (`https://<resource-name>.services.ai.azure.com`), not the project endpoint, and your deployment's name as the model.
 The key is a Microsoft Entra token, from `az account get-access-token --resource https://cognitiveservices.azure.com`,
 sent as a Bearer token. An Entra token expires after about an hour, so a long-running app passes a fresh one as a
-`headers["Authorization"]` entry in [per-call options](calls.md#per-call-options). Microsoft takes an Azure API key in
-an `api-key` header in place of `Authorization`, and its docs don't say what a request carrying both gets. Inputs are
-up to 32K tokens, and images go in a JSON `assets` map of base64 data.
+`headers["Authorization"]` entry in [per-call options](../client/calls.md#per-call-options). Microsoft takes an Azure
+API key in an `api-key` header in place of `Authorization`, and its docs don't say what a request carrying both gets.
+Inputs are up to 32K tokens, and images go in a JSON `assets` map of base64 data.
 
 ```bash
 --8<-- "ClientConfig.txt:endpoint-microsoft-foundry"
