@@ -36,6 +36,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   spans several lines. The one multiline branch in `jsonOf` and in the request mapping each moved into a helper, so
   those `when`s keep their one-line branches. The library's behavior is unchanged.
 - The build runs on Gradle 9.9.4 (from 9.9.3).
+- The non-JVM tests run on KSP 2.3.16 (from 2.3.15), which the Kotest plugin uses to generate their entry points.
 - The documentation site builds with Zensical 0.1.6 (from 0.1.4), `zensical-ui` 0.0.45 (from 0.0.44),
   pymdown-extensions 14.0 (from 13.1.2) and PyYAML 6.0.5 (from 6.0.4).
 - The docs and examples follow Jev 1.16 (`jev-1.16.0`), which TypeSafe released on 2026-12-16 as its first
