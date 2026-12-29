@@ -138,9 +138,10 @@ From an up-to-date `develop` checkout (`git switch develop && git pull`).
 - [ ] Add a new `## [Unreleased]` section to `CHANGELOG.md` only if work continues before the next release.
 - [ ] `make release-check`, which changes nothing. It checks that the documents above name the version consistently:
   the changelog's dated section and compare link, nothing left under `[Unreleased]`, the release notes' section on the
-  same date with its Full Changelog link, the snippets and the plugin. It also checks that the version isn't tagged or
-  on Central yet, that `master` can fast-forward to this commit, and that the signing key and Central's keychain
-  entries exist. It reports every problem at once, and doesn't read the keychain's secrets, so it asks for nothing.
+  same date with its Full Changelog link, the snippets and the plugin. It also checks that `gradle.properties` holds
+  the same version, that it isn't tagged or on Central yet, that `master` can fast-forward to this commit, and that the
+  signing key and Central's keychain entries exist. It reports every problem at once, and doesn't read the keychain's
+  secrets, so it asks for nothing.
 
 ### 4. Commit and open the release PR
 
@@ -170,7 +171,9 @@ documents. Then it asks before publishing, publishes, stops the daemons, waits u
 tags and pushes the commit, runs `make release-promote`, and creates the GitHub release from this version's section
 of `RELEASE_NOTES.md`. It skips a step that's already done (Central serves the version, the tag names the commit,
 `master` is there, the release exists), so if it stops partway, fix the cause and run it again from the same commit.
-The items below are what it does, and how to do each by hand.
+Leave the checkout alone until the publish finishes, since Gradle builds whatever is checked out: if it changes, the
+target stops before publishing or, once the version is uploaded, before tagging. While it waits for Central you can
+switch branches. The items below are what it does, and how to do each by hand.
 
 Signing and credentials, all outside the repository:
 

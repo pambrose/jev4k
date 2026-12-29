@@ -11,12 +11,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - `make release-check` checks, without changing anything, that a release is ready: the release documents name the
-  version consistently, it isn't tagged or on Maven Central yet, `master` can fast-forward to the commit, and the
-  signing key and Central's keychain entries exist. It reports every problem at once.
+  version `gradle.properties` holds, it isn't tagged or on Maven Central yet, `master` can fast-forward to the commit,
+  and the signing key and Central's keychain entries exist. It reports every problem at once.
 - `make release` runs steps 6 and 7 of the release checklist from the merged release commit: it asks before
   publishing, publishes, stops the daemons that saw the credentials, waits until Central serves the release, tags and
   pushes the commit, moves `master` with `make release-promote`, and creates the GitHub release from
   `RELEASE_NOTES.md`. A step already done is skipped, so a run that failed partway is resumed by running it again.
+  It stops, before publishing or before tagging, if the checkout changes while it asks or builds.
   `.claude/settings.json` makes Claude Code ask before running it, as for the other publishing targets.
 
 ### Changed
