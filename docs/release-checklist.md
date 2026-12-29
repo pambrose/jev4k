@@ -12,8 +12,8 @@ and a hotfix (see [Hotfixes](#hotfixes)). `AGENTS.md`'s Branches section has the
 
 ## Current state
 
-Verified 2026-09-20; the branch rows on 2026-12-06, the release, tag and deploy rows on 2026-12-16, and the review and
-ruleset rows on 2026-12-27.
+Verified 2026-09-20; the branch rows on 2026-12-06, the deploy row on 2026-12-16, the review and ruleset rows on
+2026-12-27, and the tag, Central, version and release-document rows on 2026-12-29.
 
 | Item                                  | State                                                       |
 |---------------------------------------|-------------------------------------------------------------|
@@ -30,12 +30,12 @@ ruleset rows on 2026-12-27.
 | Required checks on `develop`          | `ci-ok`, `docs` and GitGuardian                             |
 | Required reviews                      | none; a pull request still needs its checks                 |
 | Tag rulesets                          | only admins create tags, and nobody moves or deletes them   |
-| Git tags                              | ✅ `0.1.0` through `0.5.0` (`25c3fa7`), all released        |
+| Git tags                              | ✅ `0.1.0` through `0.5.1` (`140a3f6`), all released        |
 | `com.pambrose:jev4k` on Maven Central | ✅ 0.1.0 published, signed, and resolvable                  |
-| `com.pambrose.jev4k:jev4k` on Central | ✅ 0.5.0 published, signed, and resolvable                  |
-| `gradle.properties` version           | `0.5.1`, the release in progress                            |
+| `com.pambrose.jev4k:jev4k` on Central | ✅ 0.5.1 published, signed, and resolvable                  |
+| `gradle.properties` version           | `0.5.1`, the last release; not bumped since                 |
 | `gradle.properties` group             | `com.pambrose.jev4k` from 0.2.0 (0.1.0 was `com.pambrose`)  |
-| `CHANGELOG.md` / `RELEASE_NOTES.md`   | 0.5.1 dated 2026-12-16                                      |
+| `CHANGELOG.md` / `RELEASE_NOTES.md`   | 0.5.1 dated 2026-12-16; newer changes are `[Unreleased]`    |
 
 ## Before the first release, once
 
@@ -165,16 +165,23 @@ from exactly the commit the tag names. Merging into `develop` changes nothing vi
 
 ### 6. Publish to Maven Central, from the squash commit
 
-`make release`, run in your own terminal with the squash commit checked out, does this step and step 7 but the
-deploy approval. It checks the checkout (clean, and merged into `develop`, or `master` for a hotfix) and the release
-documents. Then it asks before publishing, publishes, stops the daemons, waits until Central serves the release,
-tags and pushes the commit, runs `make release-promote`, and creates the GitHub release from this version's section
-of `RELEASE_NOTES.md`. It skips a step that's already done (Central serves the version, the tag names the commit,
-`master` is there, the release exists), so if it stops partway, fix the cause and run it again from the same commit.
-Leave the checkout alone until the publish finishes, since Gradle builds whatever is checked out: if it changes, the
-target stops before publishing or, once the version is uploaded, before tagging. While it waits for Central you can
-switch branches. If a run stops after the upload but before Central serves the version, the next one asks whether to
-publish again: answer `w` to go on waiting instead. The items below are what it does, and how to do each by hand.
+`make release`, run in your own terminal with the squash commit checked out, does this step and step 7, except for the
+four items listed below. It checks the checkout (clean, and merged into `develop`, or `master` for a hotfix) and the
+release documents. Then it asks before publishing, publishes, stops the daemons, waits until Central serves the
+release, tags and pushes the commit, runs `make release-promote`, and creates the GitHub release from this version's
+section of `RELEASE_NOTES.md`. It skips a step that's already done (Central serves the version, the tag names the
+commit, `master` is there, the release exists), so if it stops partway, fix the cause and run it again from the same
+commit. Leave the checkout alone until the publish finishes, since Gradle builds whatever is checked out: if it
+changes, the target stops before publishing or, once the version is uploaded, before tagging. While it waits for
+Central you can switch branches. If a run stops after the upload but before Central serves the version, the next one
+asks whether to publish again: answer `w` to go on waiting instead.
+
+The items after this list show how to do each step by hand. `make release` leaves these to you:
+
+- Checking the published set (this step). It waits only for the JVM jar, its signature and the root module.
+- Returning to `develop`, if you checked the commit out detached (step 7).
+- Checking the release page (step 7).
+- Approving the docs deploy and watching it finish (step 7).
 
 Signing and credentials, all outside the repository:
 
@@ -183,9 +190,11 @@ Signing and credentials, all outside the repository:
 - [ ] The macOS keychain holds Maven Central's user token from central.sonatype.com (services
       `maven-central-username` and `maven-central-password`, account `maven-central`). Both publishing targets check
       for the two entries first, and stop before the build, naming the entry, if one is empty or can't be read. Add a
-      missing one with `security add-generic-password -a maven-central -s <service> -U -w`, which prompts for the value,
-      so it stays out of the shell's history. Delete any `mavenCentralUsername` and `mavenCentralPassword` left in
-      `~/.gradle/gradle.properties`, which every Gradle build on the machine is given.
+      missing one with `security add-generic-password -a maven-central -s <service> -T "" -U -w`, which prompts for the
+      value, so it stays out of the shell's history. `-T ""` makes macOS ask before each read; without it, any program
+      running as you can read the entry silently. `-U` replaces an entry's value but not the apps it trusts, so delete
+      one that is read without asking, then add it again. Delete any `mavenCentralUsername` and
+      `mavenCentralPassword` left in `~/.gradle/gradle.properties`, which every Gradle build on the machine is given.
 
 Then:
 

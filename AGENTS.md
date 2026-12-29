@@ -417,7 +417,7 @@ without them keep compiling.
       from the same commit (answering `w` at the prompt when the version is uploaded but Central doesn't serve it yet).
       Its requests to Central carry a changing query string, because the CDN caches a 404. `make release-check` checks
       the release documents, that the version isn't tagged or on Central yet, and the credentials; it reads no keychain
-      secret, since the entries ask before every read.
+      secret, so it sets off no prompt.
     - The Dokka HTML is packaged as the javadoc jar, alongside a sources jar and POM metadata (Apache 2.0,
       github.com/pambrose/jev4k).
     - `publishToMavenCentral(automaticRelease = true)`.
@@ -429,7 +429,8 @@ without them keep compiling.
     - Maven Central credentials come from the macOS keychain (`maven-central-username` and `maven-central-password`,
       account `maven-central`), through the Makefile's `MAVEN_CENTRAL_ENV`, never `~/.gradle/gradle.properties`.
       Both publishing targets run `_check-maven-central-env` first, which names a missing entry; it only looks the
-      entries up, never reading a value, so it doesn't set off the keychain's prompt.
+      entries up, never reading a value, so it doesn't set off the keychain's prompt. An entry asks before each read
+      only if it was added with `-T ""`, as the checklist's command does; otherwise it trusts `security` itself.
     - `make publish-snapshot` and `make publish-maven-central` upload to Maven Central, `make release-promote`
       pushes to `master`, and `make release` does both and creates the GitHub release, so never run them unasked.
       `make publish-local` and `make publish-local-snapshot` publish to `~/.m2`.

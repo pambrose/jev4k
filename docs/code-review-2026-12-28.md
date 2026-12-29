@@ -19,7 +19,7 @@ the tool's documentation. Where an issue rests only on a scratch run, or wasn't 
 Every issue has a number. When one is fixed, tick its box in the summary and in the plan, and update the count
 below in the same change.
 
-**Status: 10 of 15 fixed.** No high, 6 medium, 4 low, 5 nit.
+**Status: 14 of 15 fixed.** No high, 6 medium, 4 low, 5 nit.
 
 ## Summary
 
@@ -37,7 +37,7 @@ below in the same change.
 ### Low
 
 - [ ] [#7](#issue-7) The required `ci-ok` and `docs` checks accept a result from any source, not only GitHub Actions
-- [ ] [#8](#issue-8) The documented `security add-generic-password` command makes entries that are read without a prompt
+- [x] [#8](#issue-8) The documented `security add-generic-password` command makes entries that are read without a prompt
   (pre-existing)
 - [x] [#9](#issue-9) `make release` can't be resumed once a hotfix has reached `master`
 - [x] [#10](#issue-10) An empty or refused keychain entry no longer stops a publish before the build
@@ -46,9 +46,9 @@ below in the same change.
 
 - [x] [#11](#issue-11) `make release-check` passes release notes that give the previous version's coordinates
 - [x] [#12](#issue-12) A failed docs deploy is reported as waiting for approval
-- [ ] [#13](#issue-13) The changelog's `[Unreleased]` link always shows an empty comparison
-- [ ] [#14](#issue-14) The checklist's "Current state" table still calls 0.5.1 the release in progress (pre-existing)
-- [ ] [#15](#issue-15) The checklist says `make release` does every item of steps 6 and 7, but some are left to you
+- [x] [#13](#issue-13) The changelog's `[Unreleased]` link always shows an empty comparison
+- [x] [#14](#issue-14) The checklist's "Current state" table still calls 0.5.1 the release in progress (pre-existing)
+- [x] [#15](#issue-15) The checklist says `make release` does every item of steps 6 and 7, but some are left to you
 
 ## Plan: order and grouping of fixes
 
@@ -58,8 +58,8 @@ its issues are ticked.
 
 ### Now
 
-- [ ] **1. Tie the required checks to GitHub Actions.** A repository setting, changed by the owner; the checklist's
-  note goes in group 4.
+- [ ] **1. Tie the required checks to GitHub Actions.** A repository setting, changed by the owner. Record it in
+  step 11 of the checklist's one-time setup once it is done.
   - [ ] [#7](#issue-7) Set `app_id` 15368 on `ci-ok` and `docs` in both branches' protection
 
 ### Before publishing 0.5.2
@@ -80,11 +80,11 @@ its issues are ticked.
 
 ### Any time
 
-- [ ] **4. Correct the release documents.**
-  - [ ] [#8](#issue-8) Add `-T ""` to the command in the `Makefile` (twice) and in the checklist's step 6
-  - [ ] [#13](#issue-13) Point `[Unreleased]` at `compare/0.5.1...develop`
-  - [ ] [#14](#issue-14) Update the three stale rows and the "Verified" line
-  - [ ] [#15](#issue-15) List the items `make release` leaves to you
+- [x] **4. Correct the release documents.**
+  - [x] [#8](#issue-8) Add `-T ""` to the command in the `Makefile` (twice) and in the checklist's step 6
+  - [x] [#13](#issue-13) Point `[Unreleased]` at `compare/0.5.1...develop`
+  - [x] [#14](#issue-14) Update the three stale rows and the "Verified" line
+  - [x] [#15](#issue-15) List the items `make release` leaves to you
 
 ## Issues
 
