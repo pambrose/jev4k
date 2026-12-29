@@ -414,15 +414,18 @@ without them keep compiling.
       `master` to it with `make release-promote` before creating the GitHub release, whose tag the site deploys from.
       `make release` runs those steps in the maintainer's terminal (signing asks for the GPG passphrase): it asks
       before publishing, and skips any step already done, so a run that failed partway is resumed by running it again
-      from the same commit. `make release-check` checks the release documents, that the version isn't tagged or on
-      Central yet, and the credentials; it reads no keychain secret, since the entries ask before every read.
+      from the same commit (answering `w` at the prompt when the version is uploaded but Central doesn't serve it yet).
+      Its requests to Central carry a changing query string, because the CDN caches a 404. `make release-check` checks
+      the release documents, that the version isn't tagged or on Central yet, and the credentials; it reads no keychain
+      secret, since the entries ask before every read.
     - The Dokka HTML is packaged as the javadoc jar, alongside a sources jar and POM metadata (Apache 2.0,
       github.com/pambrose/jev4k).
     - `publishToMavenCentral(automaticRelease = true)`.
     - Signing happens only when `signingInMemoryKey` is supplied. The Makefile's `GPG_ENV` supplies it from
       `GPG_SIGNING_KEY_ID`, and the passphrase from the macOS keychain (`gradle-signing-password` / `gpg-signing`).
-      Every process the build starts inherits `GPG_ENV` and `MAVEN_CENTRAL_ENV`, so step 6 of the release checklist
-      stops the Gradle and Kotlin daemons after a publish.
+      Every process the build starts inherits `GPG_ENV` and `MAVEN_CENTRAL_ENV`, and a daemon would keep them for hours,
+      so the Makefile's `PUBLISH`, which both publishing targets use, runs Gradle with `--no-daemon`. It stops before
+      the build, naming the keychain entry, when a value is empty or can't be read.
     - Maven Central credentials come from the macOS keychain (`maven-central-username` and `maven-central-password`,
       account `maven-central`), through the Makefile's `MAVEN_CENTRAL_ENV`, never `~/.gradle/gradle.properties`.
       Both publishing targets run `_check-maven-central-env` first, which names a missing entry; it only looks the

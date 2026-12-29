@@ -138,10 +138,10 @@ From an up-to-date `develop` checkout (`git switch develop && git pull`).
 - [ ] Add a new `## [Unreleased]` section to `CHANGELOG.md` only if work continues before the next release.
 - [ ] `make release-check`, which changes nothing. It checks that the documents above name the version consistently:
   the changelog's dated section and compare link, nothing left under `[Unreleased]`, the release notes' section on the
-  same date with its Full Changelog link, the snippets and the plugin. It also checks that `gradle.properties` holds
-  the same version, that it isn't tagged or on Central yet, that `master` can fast-forward to this commit, and that the
-  signing key and Central's keychain entries exist. It reports every problem at once, and doesn't read the keychain's
-  secrets, so it asks for nothing.
+  same date with its Gradle and Maven coordinates and Full Changelog link, the snippets and the plugin. It also checks
+  that `gradle.properties` holds the same version, that it isn't tagged or on Central yet, that `master` can
+  fast-forward to this commit, and that the signing key and Central's keychain entries exist. It reports every problem
+  at once, and doesn't read the keychain's secrets, so it asks for nothing.
 
 ### 4. Commit and open the release PR
 
@@ -173,7 +173,8 @@ of `RELEASE_NOTES.md`. It skips a step that's already done (Central serves the v
 `master` is there, the release exists), so if it stops partway, fix the cause and run it again from the same commit.
 Leave the checkout alone until the publish finishes, since Gradle builds whatever is checked out: if it changes, the
 target stops before publishing or, once the version is uploaded, before tagging. While it waits for Central you can
-switch branches. The items below are what it does, and how to do each by hand.
+switch branches. If a run stops after the upload but before Central serves the version, the next one asks whether to
+publish again: answer `w` to go on waiting instead. The items below are what it does, and how to do each by hand.
 
 Signing and credentials, all outside the repository:
 
@@ -181,9 +182,9 @@ Signing and credentials, all outside the repository:
 - [ ] The macOS keychain holds the passphrase (service `gradle-signing-password`, account `gpg-signing`).
 - [ ] The macOS keychain holds Maven Central's user token from central.sonatype.com (services
       `maven-central-username` and `maven-central-password`, account `maven-central`). Both publishing targets check
-      for the two entries first. Add a missing one with
-      `security add-generic-password -a maven-central -s <service> -U -w`, which prompts for the value, so it stays out
-      of the shell's history. Delete any `mavenCentralUsername` and `mavenCentralPassword` left in
+      for the two entries first, and stop before the build, naming the entry, if one is empty or can't be read. Add a
+      missing one with `security add-generic-password -a maven-central -s <service> -U -w`, which prompts for the value,
+      so it stays out of the shell's history. Delete any `mavenCentralUsername` and `mavenCentralPassword` left in
       `~/.gradle/gradle.properties`, which every Gradle build on the machine is given.
 
 Then:
@@ -195,9 +196,10 @@ Then:
   can fast-forward to the release in step 7. It runs `publishAndReleaseToMavenCentral`, and
   `publishToMavenCentral(automaticRelease = true)` promotes the staging repository on its own, so there is
   nothing to click in the Central portal.
-- [ ] Then stop the processes the publish started. It hands Gradle the signing key, its passphrase and Maven
-  Central's user token as environment variables, every process the build starts inherits them, and a daemon keeps its
-  environment until it stops (a Gradle daemon three hours after its last build):
+- [ ] Then make sure no process the publish started is left. It hands Gradle the signing key, its passphrase and Maven
+  Central's user token as environment variables, and every process the build starts inherits them. A daemon would keep
+  them until it stopped (a Gradle daemon three hours after its last build), so the publish runs with `--no-daemon`, and
+  its processes end within seconds of it, after a Ctrl-C too. These stop any other daemon as well:
 
   ```bash
   ./gradlew --stop                                          # the Gradle daemon, and its workers, Dokka's among them
@@ -206,12 +208,14 @@ Then:
 - [ ] Confirm the artifact is really there before tagging:
 
   ```bash
-  curl -sI https://repo1.maven.org/maven2/com/pambrose/jev4k/jev4k-jvm/<version>/jev4k-jvm-<version>.jar | head -1
-  curl -sI https://repo1.maven.org/maven2/com/pambrose/jev4k/jev4k/<version>/jev4k-<version>.module | head -1
+  central=https://repo1.maven.org/maven2/com/pambrose/jev4k
+  curl -sI "$central/jev4k-jvm/<version>/jev4k-jvm-<version>.jar?$(date +%s)" | head -1
+  curl -sI "$central/jev4k/<version>/jev4k-<version>.module?$(date +%s)" | head -1
   ```
 
-  Central's indexes take a few minutes to catch up, so the jar may land before search does. Don't tag until both
-  return `200`.
+  The query string matters: Central's CDN caches a 404, so asking for a plain URL too early can hide the file long
+  after it's there. Central's indexes take a few minutes to catch up, so the jar may land before search does. Don't tag
+  until both return `200`.
 - [ ] Check the published set. `jev4k` is the root module (`.module`, POM, metadata jar); `jev4k-jvm` carries the
   jar; `jev4k-js`, `jev4k-wasm-js` and one artifact per native target (`jev4k-macosarm64`, `jev4k-linuxx64`,
   `jev4k-mingwx64`, …) carry klibs. Each has a sources jar, a Dokka HTML javadoc jar, a POM, and a `.asc` for
@@ -239,11 +243,12 @@ Then:
 - [ ] `make release-promote` — fast-forwards `master` to the tagged commit, so GitHub shows visitors the release
   Central now serves. It pushes the tag's commit, whatever is checked out, and never forces: it refuses a tag origin
   doesn't have or has on another commit, a tag that isn't on `develop` or `master`, and a `master` that has commits the
-  release lacks (an unmerged hotfix). `master`'s protection doesn't bind admins, so the owner's push goes through. Do
-  this before the GitHub release, whose docs deploy links to files on `master` (the release notes, for one). GitHub
-  answers the push with "Bypassed rule violations for refs/heads/master", listing the pull request rule and "required
-  status checks have not succeeded: 2 expected". That's normal: `base-branch` and GitGuardian only run on pull
-  requests, so they never report on a pushed commit, and `ci-ok` is still running on `develop`'s push.
+  release lacks (an unmerged hotfix). A `master` that already contains the release is left as it is. `master`'s
+  protection doesn't bind admins, so the owner's push goes through. Do this before the GitHub release, whose docs deploy
+  links to files on `master` (the release notes, for one). GitHub answers the push with "Bypassed rule violations for
+  refs/heads/master", listing the pull request rule and "required status checks have not succeeded: 2 expected". That's
+  normal: `base-branch` and GitGuardian only run on pull requests, so they never report on a pushed commit, and `ci-ok`
+  is still running on `develop`'s push.
 
 - [ ] Create the release with the `v`-prefixed title and the notes for this version:
 

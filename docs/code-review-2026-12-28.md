@@ -19,7 +19,7 @@ the tool's documentation. Where an issue rests only on a scratch run, or wasn't 
 Every issue has a number. When one is fixed, tick its box in the summary and in the plan, and update the count
 below in the same change.
 
-**Status: 3 of 15 fixed.** No high, 6 medium, 4 low, 5 nit.
+**Status: 10 of 15 fixed.** No high, 6 medium, 4 low, 5 nit.
 
 ## Summary
 
@@ -28,10 +28,10 @@ below in the same change.
 - [x] [#1](#issue-1) `make release` can publish one commit and tag another, if the checkout changes after it starts
 - [x] [#2](#issue-2) Switching branches while it waits for Central can end in "Released" with `master` unmoved and blank
   release notes
-- [ ] [#3](#issue-3) It asks Central for the jar before publishing, and the CDN's cached 404 can outlast the 30-minute
+- [x] [#3](#issue-3) It asks Central for the jar before publishing, and the CDN's cached 404 can outlast the 30-minute
   wait
-- [ ] [#4](#issue-4) A re-run before Central serves the release offers to publish it again
-- [ ] [#5](#issue-5) Ctrl-C during the publish leaves daemons running with the signing key and Central's token
+- [x] [#4](#issue-4) A re-run before Central serves the release offers to publish it again
+- [x] [#5](#issue-5) Ctrl-C during the publish leaves daemons running with the signing key and Central's token
 - [x] [#6](#issue-6) `make release VERSION=x` can ask about `x` and publish the version in `gradle.properties`
 
 ### Low
@@ -39,13 +39,13 @@ below in the same change.
 - [ ] [#7](#issue-7) The required `ci-ok` and `docs` checks accept a result from any source, not only GitHub Actions
 - [ ] [#8](#issue-8) The documented `security add-generic-password` command makes entries that are read without a prompt
   (pre-existing)
-- [ ] [#9](#issue-9) `make release` can't be resumed once a hotfix has reached `master`
-- [ ] [#10](#issue-10) An empty or refused keychain entry no longer stops a publish before the build
+- [x] [#9](#issue-9) `make release` can't be resumed once a hotfix has reached `master`
+- [x] [#10](#issue-10) An empty or refused keychain entry no longer stops a publish before the build
 
 ### Nit
 
-- [ ] [#11](#issue-11) `make release-check` passes release notes that give the previous version's coordinates
-- [ ] [#12](#issue-12) A failed docs deploy is reported as waiting for approval
+- [x] [#11](#issue-11) `make release-check` passes release notes that give the previous version's coordinates
+- [x] [#12](#issue-12) A failed docs deploy is reported as waiting for approval
 - [ ] [#13](#issue-13) The changelog's `[Unreleased]` link always shows an empty comparison
 - [ ] [#14](#issue-14) The checklist's "Current state" table still calls 0.5.1 the release in progress (pre-existing)
 - [ ] [#15](#issue-15) The checklist says `make release` does every item of steps 6 and 7, but some are left to you
@@ -69,14 +69,14 @@ its issues are ticked.
   - [x] [#1](#issue-1) Stop unless HEAD and the tree are unchanged, after the prompt and again after the publish
   - [x] [#6](#issue-6) Fail `_release-docs-check` unless `gradle.properties` says `version=$(VERSION)`
   - [x] [#2](#issue-2) Pass `VERSION` to the `release-promote` sub-make, and read the notes from the saved commit
-- [ ] **3. Make waiting, interrupting and re-running safe.** Same recipe as group 2, so do it second.
-  - [ ] [#3](#issue-3) Add a changing query string and a time limit to `CENTRAL_STATUS`
-  - [ ] [#4](#issue-4) Let the prompt accept "already uploaded, just wait", and reword "Nothing was published"
-  - [ ] [#5](#issue-5) Publish with `--no-daemon`
-  - [ ] [#10](#issue-10) Stop and name the keychain entry when a value comes back empty
-  - [ ] [#9](#issue-9) Exit 0 from `release-promote` when `origin/master` already contains the tagged commit
-  - [ ] [#11](#issue-11) Require both of the new version's coordinates in the release notes' section
-  - [ ] [#12](#issue-12) Report a docs run that finished without success, and exit 1
+- [x] **3. Make waiting, interrupting and re-running safe.** Same recipe as group 2, so do it second.
+  - [x] [#3](#issue-3) Add a changing query string and a time limit to `CENTRAL_STATUS`
+  - [x] [#4](#issue-4) Let the prompt accept "already uploaded, just wait", and reword "Nothing was published"
+  - [x] [#5](#issue-5) Publish with `--no-daemon`
+  - [x] [#10](#issue-10) Stop and name the keychain entry when a value comes back empty
+  - [x] [#9](#issue-9) Exit 0 from `release-promote` when `origin/master` already contains the tagged commit
+  - [x] [#11](#issue-11) Require both of the new version's coordinates in the release notes' section
+  - [x] [#12](#issue-12) Report a docs run that finished without success, and exit 1
 
 ### Any time
 
