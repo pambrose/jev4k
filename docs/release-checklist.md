@@ -13,7 +13,7 @@ and a hotfix (see [Hotfixes](#hotfixes)). `AGENTS.md`'s Branches section has the
 ## Current state
 
 Verified 2026-09-20; the branch rows on 2026-12-06, the deploy row on 2026-12-16, the review and ruleset rows on
-2026-12-27, and the tag, Central, version and release-document rows on 2026-12-29.
+2026-12-27, and the required-check, tag, Central, version and release-document rows on 2026-12-29.
 
 | Item                                  | State                                                       |
 |---------------------------------------|-------------------------------------------------------------|
@@ -79,6 +79,10 @@ Verified 2026-09-20; the branch rows on 2026-12-06, the deploy row on 2026-12-16
       access but no admin rights could now merge a pull request whose checks pass.
     - [x] Added the "Release tags: no moving or deleting" ruleset, which has no admin bypass. "Protect tags" still
       decides who can create a tag.
+12. [x] **Accept `ci-ok` and `docs` only from GitHub Actions (2026-12-29).** Both branches' protection now ties the two
+    checks to its app (`app_id` 15368), as GitHub had already done for `base-branch`. Before, anything that could set a
+    commit status could report them, so a stolen write token could merge a pull request whose checks never ran. A
+    change to the workflows or the build can still make them pass, so read the diff before a release (step 2 below).
 
 ## Every release
 
