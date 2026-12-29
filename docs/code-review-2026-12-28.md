@@ -317,8 +317,8 @@ at 0.5.1 until the next release. Its API reports 0 commits for that comparison, 
 
 **Nit** · Release checklist · small · pre-existing · `docs/release-checklist.md:33`, `:35`, `:36`
 
-**What's wrong.** The table lists tags and Central only up to 0.5.0, although 0.5.1 is tagged, released and on Central.
-#56 edited other rows and the "Verified" line, but not these.
+**What's wrong.** The table lists tags and Central only up to 0.5.0, although 0.5.1 is tagged, released and on
+Central. The change in #56 edited other rows and the "Verified" line, but not these.
 
 **Fix.** Update the three rows and their date, as step 8 asks after each release.
 
