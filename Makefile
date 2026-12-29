@@ -363,9 +363,13 @@ release-check: _require-version _require-macos  ## Check the release docs, the v
 # from RELEASE_NOTES.md's section. It asks before publishing. A step already done is skipped (Central serves VERSION,
 # the tag names HEAD, master is there, the release exists), so after a failure, fix the cause and run it again from
 # the same commit. The docs deploy that the release starts still waits for your approval.
+# Gradle builds whatever is checked out when it runs, so a checkout that changed since it was checked stops the run,
+# before the publish or before the tag. After that, everything comes from the saved commit and VERSION, not from the
+# checkout, so switching branches while it waits for Central does no harm.
 release: _require-version _require-macos _require-gh  ## Publish VERSION from HEAD, then tag, promote and create the GitHub release (asks first)
 	@set -e; \
 	head=$$(git rev-parse HEAD); short=$$(git rev-parse --short HEAD); subject=$$(git log -1 --format=%s); \
+	unchanged() { [ "$$(git rev-parse HEAD)" = "$$head" ] && [ -z "$$(git status --porcelain)" ]; }; \
 	$(SUBMAKE) _release-tree-check _release-docs-check; \
 	published=no; \
 	case "$$($(call CENTRAL_STATUS,$(CENTRAL_JAR)))" in \
@@ -375,10 +379,15 @@ release: _require-version _require-macos _require-gh  ## Publish VERSION from HE
 		printf 'Publish %s to Maven Central from %s, "%s"? [y/N] ' "$(VERSION)" "$$short" "$$subject"; \
 		read -r answer || answer=; \
 		case "$$answer" in y|Y) ;; *) echo "Nothing was published"; exit 1 ;; esac; \
+		unchanged || { echo "ERROR: the checkout changed since it was checked, so nothing was published;" \
+			"check out the commit to release, clean, and run make release again" >&2; exit 1; }; \
 		status=0; $(SUBMAKE) publish-maven-central || status=$$?; \
 		$(GRADLE) --stop >/dev/null 2>&1 || true; \
 		pkill -f org.jetbrains.kotlin.daemon.KotlinCompileDaemon || true; \
 		[ $$status -eq 0 ] || exit $$status; \
+		unchanged || { echo "ERROR: $(VERSION) was uploaded, but the checkout changed during the publish, so it isn't" \
+			"tagged. Find out which commit was built; once Central serves $(VERSION), check that commit out, clean," \
+			"and run make release again" >&2; exit 1; }; \
 		published=yes ;; \
 	*) echo "ERROR: couldn't reach Maven Central" >&2; exit 1 ;; \
 	esac; \
@@ -407,12 +416,13 @@ release: _require-version _require-macos _require-gh  ## Publish VERSION from HE
 	fi; \
 	remote=$$(git ls-remote --tags origin "refs/tags/$(VERSION)"); \
 	[ -n "$$remote" ] || git push --quiet origin "refs/tags/$(VERSION)"; \
-	$(SUBMAKE) release-promote; \
+	$(SUBMAKE) VERSION="$(VERSION)" release-promote; \
 	if gh release view "$(VERSION)" >/dev/null 2>&1; then \
 		echo "The GitHub release $(VERSION) already exists"; \
 	else \
 		notes=$$(mktemp); \
-		awk -v h='## v$(VERSION) — ' 'index($$0, h) == 1 { f = 1; next } /^## v/ { f = 0 } f' RELEASE_NOTES.md \
+		git show "$$head:RELEASE_NOTES.md" \
+			| awk -v h='## v$(VERSION) — ' 'index($$0, h) == 1 { f = 1; next } /^## v/ { f = 0 } f' \
 			| sed '/./,$$!d' > "$$notes"; \
 		gh release create "$(VERSION)" --verify-tag --title "v$(VERSION)" --notes-file "$$notes"; \
 		rm -f "$$notes"; \
@@ -474,9 +484,13 @@ _release-tree-check:
 # The release documents name VERSION, as step 3 of docs/release-checklist.md has them: CHANGELOG.md's dated section,
 # with nothing left under [Unreleased], and its compare link; RELEASE_NOTES.md's section, on the same date, ending with
 # its Full Changelog link; every jev4k dependency line in the README, the Installation page's snippets and the skill;
-# and the plugin's version. A date other than today is only a warning.
+# and the plugin's version. gradle.properties must hold VERSION too, since Gradle publishes the version there even when
+# make was given another one. A date other than today is only a warning.
 _release-docs-check:
 	@problems=0; problem() { echo "ERROR: $$*" >&2; problems=1; }; \
+	version=$$(sed -n 's/^version=//p' gradle.properties); \
+	[ "$$version" = "$(VERSION)" ] \
+		|| problem "gradle.properties says version=$$version, which is what Gradle would publish, not $(VERSION)"; \
 	date=$$(sed -n 's/^## \[$(VERSION_RE)\] - \([0-9]\{4\}-[0-9]\{2\}-[0-9]\{2\}\)$$/\1/p' CHANGELOG.md); \
 	[ -n "$$date" ] || problem "CHANGELOG.md has no '## [$(VERSION)] - YYYY-MM-DD' section"; \
 	grep -qE '^\[$(VERSION_RE)\]: https://github\.com/pambrose/jev4k/(compare/[^ ]+\.\.\.|releases/tag/)$(VERSION_RE)$$' \
