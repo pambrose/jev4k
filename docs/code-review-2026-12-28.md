@@ -19,7 +19,7 @@ the tool's documentation. Where an issue rests only on a scratch run, or wasn't 
 Every issue has a number. When one is fixed, tick its box in the summary and in the plan, and update the count
 below in the same change.
 
-**Status: 14 of 15 fixed.** No high, 6 medium, 4 low, 5 nit.
+**Status: 15 of 15 fixed.** No high, 6 medium, 4 low, 5 nit.
 
 ## Summary
 
@@ -36,7 +36,7 @@ below in the same change.
 
 ### Low
 
-- [ ] [#7](#issue-7) The required `ci-ok` and `docs` checks accept a result from any source, not only GitHub Actions
+- [x] [#7](#issue-7) The required `ci-ok` and `docs` checks accept a result from any source, not only GitHub Actions
 - [x] [#8](#issue-8) The documented `security add-generic-password` command makes entries that are read without a prompt
   (pre-existing)
 - [x] [#9](#issue-9) `make release` can't be resumed once a hotfix has reached `master`
@@ -58,9 +58,9 @@ its issues are ticked.
 
 ### Now
 
-- [ ] **1. Tie the required checks to GitHub Actions.** A repository setting, changed by the owner. Record it in
-  step 11 of the checklist's one-time setup once it is done.
-  - [ ] [#7](#issue-7) Set `app_id` 15368 on `ci-ok` and `docs` in both branches' protection
+- [x] **1. Tie the required checks to GitHub Actions.** A repository setting, changed on 2026-12-29 and recorded as
+  step 12 of the checklist's one-time setup.
+  - [x] [#7](#issue-7) Set `app_id` 15368 on `ci-ok` and `docs` in both branches' protection
 
 ### Before publishing 0.5.2
 

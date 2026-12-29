@@ -33,11 +33,11 @@ of `docs/release-checklist.md`), so never squash, merge or rebase `develop` into
 apart. `make publish-maven-central` refuses a commit `master` couldn't fast-forward to (`_check-promotable`). The
 `Base Branch` workflow fails a pull request into `master` from any branch but a `hotfix/` one, and `master`'s branch
 protection requires its `base-branch` check. Both branches' protection requires `ci-ok`, `docs` and GitGuardian,
-strictly, so a pull request goes behind when its base moves. Neither requires an approval, since the maintainer can't
-approve their own pull requests: once the checks pass, merge each one, Dependabot's included, with
-`gh pr merge <number> --squash` (`--merge` for a merge of `master`, below). Don't add `--admin`, which merges a pull
-request whose checks failed too. One tag ruleset lets only admins create a tag, and another lets nobody, admins
-included, move or delete one.
+each from its own app (the first two from GitHub Actions), and strictly, so a pull request goes behind when its base
+moves. Neither requires an approval, since the maintainer can't approve their own pull requests: once the checks pass,
+merge each one, Dependabot's included, with `gh pr merge <number> --squash` (`--merge` for a merge of `master`, below).
+Don't add `--admin`, which merges a pull request whose checks failed too. One tag ruleset lets only admins create a
+tag, and another lets nobody, admins included, move or delete one.
 
 Dependabot's version updates go to `develop` (`target-branch`), but its security updates always open against `master`,
 whatever the config says: retarget each with `gh pr edit <number> --base develop`. A fix the last release can't wait
