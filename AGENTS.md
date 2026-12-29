@@ -33,18 +33,18 @@ of `docs/release-checklist.md`), so never squash, merge or rebase `develop` into
 apart. `make publish-maven-central` refuses a commit `master` couldn't fast-forward to (`_check-promotable`). The
 `Base Branch` workflow fails a pull request into `master` from any branch but a `hotfix/` one, and `master`'s branch
 protection requires its `base-branch` check. Both branches' protection requires `ci-ok`, `docs` and GitGuardian,
-strictly, so a pull request goes behind when its base moves, and one approving review. The maintainer can't approve
-their own pull requests and only an admin can skip the review, so merge each one, Dependabot's included, with
-`gh pr merge <number> --squash --admin` (`--merge --admin` for a merge of `master`, below); a plain `gh pr merge` is
-refused. A token with write access but no admin rights therefore can't merge unreviewed code. A tag ruleset likewise
-lets only admins create, move or delete a tag.
+strictly, so a pull request goes behind when its base moves. Neither requires an approval, since the maintainer can't
+approve their own pull requests: once the checks pass, merge each one, Dependabot's included, with
+`gh pr merge <number> --squash` (`--merge` for a merge of `master`, below). Don't add `--admin`, which merges a pull
+request whose checks failed too. One tag ruleset lets only admins create a tag, and another lets nobody, admins
+included, move or delete one.
 
 Dependabot's version updates go to `develop` (`target-branch`), but its security updates always open against `master`,
 whatever the config says: retarget each with `gh pr edit <number> --base develop`. A fix the last release can't wait
 for goes to `master` from a `hotfix/` branch (the checklist's Hotfixes): released from there as a patch, or, for a docs
 fix, deployed with `gh workflow run docs.yml` alone, which runs on `master`. Then `master` is merged into `develop`, so
 `develop` again holds everything `master` does and the next release can fast-forward it: merge `origin/master` into a
-branch of `develop`, and merge that branch's pull request with a merge commit (`gh pr merge --merge --admin`), never a
+branch of `develop`, and merge that branch's pull request with a merge commit (`gh pr merge --merge`), never a
 squash. Never open that pull request from `master` itself: it's behind `develop`, so it can't merge, and updating its
 branch would merge `develop` into `master`.
 
