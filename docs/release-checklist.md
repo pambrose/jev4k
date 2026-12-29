@@ -12,7 +12,8 @@ and a hotfix (see [Hotfixes](#hotfixes)). `AGENTS.md`'s Branches section has the
 
 ## Current state
 
-Verified 2026-09-20; the branch rows on 2026-12-06, and the release, review, tag and deploy rows on 2026-12-16.
+Verified 2026-09-20; the branch rows on 2026-12-06, the release, tag and deploy rows on 2026-12-16, and the review and
+ruleset rows on 2026-12-27.
 
 | Item                                  | State                                                       |
 |---------------------------------------|-------------------------------------------------------------|
@@ -27,8 +28,8 @@ Verified 2026-09-20; the branch rows on 2026-12-06, and the release, review, tag
 | Site deploys                          | on a release or a manual `docs.yml` run, once approved      |
 | Required checks on `master`           | `ci-ok`, `docs`, GitGuardian and `base-branch`              |
 | Required checks on `develop`          | `ci-ok`, `docs` and GitGuardian                             |
-| Required reviews                      | 1 on `develop` and `master`; admins merge with `--admin`    |
-| Tag ruleset                           | "Protect tags": only admins create, move or delete tags     |
+| Required reviews                      | none; a pull request still needs its checks                 |
+| Tag rulesets                          | only admins create tags, and nobody moves or deletes them   |
 | Git tags                              | ✅ `0.1.0` through `0.5.0` (`25c3fa7`), all released        |
 | `com.pambrose:jev4k` on Maven Central | ✅ 0.1.0 published, signed, and resolvable                  |
 | `com.pambrose.jev4k:jev4k` on Central | ✅ 0.5.0 published, signed, and resolvable                  |
@@ -69,10 +70,15 @@ Verified 2026-09-20; the branch rows on 2026-12-06, and the release, review, tag
     - [x] Left `master` the default branch, so visitors see the last release.
     - [x] Retargeted Dependabot's open pull request (#30), opened against `master` before the change, to `develop`.
 10. [x] **Lock down merges, tags and deploys (2026-12-16),** after a review of what a stolen write token could reach:
-    - [x] Required one approving review on `develop` and `master`. Admins still bypass it, so the owner merges with
-      `gh pr merge --admin`, and `make release-promote` still pushes to `master`.
+    - [x] Required one approving review on `develop` and `master`, which only an admin could bypass. Step 11 dropped it.
     - [x] Named the owner as a required reviewer on the `github-pages` environment, so every deploy waits for approval.
     - [x] Added the "Protect tags" ruleset: only the admin role can create, update or delete a tag.
+11. [x] **Drop the required review and lock tags for admins too (2026-12-27):**
+    - [x] Dropped the approving review on `develop` and `master`. Nobody else can approve the owner's pull requests, so
+      every merge took `gh pr merge --admin`, which skips failing checks too. In exchange, a stolen token with write
+      access but no admin rights could now merge a pull request whose checks pass.
+    - [x] Added the "Release tags: no moving or deleting" ruleset, which has no admin bypass. "Protect tags" still
+      decides who can create a tag.
 
 ## Every release
 
@@ -150,9 +156,9 @@ The release is published after the merge, from the squash commit on `develop`, s
 from exactly the commit the tag names. Merging into `develop` changes nothing visitors see: the README GitHub shows is
 `master`'s, which moves to the release only in step 7, once Central serves it.
 
-- [ ] Squash-merge the release PR with `gh pr merge <number> --squash --admin`, since nobody else can approve it, then
-  update `develop` locally (`git switch develop && git pull`) and delete the release branch. Branch protection only
-  merges a PR that is up to date with `develop`, so the squash commit's tree is the one the checks passed on.
+- [ ] Squash-merge the release PR with `gh pr merge <number> --squash` once its checks pass, then update `develop`
+  locally (`git switch develop && git pull`) and delete the release branch. Branch protection only merges a PR that is
+  up to date with `develop`, so the squash commit's tree is the one the checks passed on.
 - [ ] Note the squash commit's hash (`git rev-parse HEAD`). Step 6 publishes that commit, and step 7 tags it and
   fast-forwards `master` to it, even if something else lands on `develop` in between.
 
@@ -224,7 +230,8 @@ Then:
 
   The javadoc jars published in step 6 link their sources to `tree/<version>`, so those links work once this tag
   exists, and open the lines that were published, since the tag is the commit they were built from. The "Protect
-  tags" ruleset lets only admins push a tag, so the owner's push goes through.
+  tags" ruleset lets only admins push a tag, so the owner's push goes through. Check the commit first: once pushed, a
+  tag can't be moved or deleted.
 
 - [ ] `make release-promote` — fast-forwards `master` to the tagged commit, so GitHub shows visitors the release
   Central now serves. It pushes the tag's commit, whatever is checked out, and never forces: it refuses a tag origin
@@ -274,7 +281,7 @@ A fix the last release can't wait for goes to `master`, since `develop` holds wo
 
 1. Branch from `master` with a `hotfix/` name (`git switch -c hotfix/<name> origin/master`), the only branches the
    `Base Branch` check lets into `master`, and open its pull request with `gh pr create --base master`. Merge it with
-   `gh pr merge <number> --squash --admin`. For a docs fix, that's the whole change: `gh workflow run docs.yml`, which
+   `gh pr merge <number> --squash`. For a docs fix, that's the whole change: `gh workflow run docs.yml`, which
    runs on `master`, then deploys it once you approve the deployment.
 2. For a patch release, make steps 1-3 on the hotfix branch too, and once it's merged, follow steps 5-8 from an
    up-to-date `master` checkout in place of `develop`. `make release-promote` then has nothing to push.
@@ -289,7 +296,7 @@ A fix the last release can't wait for goes to `master`, since `develop` holds wo
    ```
 
    Where the changelogs conflict, keep `develop`'s `Unreleased` section above the hotfix's. Once the pull request's
-   checks pass, merge it with a merge commit, never a squash: `gh pr merge <number> --merge --admin`. `develop` then
+   checks pass, merge it with a merge commit, never a squash: `gh pr merge <number> --merge`. `develop` then
    holds everything `master` does, so the next release fast-forwards `master` again; `make publish-maven-central`
    refuses one that couldn't.
 
