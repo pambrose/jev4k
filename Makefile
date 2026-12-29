@@ -79,9 +79,10 @@ GPG_ENV = \
 # maven-central), shared by every repository that publishes this way. They reach only the publishing commands, as the
 # vanniktech plugin's mavenCentralUsername and mavenCentralPassword, never ~/.gradle/gradle.properties, which every
 # Gradle build on the machine is given. Add them once with
-#   security add-generic-password -a maven-central -s maven-central-username -U -w
-#   security add-generic-password -a maven-central -s maven-central-password -U -w
-# each of which asks for the value, so it stays out of the shell's history.
+#   security add-generic-password -a maven-central -s maven-central-username -T "" -U -w
+#   security add-generic-password -a maven-central -s maven-central-password -T "" -U -w
+# each of which asks for the value, so it stays out of the shell's history. -T "" makes macOS ask before each read:
+# without it the entry trusts the security command, so any program running as you can read it silently.
 MAVEN_CENTRAL_ENV = \
 	$(call KEYCHAIN_VALUE,ORG_GRADLE_PROJECT_mavenCentralUsername,maven-central,maven-central-username); \
 	$(call KEYCHAIN_VALUE,ORG_GRADLE_PROJECT_mavenCentralPassword,maven-central,maven-central-password)
@@ -493,7 +494,7 @@ _check-gpg-env:
 _check-maven-central-env:
 	@for entry in maven-central-username maven-central-password; do \
 		if ! security find-generic-password -a 'maven-central' -s "$$entry" >/dev/null 2>&1; then \
-			echo "ERROR: keychain entry '$$entry' (account 'maven-central') is missing; add it with: security add-generic-password -a maven-central -s $$entry -U -w" >&2; \
+			echo "ERROR: keychain entry '$$entry' (account 'maven-central') is missing; add it with: security add-generic-password -a maven-central -s $$entry -T \"\" -U -w" >&2; \
 			exit 1; \
 		fi; \
 	done

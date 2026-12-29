@@ -28,6 +28,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   before the build, naming the entry, if a value is empty or can't be read.
 - The publishing targets run Gradle with `--no-daemon`, so no daemon is left holding the signing key and Central's
   token, even after a Ctrl-C.
+- The documented command for adding Central's keychain entries passes `-T ""`, so macOS asks before each read.
+  Without it, any program running as the same user could read them silently.
 - `make release-promote` succeeds, changing nothing, when `master` already contains the release, as when a hotfix was
   merged on top of it.
 - `settings.gradle.kts` lists Maven Central after the Gradle Plugin Portal again. The portal redirects some plugins,
@@ -756,7 +758,7 @@ First release: a Kotlin DSL and client for [TypeSafe](https://docs.typesafe.ai)'
 - Dokka KDocs for the public API at <https://jev4k.com/kdocs/>.
 - `llms.txt` at <https://jev4k.com/llms.txt>, indexing the site for coding agents.
 
-[Unreleased]: https://github.com/pambrose/jev4k/compare/0.5.1...HEAD
+[Unreleased]: https://github.com/pambrose/jev4k/compare/0.5.1...develop
 [0.5.1]: https://github.com/pambrose/jev4k/compare/0.5.0...0.5.1
 [0.5.0]: https://github.com/pambrose/jev4k/compare/0.4.2...0.5.0
 [0.4.2]: https://github.com/pambrose/jev4k/compare/0.4.1...0.4.2
