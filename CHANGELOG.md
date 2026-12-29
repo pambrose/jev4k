@@ -17,13 +17,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   publishing, publishes, stops the daemons that saw the credentials, waits until Central serves the release, tags and
   pushes the commit, moves `master` with `make release-promote`, and creates the GitHub release from
   `RELEASE_NOTES.md`. A step already done is skipped, so a run that failed partway is resumed by running it again.
-  It stops, before publishing or before tagging, if the checkout changes while it asks or builds.
+  It stops, before publishing or before tagging, if the checkout changes while it asks or builds. Answering `w`
+  instead of publishing waits for a version an earlier run uploaded.
   `.claude/settings.json` makes Claude Code ask before running it, as for the other publishing targets.
 
 ### Changed
 
 - The publishing targets' credential checks only look up the keychain entries instead of reading their values, so
-  they no longer set off a keychain prompt for each entry before the publish asks again.
+  they no longer set off a keychain prompt for each entry before the publish asks again. The publish itself stops
+  before the build, naming the entry, if a value is empty or can't be read.
+- The publishing targets run Gradle with `--no-daemon`, so no daemon is left holding the signing key and Central's
+  token, even after a Ctrl-C.
+- `make release-promote` succeeds, changing nothing, when `master` already contains the release, as when a hotfix was
+  merged on top of it.
 - `settings.gradle.kts` lists Maven Central after the Gradle Plugin Portal again. The portal redirects some plugins,
   KSP among them, to Central, and twice on 2026-12-16 a CI job failed because the portal reported KSP 2.3.16 as not
   found; Gradle now tries Central next.
