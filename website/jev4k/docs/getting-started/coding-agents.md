@@ -62,8 +62,6 @@ and other agents.
   page of these docs with a line on what it covers. Point a coding agent without the skill at it before it starts; the
   rules below do that for every session.
 - The [KDocs](../api.md) list every public type and function.
-- [Context7](https://context7.com/pambrose/jev4k) indexes jev4k's docs. Its chat answers questions on every page of
-  this site, and an agent with Context7's MCP server can look jev4k up as `/pambrose/jev4k`.
 
 ## Rules for your app's AGENTS.md
 

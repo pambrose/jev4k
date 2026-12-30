@@ -252,19 +252,11 @@ without them keep compiling.
   `slate` palette) is the default. `docs/stylesheets/extra.css` widens the page grid from 61rem to 90rem so 120-column
   examples fit without horizontal scrolling, and overrides the theme's indigo accent, `#526cfe`, which fails WCAG AA as
   text in both schemes: `#768afe` on slate, with a dark `--md-accent-bg-color` for the text drawn on it, and `#2041fe`
-  on white. Emoji and icons come from Zensical's own extension, so `mkdocs-material` isn't needed. `overrides/main.html`
-  (the theme's `custom_dir`) appends the Context7 docs chat widget's `<script>` to every page's `scripts` block;
-  `extra_javascript` can't carry the `data-library` attribute it reads.
+  on white. Emoji and icons come from Zensical's own extension, so `mkdocs-material` isn't needed.
 - **Every nav section has a plain title.** `navigation.indexes` is off: with it, a section whose first page is an
   `index.md` (Overview, Questions, Patterns) turned that page into the section's title, a link with the page's icon
   that looked like a page entry, and dropped the page's own entry from the nav. An `index.md` is listed like any other
   page, under the title `zensical.toml` gives it.
-- **Context7 and Docs7.** Two settings live on Context7, not in the repository, under the owner's Personal teamspace:
-    - The widget answers only while it is enabled in the `/pambrose/jev4k` library's owner settings, for the domains
-      listed there (`jev4k.com`, `*.jev4k.com` and `localhost`). Otherwise every question gets "The chat widget is not
-      enabled for this library." A page opened at `127.0.0.1` isn't covered.
-    - The repository is an agent-only Docs7 site (`website/jev4k/docs`, no hosting) with the PR Review Agent posting
-      comments. Its "Docs7 PR Review" check on pull requests isn't a required one.
 - **Publishing.** `.github/workflows/docs.yml` runs the same steps as `make site-build` (Zensical build with
   `--strict`, Dokka, KDocs copied to `/kdocs`) in its `docs` job on every PR and every push to `develop` or `master`,
   as a required check. It deploys to GitHub Pages only when a release is published, or on manual dispatch, so
