@@ -40,6 +40,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   KSP among them, to Central, and twice on 2026-12-16 a CI job failed because the portal reported KSP 2.3.16 as not
   found; Gradle now tries Central next.
 
+### Removed
+
+- The Context7 chat button on every page of jev4k.com, and the docs' links to Context7.
+
 ## [0.5.1] - 2026-12-16
 
 The library's API, behavior and dependencies are unchanged from 0.5.0. The docs follow Jev 1.16, TypeSafe's first
