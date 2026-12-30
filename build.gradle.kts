@@ -44,6 +44,7 @@ plugins {
     alias(libs.plugins.dokka)
     alias(libs.plugins.maven.publish)
     alias(libs.plugins.kotlinter)
+    alias(libs.plugins.pambrose.advisories)
 }
 
 // Group and version are defined in gradle.properties. `-PoverrideVersion=...` replaces the version, e.g. for the

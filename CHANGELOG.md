@@ -20,6 +20,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   It stops, before publishing or before tagging, if the checkout changes while it asks or builds. Answering `w`
   instead of publishing waits for a version an earlier run uploaded.
   `.claude/settings.json` makes Claude Code ask before running it, as for the other publishing targets.
+- `make advisories` checks the libraries jev4k ships against GitHub's advisory database and the security advisories in
+  each library's own GitHub repository, which the database can lack. It runs the `com.pambrose.advisories` 1.3.0 Gradle
+  plugin. `make release` runs it before it publishes, and a new Advisories workflow runs it every Monday on `master`, so
+  an advisory published since the last release shows up before the next one.
 
 ### Changed
 

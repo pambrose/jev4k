@@ -1,6 +1,6 @@
 .PHONY: default help stop clean clean-all build tests jvm-tests js-tests native-tests refresh tree depends kdocs \
-        site site-build clean-site check-site upgrade-site lint format detekt detekt-baseline zizmor abi-check \
-        abi-update coverage coverage-html coverage-xml coverage-log \
+        site site-build clean-site check-site upgrade-site lint format detekt detekt-baseline zizmor advisories \
+        abi-check abi-update coverage coverage-html coverage-xml coverage-log \
         coverage-verify coverage-open coverage-clean versions versions-all api-docs example hotdog-example live-tests \
         llm-evals publish-local publish-local-snapshot publish-snapshot publish-maven-central release-promote \
         release-check release upgrade-wrapper test-jdk all-tests docker-linux-tests platform-tests _check-gpg-env \
@@ -254,6 +254,12 @@ zizmor: _require-zizmor  ## Audit the GitHub Actions workflows and dependabot.ym
 	if [ -n "$$GH_TOKEN" ]; then export GH_TOKEN; else unset GH_TOKEN; echo "No GitHub token: offline audits only"; fi; \
 	zizmor .
 
+# The libraries jev4k's JVM consumers get at runtime, against GitHub's advisory database and the security advisories
+# each library's own project has published, which the database, and so Dependabot, can lack. It fails when one applies.
+# The com.pambrose.advisories Gradle plugin does the work, through gh, which has to be logged in (or GH_TOKEN set).
+advisories:  ## Check the shipped libraries against their projects' security advisories
+	$(GRADLE) advisories
+
 abi-check:  ## Check the public API against the dumps in api/ (also part of `make tests`)
 	$(GRADLE) checkKotlinAbi
 
@@ -379,10 +385,11 @@ release-check: _require-version _require-macos  ## Check the release docs, the v
 # Steps 6 and 7 of docs/release-checklist.md, run in your own terminal from the merged release commit, since signing
 # asks for the GPG passphrase: publish VERSION from HEAD, stop the daemons that saw the credentials, wait until Central
 # serves the release, tag HEAD and push the tag, fast-forward master (release-promote), and create the GitHub release
-# from RELEASE_NOTES.md's section. It asks before publishing. A step already done is skipped (Central serves VERSION,
-# the tag names HEAD, master is there, the release exists), so after a failure, fix the cause and run it again from
-# the same commit. An upload Central doesn't serve yet looks like none at all, so the publish prompt also takes w, which
-# only waits for it. The docs deploy that the release starts still waits for your approval.
+# from RELEASE_NOTES.md's section. It asks before publishing, and once told to, uploads nothing if a security advisory
+# covers a shipped library (make advisories). A step already done is skipped (Central serves VERSION, the tag names
+# HEAD, master is there, the release exists), so after a failure, fix the cause and run it again from the same commit.
+# An upload Central doesn't serve yet looks like none at all, so the publish prompt also takes w, which only waits for
+# it. The docs deploy that the release starts still waits for your approval.
 # Gradle builds whatever is checked out when it runs, so a checkout that changed since it was checked stops the run,
 # before the publish or before the tag. After that, everything comes from the saved commit and VERSION, not from the
 # checkout, so switching branches while it waits for Central does no harm.
@@ -401,6 +408,7 @@ release: _require-version _require-macos _require-gh  ## Publish VERSION from HE
 		read -r answer || answer=; \
 		case "$$answer" in \
 		y|Y) \
+			$(SUBMAKE) advisories; \
 			unchanged || { echo "ERROR: the checkout changed since it was checked, so nothing was published;" \
 				"check out the commit to release, clean, and run make release again" >&2; exit 1; }; \
 			status=0; $(SUBMAKE) publish-maven-central || status=$$?; \

@@ -766,6 +766,7 @@ make tests                  # kotlinter + detekt + ABI check + every test this h
 make jvm-tests              # the JVM tests only, the quickest loop
 make lint                   # kotlinter + detekt only
 make zizmor                 # audit the GitHub Actions workflows with zizmor, as CI does
+make advisories             # check the libraries jev4k ships against their projects' security advisories
 make format                 # auto-format with ktlint
 make kdocs                  # API docs in build/dokka/html
 make example                # run the example against the live API (needs TYPESAFE_API_KEY)

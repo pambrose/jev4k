@@ -171,7 +171,8 @@ from exactly the commit the tag names. Merging into `develop` changes nothing vi
 
 `make release`, run in your own terminal with the squash commit checked out, does this step and step 7, except for the
 four items listed below. It checks the checkout (clean, and merged into `develop`, or `master` for a hotfix) and the
-release documents. Then it asks before publishing, publishes, stops the daemons, waits until Central serves the
+release documents. Then it asks before publishing, checks the shipped libraries' security advisories
+(`make advisories`, which stops it if one applies), publishes, stops the daemons, waits until Central serves the
 release, tags and pushes the commit, runs `make release-promote`, and creates the GitHub release from this version's
 section of `RELEASE_NOTES.md`. It skips a step that's already done (Central serves the version, the tag names the
 commit, `master` is there, the release exists), so if it stops partway, fix the cause and run it again from the same
