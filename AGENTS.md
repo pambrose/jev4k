@@ -413,11 +413,11 @@ without them keep compiling.
       PR merges into `develop`, from its squash commit, tags that commit once Central serves it, and fast-forwards
       `master` to it with `make release-promote` before creating the GitHub release, whose tag the site deploys from.
       `make release` runs those steps in the maintainer's terminal (signing asks for the GPG passphrase): it asks
-      before publishing, and skips any step already done, so a run that failed partway is resumed by running it again
-      from the same commit (answering `w` at the prompt when the version is uploaded but Central doesn't serve it yet).
-      Its requests to Central carry a changing query string, because the CDN caches a 404. `make release-check` checks
-      the release documents, that the version isn't tagged or on Central yet, and the credentials; it reads no keychain
-      secret, so it sets off no prompt.
+      before publishing, runs `make advisories` once told to publish, and skips any step already done, so a run that
+      failed partway is resumed by running it again from the same commit (answering `w` at the prompt when the version
+      is uploaded but Central doesn't serve it yet). Its requests to Central carry a changing query string, because the
+      CDN caches a 404. `make release-check` checks the release documents, that the version isn't tagged or on Central
+      yet, and the credentials; it reads no keychain secret, so it sets off no prompt.
     - The Dokka HTML is packaged as the javadoc jar, alongside a sources jar and POM metadata (Apache 2.0,
       github.com/pambrose/jev4k).
     - `publishToMavenCentral(automaticRelease = true)`.
@@ -596,6 +596,13 @@ without them keep compiling.
       holds every workflow to: `persist-credentials: false` on each checkout (`artipacked`), a 7-day Dependabot
       `cooldown`, actions pinned to SHAs, and least-privilege `permissions`. Run `make zizmor` after editing
       anything under `.github`.
+    - `.github/workflows/advisories.yml` runs `make advisories` every Monday on `master`, the last release. It checks
+      the libraries JVM consumers get at runtime against GitHub's advisory database and the advisories each library's
+      own project published, which the database, and so Dependabot, can lack, with the `com.pambrose.advisories`
+      Gradle plugin. No pull request runs it, since a new advisory would fail them all; `make release` runs it before
+      it publishes. In `build.gradle.kts`, `advisories { ignore("GHSA-…", "reason") }` leaves out an advisory that
+      doesn't apply, and `repository("group:name", "owner/repository")` names the project of a library the plugin
+      doesn't know, which otherwise fails the check.
     - A `test` job in the same workflow runs `jvmTest` on JDK 17, 21 and 25. Tests otherwise run on the
       toolchain JVM whatever the runner uses, so `-PtestJavaVersion=<n>` repoints `jvmTest`'s `javaLauncher`.
       `-XX:+EnableDynamicAgentLoading` is passed on every JDK: 21 introduced the warning it silences, not the
@@ -642,6 +649,7 @@ make format                                           # auto-format sources with
 make detekt                                           # detekt static analysis only
 make detekt-baseline                                  # regenerate config/detekt/baseline.xml
 make zizmor                                           # audit .github's workflows and dependabot.yml, as CI does
+make advisories                                       # check the shipped libraries' security advisories (needs gh)
 make abi-check                                        # check the public API against api/
 make abi-update                                       # rewrite the api/ dumps after an intended change (macOS)
 make example                                          # run TriageExample against the live API (needs TYPESAFE_API_KEY)

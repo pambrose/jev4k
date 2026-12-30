@@ -42,6 +42,9 @@ To run a single test class:
   pinned SHA that isn't a commit of its action, use `GH_TOKEN` or the gh CLI's login, and are skipped without
   either. CI runs the same audits: a pull request fails on any finding, while pushes to `develop` or `master` and a
   weekly run report to the repository's code scanning alerts.
+- **Security advisories.** `make advisories` checks the libraries jev4k's JVM users get against GitHub's advisory
+  database and the advisories each library's own project has published, which the database can lack. It needs the gh
+  CLI's login, or `GH_TOKEN`. `make release` runs it before it publishes, and a weekly workflow runs it on `master`.
 - **No traffic leaves the machine in unit tests.** They exercise the client through Ktor's `MockEngine`, apart from five
   tests that drive the real CIO engine against loopback servers (a timeout, an untrusted certificate, a body cut short,
   an oversized declared body and an unparseable response), and one test per platform that dials a loopback port nothing
