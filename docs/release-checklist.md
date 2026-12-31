@@ -13,7 +13,7 @@ and a hotfix (see [Hotfixes](#hotfixes)). `AGENTS.md`'s Branches section has the
 ## Current state
 
 Verified 2026-09-20; the branch rows on 2026-12-06, the deploy row on 2026-12-16, the review and ruleset rows on
-2026-12-27, the required-check, tag and Central rows on 2026-12-29, and the version and release-document rows on
+2026-12-27, the required-check rows on 2026-12-29, and the tag, Central, version and release-document rows on
 2026-12-31.
 
 | Item                                  | State                                                       |
@@ -31,10 +31,10 @@ Verified 2026-09-20; the branch rows on 2026-12-06, the deploy row on 2026-12-16
 | Required checks on `develop`          | `ci-ok`, `docs` and GitGuardian                             |
 | Required reviews                      | none; a pull request still needs its checks                 |
 | Tag rulesets                          | only admins create tags, and nobody moves or deletes them   |
-| Git tags                              | ✅ `0.1.0` through `0.5.1` (`140a3f6`), all released        |
+| Git tags                              | ✅ `0.1.0` through `0.5.2` (`6ec90a4`), all released        |
 | `com.pambrose:jev4k` on Maven Central | ✅ 0.1.0 published, signed, and resolvable                  |
-| `com.pambrose.jev4k:jev4k` on Central | ✅ 0.5.1 published, signed, and resolvable                  |
-| `gradle.properties` version           | `0.5.2`, the release in progress                            |
+| `com.pambrose.jev4k:jev4k` on Central | ✅ 0.5.2 published, signed, and resolvable                  |
+| `gradle.properties` version           | `0.5.2`, the last release; not bumped since                 |
 | `gradle.properties` group             | `com.pambrose.jev4k` from 0.2.0 (0.1.0 was `com.pambrose`)  |
 | `CHANGELOG.md` / `RELEASE_NOTES.md`   | 0.5.2 dated 2026-12-31                                      |
 
