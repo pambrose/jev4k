@@ -6,7 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Narrative notes for each release are in
 [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
-## [Unreleased]
+## [0.5.2] - 2026-12-31
+
+A maintenance release. The library's API is unchanged from 0.5.1, and one dependency moves: Ktor to 3.6.3, a patch
+release. Everything else below is build, release and documentation tooling.
 
 ### Added
 
@@ -27,10 +30,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- The default `User-Agent` is `jev4k/0.5.2`.
 - Ktor is 3.6.3 (from 3.6.2), a patch release, for `ktor-client-core` and every engine (CIO on the JVM, Darwin, Curl
   and WinHttp). It's an `api` dependency, so an application's classpath moves with it. Among its fixes, cancelling a
-  request on Curl, the default engine on Linux, now aborts the transfer. kotlinx-io stays at 0.9.3, the version Ktor
-  3.6.3 brings, and kotlinx.coroutines at 1.11.0.
+  request on Curl, the default engine of the Linux native targets, now aborts the transfer. kotlinx-io stays at 0.9.3,
+  the version Ktor 3.6.3 brings, and kotlinx.coroutines at 1.11.0.
 - The tests run on Kotest 6.3.0 (from 6.2.7).
 - The publishing targets' credential checks only look up the keychain entries instead of reading their values, so
   they no longer set off a keychain prompt for each entry before the publish asks again. The publish itself stops
@@ -771,7 +775,7 @@ First release: a Kotlin DSL and client for [TypeSafe](https://docs.typesafe.ai)'
 - Dokka KDocs for the public API at <https://jev4k.com/kdocs/>.
 - `llms.txt` at <https://jev4k.com/llms.txt>, indexing the site for coding agents.
 
-[Unreleased]: https://github.com/pambrose/jev4k/compare/0.5.1...develop
+[0.5.2]: https://github.com/pambrose/jev4k/compare/0.5.1...0.5.2
 [0.5.1]: https://github.com/pambrose/jev4k/compare/0.5.0...0.5.1
 [0.5.0]: https://github.com/pambrose/jev4k/compare/0.4.2...0.5.0
 [0.4.2]: https://github.com/pambrose/jev4k/compare/0.4.1...0.4.2
