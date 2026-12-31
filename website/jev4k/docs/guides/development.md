@@ -58,11 +58,11 @@ To run a single test class:
 
 ## Branches
 
-Pull requests go to `develop`, where changes wait for the next release. `master`, the default branch GitHub shows,
-holds the last release: it moves only when a release is published, fast-forwarded to the release commit once Maven
-Central serves it, so the README and the files this site links to on GitHub always describe a version you can install.
-A pull request into `master` fails the `Base Branch` check unless it comes from a `hotfix/` branch, for a fix the last
-release can't wait for.
+Pull requests go to `develop`, where changes wait for the next release. `master`, the default branch GitHub shows, holds
+the last release: it moves only when a release is published, fast-forwarded to the release commit once Maven Central has
+accepted it, so the README and the files this site links to on GitHub always describe a published version. Central can
+take half an hour to serve a new one. A pull request into `master` fails the `Base Branch` check unless it comes from a
+`hotfix/` branch, for a fix the last release can't wait for.
 
 ## An index for agents
 

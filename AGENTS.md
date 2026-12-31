@@ -27,17 +27,17 @@ the legacy preview API shape (`/preview/evaluation`, `document`, `prompts`); `je
 Pull requests go to `develop`, never `master`: open them with `gh pr create --base develop`, since GitHub offers
 `master`, the default branch, as the base. Branch from, plan against, and rebase onto `origin/develop`. `master` holds
 the last release, which GitHub shows visitors: the README's install lines and the files the docs site's `blob/master`
-links name, so none of them names a version Maven Central doesn't serve. Only a release moves it: once Central serves
-the release and its tag is pushed, `make release-promote` fast-forwards it to the release commit on `develop` (step 7
-of `docs/release-checklist.md`), so never squash, merge or rebase `develop` into it, which would leave the two histories
-apart. `make publish-maven-central` refuses a commit `master` couldn't fast-forward to (`_check-promotable`). The
-`Base Branch` workflow fails a pull request into `master` from any branch but a `hotfix/` one, and `master`'s branch
-protection requires its `base-branch` check. Both branches' protection requires `ci-ok`, `docs` and GitGuardian,
-each from its own app (the first two from GitHub Actions), and strictly, so a pull request goes behind when its base
-moves. Neither requires an approval, since the maintainer can't approve their own pull requests: once the checks pass,
-merge each one, Dependabot's included, with `gh pr merge <number> --squash` (`--merge` for a merge of `master`, below).
-Don't add `--admin`, which merges a pull request whose checks failed too. One tag ruleset lets only admins create a
-tag, and another lets nobody, admins included, move or delete one.
+links name, so none of them names an unpublished version (Maven Central can take half an hour to serve a new one). Only
+a release moves it: once the release is published and its tag is pushed, `make release-promote` fast-forwards it to the
+release commit on `develop` (step 7 of `docs/release-checklist.md`), so never squash, merge or rebase `develop` into it,
+which would leave the two histories apart. `make publish-maven-central` refuses a commit `master` couldn't fast-forward
+to (`_check-promotable`). The `Base Branch` workflow fails a pull request into `master` from any branch but a `hotfix/`
+one, and `master`'s branch protection requires its `base-branch` check. Both branches' protection requires `ci-ok`,
+`docs` and GitGuardian, each from its own app (the first two from GitHub Actions), and strictly, so a pull request goes
+behind when its base moves. Neither requires an approval, since the maintainer can't approve their own pull requests:
+once the checks pass, merge each one, Dependabot's included, with `gh pr merge <number> --squash` (`--merge` for a merge
+of `master`, below). Don't add `--admin`, which merges a pull request whose checks failed too. One tag ruleset lets only
+admins create a tag, and another lets nobody, admins included, move or delete one.
 
 Dependabot's version updates go to `develop` (`target-branch`), but its security updates always open against `master`,
 whatever the config says: retarget each with `gh pr edit <number> --base develop`. A fix the last release can't wait
@@ -260,11 +260,12 @@ without them keep compiling.
 - **Publishing.** `.github/workflows/docs.yml` runs the same steps as `make site-build` (Zensical build with
   `--strict`, Dokka, KDocs copied to `/kdocs`) in its `docs` job on every PR and every push to `develop` or `master`,
   as a required check. It deploys to GitHub Pages only when a release is published, or on manual dispatch, so
-  jev4k.com never shows a version that isn't on Maven Central yet; a separate deploy job can be re-run on its own. A
-  release runs on its tag, so the `github-pages` environment allows tags matching `[0-9]*.[0-9]*.[0-9]*` as well as
-  `master`, but not `develop`, so a manual run from there can't deploy unreleased pages. The environment also names
-  the maintainer as a required reviewer, so every deploy job waits until they approve it (**Review deployments** on the
-  run's page). The pages' edit links (`edit_uri`) open `develop`, where pull requests go.
+  jev4k.com never shows an unpublished version; a separate deploy job can be re-run on its own. A release runs on
+  its tag, so the `github-pages` environment allows tags matching `[0-9]*.[0-9]*.[0-9]*` as well as `master`, but not
+  `develop`, so a manual run from there can't deploy unreleased pages. The environment also names the maintainer as a
+  required reviewer, so every deploy job waits until they approve it: `make release` does, with their gh login, for the
+  run its own release starts (`_release-docs-deploy`), and any other needs **Review deployments** on the run's page.
+  The pages' edit links (`edit_uri`) open `develop`, where pull requests go.
   `zensical.toml` sets `site_url`, `repo_url` and `edit_uri`, and Dokka's `homepageLink` points at
   `github.com/pambrose/jev4k`; its source links open the ref in `jev4k.sourceRef` (see Build). The repository's Pages
   source must be set to "GitHub Actions".
@@ -364,7 +365,7 @@ without them keep compiling.
       would make every `make tests` spend tokens.
     - `make llm-evals` runs Claude Code on every eval case, twice over.
     - `make publish-snapshot` and `make publish-maven-central` upload to Maven Central, `make release-promote` pushes
-      to `master`, and `make release` does all of that, pushes a tag and creates the GitHub release.
+      to `master`, and `make release` does all of that, pushes a tag, creates the GitHub release and deploys the site.
       `make release-check` only reads, so it's safe to run.
 
 ## Build
@@ -400,16 +401,19 @@ without them keep compiling.
     - `com.pambrose.jev4k:jev4k` is the root module, which Gradle resolves per target; the JVM jar is `jev4k-jvm`,
       which is what Maven consumers name. Every other target gets its own artifact (`jev4k-js`,
       `jev4k-macosarm64`, …).
-    - Releases are published from a Mac, the only host that links and tests the Apple targets as well as compiling
-      them; the publishing Makefile targets refuse to run elsewhere. The release checklist publishes after the release
-      PR merges into `develop`, from its squash commit, tags that commit once Central serves it, and fast-forwards
-      `master` to it with `make release-promote` before creating the GitHub release, whose tag the site deploys from.
-      `make release` runs those steps in the maintainer's terminal (signing asks for the GPG passphrase): it asks
-      before publishing, runs `make advisories` once told to publish, and skips any step already done, so a run that
-      failed partway is resumed by running it again from the same commit (answering `w` at the prompt when the version
-      is uploaded but Central doesn't serve it yet). Its requests to Central carry a changing query string, because the
-      CDN caches a 404. `make release-check` checks the release documents, that the version isn't tagged or on Central
-      yet, and the credentials; it reads no keychain secret, so it sets off no prompt.
+    - Releases are published from a Mac, the only host that links and tests the Apple targets as well as compiling them;
+      the publishing Makefile targets refuse to run elsewhere. The release checklist publishes after the release PR
+      merges into `develop`, from its squash commit, tags that commit once it's published, and fast-forwards `master` to
+      it with `make release-promote` before creating the GitHub release, whose tag the site deploys from. `make release`
+      runs those steps in the maintainer's terminal (signing asks for the GPG passphrase) and approves the docs deploy.
+      It asks before publishing, runs `make advisories` once told to publish, and skips any step already done, so a run
+      that failed partway is resumed by running it again from the same commit. It doesn't wait for Central to serve the
+      version: the publish plugin already waits until Central validates the upload, and fails if it's rejected. So a
+      re-run may find a published version Central still answers 404 for: with the tag in place it asks whether to go on
+      without publishing, and without it, `s` at the publish prompt skips the upload. Its requests to Central carry a
+      changing query string, because the CDN caches a 404. `make release-check` checks the release documents, that the
+      version isn't tagged or on Central yet, and the credentials; it reads no keychain secret, so it sets off no
+      prompt.
     - The Dokka HTML is packaged as the javadoc jar, alongside a sources jar and POM metadata (Apache 2.0,
       github.com/pambrose/jev4k).
     - `publishToMavenCentral(automaticRelease = true)`.
@@ -423,9 +427,9 @@ without them keep compiling.
       Both publishing targets run `_check-maven-central-env` first, which names a missing entry; it only looks the
       entries up, never reading a value, so it doesn't set off the keychain's prompt. An entry asks before each read
       only if it was added with `-T ""`, as the checklist's command does; otherwise it trusts `security` itself.
-    - `make publish-snapshot` and `make publish-maven-central` upload to Maven Central, `make release-promote`
-      pushes to `master`, and `make release` does both and creates the GitHub release, so never run them unasked.
-      `make publish-local` and `make publish-local-snapshot` publish to `~/.m2`.
+    - `make publish-snapshot` and `make publish-maven-central` upload to Maven Central, `make release-promote` pushes to
+      `master`, and `make release` does both, creates the GitHub release and deploys the site, so never run them
+      unasked. `make publish-local` and `make publish-local-snapshot` publish to `~/.m2`.
 - Versions, libraries, and plugins are declared in the version catalog `gradle/libs.versions.toml` and referenced from
   `build.gradle.kts` as `libs.*` (e.g. `alias(libs.plugins.kotlin.serialization)`, `api(libs.ktor.client.core)`). Add
   new dependencies to the catalog, not as inline coordinates. Kotlin-family plugins share `version.ref = "kotlin"`.
@@ -634,9 +638,9 @@ make publish-local-snapshot                           # publish <version>-SNAPSH
 make publish-local                                    # publish <version> to ~/.m2
 make publish-snapshot                                 # sign and upload <version>-SNAPSHOT to Maven Central
 make publish-maven-central                            # sign and release <version> to Maven Central (GPG + keychain)
-make release-promote                                  # fast-forward master to the <version> tag, once Central serves it
+make release-promote                                  # fast-forward master to the <version> tag, once it is published
 make release-check                                    # check the release docs, version and credentials; changes nothing
-make release                                          # publish, tag, promote and create the GitHub release (asks first)
+make release                                          # publish, tag, promote, GitHub release, docs deploy (asks first)
 make format                                           # auto-format sources with ktlint (formatKotlin)
 make detekt                                           # detekt static analysis only
 make detekt-baseline                                  # regenerate config/detekt/baseline.xml

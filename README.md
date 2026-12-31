@@ -752,8 +752,9 @@ its tests run nowhere. Linux compiles the Apple targets too, but can't link or r
 published from a Mac.
 
 Pull requests go to `develop`, where changes wait for the next release; `master` holds the last release, so this page's
-install lines always name a version Maven Central serves. A coding agent working on jev4k itself should read
-[`AGENTS.md`](AGENTS.md), and Claude Code asks before running anything that publishes or spends API tokens.
+install lines always name a published version, though Maven Central can take half an hour to serve a new one. A coding
+agent working on jev4k itself should read [`AGENTS.md`](AGENTS.md), and Claude Code asks before running anything that
+publishes or spends API tokens.
 
 Copy [`.env.example`](.env.example) to `.env` (gitignored) and set `TYPESAFE_API_KEY` in it. Gradle loads that
 file into the environment of the test and example tasks, so `make example` and `make live-tests` work without
