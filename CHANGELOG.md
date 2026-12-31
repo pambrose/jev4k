@@ -27,6 +27,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Ktor is 3.6.3 (from 3.6.2), a patch release, for `ktor-client-core` and every engine (CIO on the JVM, Darwin, Curl
+  and WinHttp). It's an `api` dependency, so an application's classpath moves with it. Among its fixes, cancelling a
+  request on Curl, the default engine on Linux, now aborts the transfer. kotlinx-io stays at 0.9.3, the version Ktor
+  3.6.3 brings, and kotlinx.coroutines at 1.11.0.
+- The tests run on Kotest 6.3.0 (from 6.2.7).
 - The publishing targets' credential checks only look up the keychain entries instead of reading their values, so
   they no longer set off a keychain prompt for each entry before the publish asks again. The publish itself stops
   before the build, naming the entry, if a value is empty or can't be read.
