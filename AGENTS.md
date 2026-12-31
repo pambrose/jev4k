@@ -432,8 +432,8 @@ without them keep compiling.
 - `ktor-client-core`, `kotlinx-serialization-json`, `kotlinx-coroutines-core` and `kotlinx-io-core` are `api`
   dependencies because their types appear in the public API (`HttpClientEngine`, `JsonElement`, suspend functions and
   inline `runBlocking` wrappers, and the kotlinx-io `Path` that `JevImage.read` takes). kotlinx-io is kept at or above
-  the version `ktor-io` brings: 0.9.3 was declared for its fixes while Ktor 3.6.1 brought 0.9.1, and Ktor 3.6.2 now
-  brings 0.9.3 itself. Never declare one below Ktor's.
+  the version `ktor-io` brings: 0.9.3 was declared for its fixes while Ktor 3.6.1 brought 0.9.1, and Ktor has brought
+  0.9.3 itself since 3.6.2. Never declare one below Ktor's.
 - The catalog carries two JVM versions, because the build JDK and the shipped bytecode deliberately differ:
     - `jvm-toolchain = "25"` is what compiles the project (`jvmToolchain(...)`). The foojay resolver plugin in
       `settings.gradle.kts` downloads a matching JDK automatically if one isn't installed. That plugin keeps an inline

@@ -13,7 +13,8 @@ and a hotfix (see [Hotfixes](#hotfixes)). `AGENTS.md`'s Branches section has the
 ## Current state
 
 Verified 2026-09-20; the branch rows on 2026-12-06, the deploy row on 2026-12-16, the review and ruleset rows on
-2026-12-27, and the required-check, tag, Central, version and release-document rows on 2026-12-29.
+2026-12-27, the required-check, tag and Central rows on 2026-12-29, and the version and release-document rows on
+2026-12-31.
 
 | Item                                  | State                                                       |
 |---------------------------------------|-------------------------------------------------------------|
@@ -33,9 +34,9 @@ Verified 2026-09-20; the branch rows on 2026-12-06, the deploy row on 2026-12-16
 | Git tags                              | ✅ `0.1.0` through `0.5.1` (`140a3f6`), all released        |
 | `com.pambrose:jev4k` on Maven Central | ✅ 0.1.0 published, signed, and resolvable                  |
 | `com.pambrose.jev4k:jev4k` on Central | ✅ 0.5.1 published, signed, and resolvable                  |
-| `gradle.properties` version           | `0.5.1`, the last release; not bumped since                 |
+| `gradle.properties` version           | `0.5.2`, the release in progress                            |
 | `gradle.properties` group             | `com.pambrose.jev4k` from 0.2.0 (0.1.0 was `com.pambrose`)  |
-| `CHANGELOG.md` / `RELEASE_NOTES.md`   | 0.5.1 dated 2026-12-16; newer changes are `[Unreleased]`    |
+| `CHANGELOG.md` / `RELEASE_NOTES.md`   | 0.5.2 dated 2026-12-31                                      |
 
 ## Before the first release, once
 
@@ -132,10 +133,12 @@ From an up-to-date `develop` checkout (`git switch develop && git pull`).
   **Full Changelog** link. The first release has no predecessor, so it links to
   `https://github.com/pambrose/jev4k/commits/<tag>`; later releases use
   `https://github.com/pambrose/jev4k/compare/<previous-tag>...<tag>`.
-- [ ] `README.md`: update any version shown in a dependency snippet.
+- [ ] `README.md`: update any version shown in a dependency snippet, `ktor-client-okhttp`'s among them, which is the
+  catalog's Ktor version. `make release-check` doesn't check that one.
 - [ ] `src/jvmTest/kotlin/website/GettingStarted.txt`: update the released version in the `dependency-gradle`,
-  `dependency-kmp`, `dependency-maven` and `exclude-cio` snippets, which the site's Installation page shows. The
-  `composite-dependency` snippet tracks `gradle.properties` instead (step 8).
+  `dependency-kmp`, `dependency-maven` and `exclude-cio` snippets, which the site's Installation page shows, and the
+  `ktor-client-okhttp` version in `exclude-cio`, as in the README. The `composite-dependency` snippet tracks
+  `gradle.properties` instead (step 8).
 - [ ] `plugins/jev4k/.claude-plugin/plugin.json`: set `version` to the release. The coding-agent plugin's skill shows
   the dependency snippets above, and `AgentSkillTest` fails until the snippets and the plugin name the same release.
   Its marketplace serves `master`, so users get the new skill when step 7 moves `master`.

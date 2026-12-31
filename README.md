@@ -89,7 +89,7 @@ artifact for each target, so a JVM project and a Kotlin Multiplatform project (i
 
 ```kotlin
 dependencies {
-    implementation("com.pambrose.jev4k:jev4k:0.5.1")
+    implementation("com.pambrose.jev4k:jev4k:0.5.2")
 }
 ```
 
@@ -99,7 +99,7 @@ Maven doesn't read Gradle's module metadata, so a Maven build depends on the JVM
 <dependency>
     <groupId>com.pambrose.jev4k</groupId>
     <artifactId>jev4k-jvm</artifactId>
-    <version>0.5.1</version>
+    <version>0.5.2</version>
 </dependency>
 ```
 
@@ -562,10 +562,10 @@ dropped:
 
 ```kotlin
 dependencies {
-    implementation("com.pambrose.jev4k:jev4k:0.5.1") {
+    implementation("com.pambrose.jev4k:jev4k:0.5.2") {
         exclude(group = "io.ktor", module = "ktor-client-cio-jvm")
     }
-    implementation("io.ktor:ktor-client-okhttp:3.6.2")
+    implementation("io.ktor:ktor-client-okhttp:3.6.3")
 }
 ```
 

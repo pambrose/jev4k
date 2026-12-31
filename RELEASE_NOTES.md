@@ -3,6 +3,29 @@
 Narrative notes for each jev4k release, newest first. The itemized list of changes is in
 [CHANGELOG.md](CHANGELOG.md).
 
+## v0.5.2 — 2026-12-31
+
+A maintenance release. The library's API is the same as in 0.5.1. One dependency moves, Ktor to 3.6.3, a patch release.
+Ktor is an `api` dependency, so an application that depends on jev4k picks it up too. Upgrading means changing the
+version number:
+
+- Gradle builds: `com.pambrose.jev4k:jev4k:0.5.2`
+- Maven builds: `com.pambrose.jev4k:jev4k-jvm:0.5.2`
+
+[Ktor 3.6.3](https://github.com/ktorio/ktor/releases/tag/3.6.3) is mostly bug fixes. One is in Curl, the engine jev4k
+uses by default on the Linux native targets: cancelling a request now aborts its transfer. If you pass jev4k an engine
+of your own, move that artifact to 3.6.3 as well.
+
+On [jev4k.com](https://jev4k.com/), the Context7 chat button is gone from every page, and the docs no longer link to
+Context7.
+
+The rest is for maintainers. `make release` now publishes, tags and creates the GitHub release in one resumable run,
+and `make release-check` reports whether everything is ready for it. `make advisories`, which also runs weekly, checks
+the shipped libraries for security advisories. Publishing no longer leaves a Gradle daemon holding the signing key, and
+the tests run on Kotest 6.3.0. The changelog lists each change.
+
+**Full Changelog**: <https://github.com/pambrose/jev4k/compare/0.5.1...0.5.2>
+
 ## v0.5.1 — 2026-12-16
 
 A documentation and maintenance release. The library's API, behavior and dependencies are the same as in 0.5.0, so
