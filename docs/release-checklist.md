@@ -7,7 +7,7 @@ This file is for maintainers and isn't part of any published site: Zensical buil
 Dokka includes only `docs/packages.md` (the `includes.from("docs/packages.md")` call in `build.gradle.kts`).
 
 Pull requests go to `develop`. `master`, the default branch GitHub shows visitors, holds the last release: only a
-release moves it, fast-forwarded to the release commit with `make release-promote` once Central serves it (step 7),
+release moves it, fast-forwarded to the release commit with `make release-promote` once it's published (step 7),
 and a hotfix (see [Hotfixes](#hotfixes)). `AGENTS.md`'s Branches section has the rules.
 
 ## Current state
@@ -36,7 +36,7 @@ Verified 2026-09-20; the branch rows on 2026-12-06, the deploy row on 2026-12-16
 | `com.pambrose.jev4k:jev4k` on Central | ✅ 0.5.2 published, signed, and resolvable                  |
 | `gradle.properties` version           | `0.5.2`, the last release; not bumped since                 |
 | `gradle.properties` group             | `com.pambrose.jev4k` from 0.2.0 (0.1.0 was `com.pambrose`)  |
-| `CHANGELOG.md` / `RELEASE_NOTES.md`   | 0.5.2 dated 2026-12-31                                      |
+| `CHANGELOG.md` / `RELEASE_NOTES.md`   | 0.5.2 dated 2026-12-31; newer changes are `[Unreleased]`    |
 
 ## Before the first release, once
 
@@ -162,7 +162,7 @@ From an up-to-date `develop` checkout (`git switch develop && git pull`).
 
 The release is published after the merge, from the squash commit on `develop`, so the artifacts on Central are built
 from exactly the commit the tag names. Merging into `develop` changes nothing visitors see: the README GitHub shows is
-`master`'s, which moves to the release only in step 7, once Central serves it.
+`master`'s, which moves to the release only in step 7, once it's published.
 
 - [ ] Squash-merge the release PR with `gh pr merge <number> --squash` once its checks pass, then update `develop`
   locally (`git switch develop && git pull`) and delete the release branch. Branch protection only merges a PR that is
@@ -173,23 +173,30 @@ from exactly the commit the tag names. Merging into `develop` changes nothing vi
 ### 6. Publish to Maven Central, from the squash commit
 
 `make release`, run in your own terminal with the squash commit checked out, does this step and step 7, except for the
-four items listed below. It checks the checkout (clean, and merged into `develop`, or `master` for a hotfix) and the
+two items listed below. It checks the checkout (clean, and merged into `develop`, or `master` for a hotfix) and the
 release documents. Then it asks before publishing, checks the shipped libraries' security advisories
-(`make advisories`, which stops it if one applies), publishes, stops the daemons, waits until Central serves the
-release, tags and pushes the commit, runs `make release-promote`, and creates the GitHub release from this version's
-section of `RELEASE_NOTES.md`. It skips a step that's already done (Central serves the version, the tag names the
-commit, `master` is there, the release exists), so if it stops partway, fix the cause and run it again from the same
-commit. Leave the checkout alone until the publish finishes, since Gradle builds whatever is checked out: if it
-changes, the target stops before publishing or, once the version is uploaded, before tagging. While it waits for
-Central you can switch branches. If a run stops after the upload but before Central serves the version, the next one
-asks whether to publish again: answer `w` to go on waiting instead.
+(`make advisories`, which stops it if one applies), publishes, stops the daemons, tags and pushes the commit, runs
+`make release-promote`, creates the GitHub release from this version's section of `RELEASE_NOTES.md`, waits for the docs
+build (about 3 minutes), approves the site's deploy with your `gh` login and checks that it succeeds.
+
+It doesn't wait until Maven Central serves the release, which can take 30 minutes. The publish itself waits until
+Central has validated the upload, and fails if it's rejected. So for that half hour `master`, the GitHub release and
+jev4k.com can name a version that doesn't resolve yet.
+
+It skips a step that's already done (Central serves the version, the tag names the commit, `master` is there, the
+release exists, the site is deployed), so if it stops partway, fix the cause and run it again from the same commit. If
+Central doesn't serve the version yet, the new run can't tell that it's published. When the tag is there, it asks
+whether to go on without publishing: answer `y`. When it isn't, answer `s` at the publish prompt, which skips the
+upload, then confirm the commit to tag.
+
+Leave the checkout alone until the publish finishes, since Gradle builds whatever is checked out: if it changes, the
+target stops before publishing or, once the version is uploaded, before tagging. While it waits for the docs build you
+can switch branches.
 
 The items after this list show how to do each step by hand. `make release` leaves these to you:
 
-- Checking the published set (this step). It waits only for the JVM jar, its signature and the root module.
-- Returning to `develop`, if you checked the commit out detached (step 7).
-- Checking the release page (step 7).
-- Approving the docs deploy and watching it finish (step 7).
+- Returning to `develop`, if you checked the commit out detached, and checking the release page (step 7).
+- Checking that Central serves the release, and the published set (step 8).
 
 Signing and credentials, all outside the repository:
 
@@ -212,7 +219,8 @@ Then:
 - [ ] `make publish-maven-central`. It first checks that `origin/master` is an ancestor of the checkout, so `master`
   can fast-forward to the release in step 7. It runs `publishAndReleaseToMavenCentral`, and
   `publishToMavenCentral(automaticRelease = true)` promotes the staging repository on its own, so there is
-  nothing to click in the Central portal.
+  nothing to click in the Central portal. It ends once Central has validated the upload, so a success means the commit
+  can be tagged, although Central may not serve the files for another 30 minutes.
 - [ ] Then make sure no process the publish started is left. It hands Gradle the signing key, its passphrase and Maven
   Central's user token as environment variables, and every process the build starts inherits them. A daemon would keep
   them until it stopped (a Gradle daemon three hours after its last build), so the publish runs with `--no-daemon`, and
@@ -222,21 +230,6 @@ Then:
   ./gradlew --stop                                          # the Gradle daemon, and its workers, Dokka's among them
   pkill -f org.jetbrains.kotlin.daemon.KotlinCompileDaemon  # the Kotlin compile daemon
   ```
-- [ ] Confirm the artifact is really there before tagging:
-
-  ```bash
-  central=https://repo1.maven.org/maven2/com/pambrose/jev4k
-  curl -sI "$central/jev4k-jvm/<version>/jev4k-jvm-<version>.jar?$(date +%s)" | head -1
-  curl -sI "$central/jev4k/<version>/jev4k-<version>.module?$(date +%s)" | head -1
-  ```
-
-  The query string matters: Central's CDN caches a 404, so asking for a plain URL too early can hide the file long
-  after it's there. Central's indexes take a few minutes to catch up, so the jar may land before search does. Don't tag
-  until both return `200`.
-- [ ] Check the published set. `jev4k` is the root module (`.module`, POM, metadata jar); `jev4k-jvm` carries the
-  jar; `jev4k-js`, `jev4k-wasm-js` and one artifact per native target (`jev4k-macosarm64`, `jev4k-linuxx64`,
-  `jev4k-mingwx64`, …) carry klibs. Each has a sources jar, a Dokka HTML javadoc jar, a POM, and a `.asc` for
-  every file.
 - [ ] If the publish fails, nothing visitors see has changed: `master`, and the README GitHub shows, still hold the
   last release. Merge the fix into `develop` in a PR of its own and publish from that squash commit instead, which
   step 7 then tags. A publish that fails before Central releases it (signing, credentials, a rejected upload) leaves
@@ -257,15 +250,15 @@ Then:
   tags" ruleset lets only admins push a tag, so the owner's push goes through. Check the commit first: once pushed, a
   tag can't be moved or deleted.
 
-- [ ] `make release-promote` — fast-forwards `master` to the tagged commit, so GitHub shows visitors the release
-  Central now serves. It pushes the tag's commit, whatever is checked out, and never forces: it refuses a tag origin
-  doesn't have or has on another commit, a tag that isn't on `develop` or `master`, and a `master` that has commits the
-  release lacks (an unmerged hotfix). A `master` that already contains the release is left as it is. `master`'s
-  protection doesn't bind admins, so the owner's push goes through. Do this before the GitHub release, whose docs deploy
-  links to files on `master` (the release notes, for one). GitHub answers the push with "Bypassed rule violations for
-  refs/heads/master", listing the pull request rule and "required status checks have not succeeded: 2 expected". That's
-  normal: `base-branch` and GitGuardian only run on pull requests, so they never report on a pushed commit, and `ci-ok`
-  is still running on `develop`'s push.
+- [ ] `make release-promote` — fast-forwards `master` to the tagged commit, so GitHub shows visitors the new release. It
+  pushes the tag's commit, whatever is checked out, and never forces: it refuses a tag origin doesn't have or has on
+  another commit, a tag that isn't on `develop` or `master`, and a `master` that has commits the release lacks (an
+  unmerged hotfix). A `master` that already contains the release is left as it is. `master`'s protection doesn't bind
+  admins, so the owner's push goes through. Do this before the GitHub release, whose docs deploy links to files on
+  `master` (the release notes, for one). GitHub answers the push with "Bypassed rule violations for refs/heads/master",
+  listing the pull request rule and "required status checks have not succeeded: 2 expected". That's normal:
+  `base-branch` and GitGuardian only run on pull requests, so they never report on a pushed commit, and `ci-ok` is still
+  running on `develop`'s push.
 
 - [ ] Create the release with the `v`-prefixed title and the notes for this version:
 
@@ -280,12 +273,27 @@ Then:
   doesn't, and it is the first thing on the release page (GitHub renders it as a Warning box). 0.2.0's is the
   move to the `com.pambrose.jev4k` group. Check the page after publishing: `gh release view <version> --web`.
 - [ ] Publishing the release starts `docs.yml`, which deploys jev4k.com from the tag. Its `deploy` job waits for your
-  approval in the `github-pages` environment: open the run, click **Review deployments**, tick `github-pages` and
-  choose **Approve and deploy**. Then watch it finish: `gh run list --workflow docs.yml --limit 1`, then
-  `gh run watch <run-id>`.
+  approval in the `github-pages` environment, which `make release` gives. By hand, or for a run it didn't start: open
+  the run, click **Review deployments**, tick `github-pages` and choose **Approve and deploy**. Then watch it finish:
+  `gh run list --workflow docs.yml --limit 1`, then `gh run watch <run-id>`.
 
 ### 8. After
 
+- [ ] Central serves the release, within about 30 minutes of the publish:
+
+  ```bash
+  central=https://repo1.maven.org/maven2/com/pambrose/jev4k
+  curl -sI "$central/jev4k-jvm/<version>/jev4k-jvm-<version>.jar?$(date +%s)" | head -1
+  curl -sI "$central/jev4k/<version>/jev4k-<version>.module?$(date +%s)" | head -1
+  ```
+
+  Both return `200`. The query string matters: Central's CDN caches a 404, so asking for a plain URL too early can hide
+  the file long after it's there. Central's search index can lag behind the files. If they still aren't there after an
+  hour or so, look at the deployment on central.sonatype.com.
+- [ ] Check the published set. `jev4k` is the root module (`.module`, POM, metadata jar); `jev4k-jvm` carries the
+  jar; `jev4k-js`, `jev4k-wasm-js` and one artifact per native target (`jev4k-macosarm64`, `jev4k-linuxx64`,
+  `jev4k-mingwx64`, …) carry klibs. Each has a sources jar, a Dokka HTML javadoc jar, a POM, and a `.asc` for
+  every file.
 - [ ] The `[<version>]` link at the bottom of `CHANGELOG.md` now resolves.
 - [ ] <https://jev4k.com/> and <https://jev4k.com/kdocs/> show the new version.
 - [ ] The GitHub release and Maven Central badges in the README show the new number. Both are cached by

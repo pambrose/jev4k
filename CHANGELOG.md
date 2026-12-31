@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Narrative notes for each release are in
 [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
+## [Unreleased]
+
+### Changed
+
+- `make release` no longer waits until Maven Central serves the release, which could take 30 minutes. The publish
+  already waits until Central has validated the upload, and fails if it's rejected, so the tag, `master` and the GitHub
+  release follow at once. They can name a version that doesn't resolve for the first half hour. If a run stops before
+  the tag, answering `s` at the publish prompt skips an upload an earlier run made; it replaces `w`, which waited for
+  it.
+- `make release` approves the jev4k.com deploy its GitHub release starts, with the maintainer's `gh` login, instead of
+  asking them to approve it on GitHub, and fails if the deploy does. It waits about 3 minutes for the docs build. Any
+  other deploy still needs an approval on GitHub.
+
 ## [0.5.2] - 2026-12-31
 
 A maintenance release. The library's API is unchanged from 0.5.1, and one dependency moves: Ktor to 3.6.3, a patch
@@ -775,6 +788,7 @@ First release: a Kotlin DSL and client for [TypeSafe](https://docs.typesafe.ai)'
 - Dokka KDocs for the public API at <https://jev4k.com/kdocs/>.
 - `llms.txt` at <https://jev4k.com/llms.txt>, indexing the site for coding agents.
 
+[Unreleased]: https://github.com/pambrose/jev4k/compare/0.5.2...develop
 [0.5.2]: https://github.com/pambrose/jev4k/compare/0.5.1...0.5.2
 [0.5.1]: https://github.com/pambrose/jev4k/compare/0.5.0...0.5.1
 [0.5.0]: https://github.com/pambrose/jev4k/compare/0.4.2...0.5.0

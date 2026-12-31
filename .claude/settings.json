@@ -5,6 +5,7 @@
       "Bash(make *publish-maven-central*)",
       "Bash(make *publish-snapshot*)",
       "Bash(make *release-promote*)",
+      "Bash(make *_release-docs-deploy*)",
       "Bash(make release)",
       "Bash(make release *)",
       "Bash(make * release)",

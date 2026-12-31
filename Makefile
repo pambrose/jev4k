@@ -5,6 +5,7 @@
         llm-evals publish-local publish-local-snapshot publish-snapshot publish-maven-central release-promote \
         release-check release upgrade-wrapper test-jdk all-tests docker-linux-tests platform-tests _check-gpg-env \
         _check-maven-central-env _check-promotable _release-tree-check _release-docs-check _release-unreleased-check \
+        _release-docs-deploy \
         _require-version _require-gradle-version _require-jdk _require-macos _require-docker _require-zizmor _require-gh
 
 VERSION := $(shell sed -n 's/^version=\(.*\)/\1/p' gradle.properties)
@@ -43,7 +44,7 @@ WEBSITE_DIR := website
 SITE_DIR := $(WEBSITE_DIR)/jev4k
 # Pull requests go to develop. The default branch, master, holds the last release, which GitHub shows visitors (the
 # README's install lines, and the files the docs site links to): release-promote fast-forwards it to each release once
-# Central serves it, and nothing else moves it but a hotfix (AGENTS.md's Branches).
+# it's published, and nothing else moves it but a hotfix (AGENTS.md's Branches).
 RELEASE_BRANCH := develop
 RELEASED_BRANCH := master
 # This Makefile, for the recipes that run another of its targets, so `make -f <path> release` runs that file's targets
@@ -54,8 +55,8 @@ SUBMAKE = $(MAKE) --no-print-directory -f $(SELF)
 VERSION_RE = $(subst .,\.,$(VERSION))
 CENTRAL_URL := https://repo1.maven.org/maven2/com/pambrose/jev4k
 # The HTTP status Maven Central answers for a file under CENTRAL_URL (000 when it can't be reached). Central's CDN
-# caches a 404, so the one a check gets before a publish could hide the release from every poll after it: a query string
-# that changes makes each request a new URL to the CDN. A recipe fragment.
+# caches a 404, so the one a check gets before a publish could hide the release from every check after it: a query
+# string that changes makes each request a new URL to the CDN. A recipe fragment.
 CENTRAL_STATUS = curl -s -o /dev/null -w '%{http_code}' -m 30 -I "$(CENTRAL_URL)/$(1)?$$(date +%s)"
 CENTRAL_JAR = jev4k-jvm/$(VERSION)/jev4k-jvm-$(VERSION).jar
 
@@ -338,7 +339,7 @@ publish-snapshot: _require-version _require-macos _check-gpg-env _check-maven-ce
 publish-maven-central: _require-version _require-macos _check-promotable _check-gpg-env _check-maven-central-env  ## Publish a release artifact to Maven Central
 	@$(call PUBLISH,-Pjev4k.sourceRef=$(VERSION) publishAndReleaseToMavenCentral)
 
-# Step 7 of docs/release-checklist.md, once Central serves the release and its tag is pushed: fast-forwards master to
+# Step 7 of docs/release-checklist.md, once the release is published and its tag is pushed: fast-forwards master to
 # the commit tagged VERSION, whichever commit is checked out. The push is never forced, so a master that moved since the
 # publish is refused, not overwritten; master's protection doesn't bind admins, so its owner's push goes through. A
 # hotfix, released from master, has nothing to push, and neither has a release that master already contains, as when a
@@ -383,60 +384,62 @@ release-check: _require-version _require-macos  ## Check the release docs, the v
 	echo "$(VERSION) is ready to release; once its PR is merged, run make release from the squash commit"
 
 # Steps 6 and 7 of docs/release-checklist.md, run in your own terminal from the merged release commit, since signing
-# asks for the GPG passphrase: publish VERSION from HEAD, stop the daemons that saw the credentials, wait until Central
-# serves the release, tag HEAD and push the tag, fast-forward master (release-promote), and create the GitHub release
-# from RELEASE_NOTES.md's section. It asks before publishing, and once told to, uploads nothing if a security advisory
-# covers a shipped library (make advisories). A step already done is skipped (Central serves VERSION, the tag names
-# HEAD, master is there, the release exists), so after a failure, fix the cause and run it again from the same commit.
-# An upload Central doesn't serve yet looks like none at all, so the publish prompt also takes w, which only waits for
-# it. The docs deploy that the release starts still waits for your approval.
+# asks for the GPG passphrase: publish VERSION from HEAD, stop the daemons that saw the credentials, tag HEAD and push
+# the tag, fast-forward master (release-promote), create the GitHub release from RELEASE_NOTES.md's section, and approve
+# the docs deploy it starts (_release-docs-deploy). It asks before publishing, and once told to, uploads nothing if a
+# security advisory covers a shipped library (make advisories).
+# It doesn't wait for Maven Central to serve the release, which can take 30 minutes: the publish itself waits until
+# Central has validated the upload, and fails if it's rejected. What's left is Central copying the files out.
+# A step already done is skipped (Central serves VERSION, the tag names HEAD, master is there, the release exists, the
+# site is deployed), so after a failure, fix the cause and run it again from the same commit. An upload Central doesn't
+# serve yet looks like none at all, so a run that finds the tag asks whether to go on without publishing, and one that
+# doesn't takes s at the publish prompt, to skip an upload that's already made.
 # Gradle builds whatever is checked out when it runs, so a checkout that changed since it was checked stops the run,
 # before the publish or before the tag. After that, everything comes from the saved commit and VERSION, not from the
-# checkout, so switching branches while it waits for Central does no harm.
-release: _require-version _require-macos _require-gh  ## Publish VERSION from HEAD, then tag, promote and create the GitHub release (asks first)
+# checkout, so switching branches while it waits for the docs build does no harm.
+release: _require-version _require-macos _require-gh  ## Publish VERSION from HEAD, then tag, promote, create the GitHub release and deploy the docs (asks first)
 	@set -e; \
 	head=$$(git rev-parse HEAD); short=$$(git rev-parse --short HEAD); subject=$$(git log -1 --format=%s); \
 	unchanged() { [ "$$(git rev-parse HEAD)" = "$$head" ] && [ -z "$$(git status --porcelain)" ]; }; \
 	$(SUBMAKE) _release-tree-check _release-docs-check; \
-	published=no; \
+	tagged=$$(git rev-parse -q --verify "refs/tags/$(VERSION)^{commit}" || true); \
+	[ -z "$$tagged" ] || [ "$$tagged" = "$$head" ] \
+		|| { echo "ERROR: the tag $(VERSION) names $$(git rev-parse --short "$$tagged"), not HEAD ($$short)" >&2; exit 1; }; \
+	published=no; served=no; \
 	case "$$($(call CENTRAL_STATUS,$(CENTRAL_JAR)))" in \
-	200) echo "Maven Central already serves $(VERSION), so it isn't published again" ;; \
+	200) served=yes; echo "Maven Central already serves $(VERSION), so it isn't published again" ;; \
 	404) \
-		$(SUBMAKE) _release-unreleased-check _check-promotable _check-gpg-env _check-maven-central-env; \
-		printf 'Publish %s to Maven Central from %s, "%s"? [y/N], or w to wait for an earlier upload of it: ' \
-			"$(VERSION)" "$$short" "$$subject"; \
-		read -r answer || answer=; \
-		case "$$answer" in \
-		y|Y) \
-			$(SUBMAKE) advisories; \
-			unchanged || { echo "ERROR: the checkout changed since it was checked, so nothing was published;" \
-				"check out the commit to release, clean, and run make release again" >&2; exit 1; }; \
-			status=0; $(SUBMAKE) publish-maven-central || status=$$?; \
-			$(GRADLE) --stop >/dev/null 2>&1 || true; \
-			pkill -f org.jetbrains.kotlin.daemon.KotlinCompileDaemon || true; \
-			[ $$status -eq 0 ] || { echo "ERROR: the publish failed. If the upload got through all the same" \
-				"(central.sonatype.com lists it), run make release again and answer w" >&2; exit $$status; }; \
-			unchanged || { echo "ERROR: $(VERSION) was uploaded, but the checkout changed during the publish, so it" \
-				"isn't tagged. Find out which commit was built; once Central serves $(VERSION), check that commit" \
-				"out, clean, and run make release again" >&2; exit 1; }; \
-			published=yes ;; \
-		w|W) ;; \
-		*) echo "Not published by this run"; exit 1 ;; \
-		esac ;; \
+		if [ -n "$$tagged" ]; then \
+			printf '%s is tagged here, but Maven Central does not serve it yet. Go on without publishing it? %s [y/N] ' \
+				"$(VERSION)" "Only if an earlier run did"; \
+			read -r answer || answer=; \
+			case "$$answer" in y|Y) ;; *) echo; echo "Stopped; nothing was published by this run"; exit 1 ;; esac; \
+		else \
+			$(SUBMAKE) _release-unreleased-check _check-promotable _check-gpg-env _check-maven-central-env; \
+			printf 'Publish %s to Maven Central from %s, "%s"? [y/N], or s to skip the upload if an earlier run made it: ' \
+				"$(VERSION)" "$$short" "$$subject"; \
+			read -r answer || answer=; \
+			case "$$answer" in \
+			y|Y) \
+				$(SUBMAKE) advisories; \
+				unchanged || { echo "ERROR: the checkout changed since it was checked, so nothing was published;" \
+					"check out the commit to release, clean, and run make release again" >&2; exit 1; }; \
+				status=0; $(SUBMAKE) publish-maven-central || status=$$?; \
+				$(GRADLE) --stop >/dev/null 2>&1 || true; \
+				pkill -f org.jetbrains.kotlin.daemon.KotlinCompileDaemon || true; \
+				[ $$status -eq 0 ] || { echo "ERROR: the publish failed. If the upload got through all the same" \
+					"(central.sonatype.com lists it, and not as failed), run make release again and answer s" >&2; \
+					exit $$status; }; \
+				unchanged || { echo "ERROR: $(VERSION) was uploaded, but the checkout changed during the publish, so it" \
+					"isn't tagged. Find out which commit was built, check it out, clean, run make release again" \
+					"and answer s" >&2; exit 1; }; \
+				published=yes ;; \
+			s|S) ;; \
+			*) echo "Not published by this run"; exit 1 ;; \
+			esac; \
+		fi ;; \
 	*) echo "ERROR: couldn't reach Maven Central" >&2; exit 1 ;; \
 	esac; \
-	printf 'Waiting for Maven Central to serve the jar, its signature and the root module'; \
-	tries=0; \
-	until [ "$$($(call CENTRAL_STATUS,$(CENTRAL_JAR)))" = 200 ] \
-		&& [ "$$($(call CENTRAL_STATUS,$(CENTRAL_JAR).asc))" = 200 ] \
-		&& [ "$$($(call CENTRAL_STATUS,jev4k/$(VERSION)/jev4k-$(VERSION).module))" = 200 ]; do \
-		tries=$$((tries + 1)); \
-		[ $$tries -le 60 ] || { echo; echo "ERROR: Central doesn't serve all of $(VERSION) after 30 minutes;" \
-			"run make release again later, and if it asks whether to publish, answer w to go on waiting" >&2; exit 1; }; \
-		printf .; sleep 30; \
-	done; \
-	echo " done"; \
-	tagged=$$(git rev-parse -q --verify "refs/tags/$(VERSION)^{commit}" || true); \
 	if [ -z "$$tagged" ]; then \
 		if [ $$published = no ]; then \
 			printf 'Another run published %s. Tag %s, "%s", as %s? Only if it is the commit published [y/N] ' \
@@ -445,8 +448,6 @@ release: _require-version _require-macos _require-gh  ## Publish VERSION from HE
 			case "$$answer" in y|Y) ;; *) echo "Not tagged"; exit 1 ;; esac; \
 		fi; \
 		git tag "$(VERSION)" "$$head"; \
-	elif [ "$$tagged" != "$$head" ]; then \
-		echo "ERROR: the tag $(VERSION) names $$(git rev-parse --short "$$tagged"), not HEAD ($$short)" >&2; exit 1; \
 	fi; \
 	remote=$$(git ls-remote --tags origin "refs/tags/$(VERSION)"); \
 	[ -n "$$remote" ] || git push --quiet origin "refs/tags/$(VERSION)"; \
@@ -461,18 +462,50 @@ release: _require-version _require-macos _require-gh  ## Publish VERSION from HE
 		gh release create "$(VERSION)" --verify-tag --title "v$(VERSION)" --notes-file "$$notes"; \
 		rm -f "$$notes"; \
 	fi; \
-	sleep 5; \
-	run=$$(gh run list --workflow docs.yml --event release --branch "$(VERSION)" --limit 1 \
-		--json url,status,conclusion --jq '.[0] | "\(.url) \(.status) \(.conclusion)"' 2>/dev/null || true); \
-	case "$$run" in \
-	*" completed success") echo "Released $(VERSION), and $${run%% *} deployed the site" ;; \
-	*" completed "*) echo "ERROR: $(VERSION) is released, but its docs deploy ended in $${run##* }: $${run%% *}." \
-		"jev4k.com still shows the last release; re-run the failed jobs there and approve the deploy" >&2; exit 1 ;; \
-	"" | null*) echo "Released $(VERSION). The site deploys once you approve the docs.yml run the release starts:" \
-		"open it, click Review deployments, tick github-pages and choose Approve and deploy" ;; \
-	*) echo "Released $(VERSION). The site deploys once you approve it: open $${run%% *}," \
-		"click Review deployments, tick github-pages and choose Approve and deploy" ;; \
-	esac
+	echo "Released $(VERSION)"; \
+	[ $$served = yes ] || echo "Maven Central can take up to 30 minutes to serve it"; \
+	$(SUBMAKE) VERSION="$(VERSION)" _release-docs-deploy
+
+# The last step of make release. The GitHub release starts docs.yml on its tag, and the github-pages environment holds
+# that run's deploy until its required reviewer, the maintainer, approves it. This waits for the docs build (about 3
+# minutes), approves the deploy with the maintainer's own gh login, and follows it to the end (seconds). It approves
+# only the run for the tagged commit, and only github-pages, so a deploy started any other way still waits on GitHub.
+# Each poll looks at the run afresh, and a lookup that fails counts as one that found nothing, so a re-run goes on
+# wherever the run is. A poll is 10 seconds: it gives up after 2 minutes without a run, and after 20 if the run
+# doesn't finish.
+_release-docs-deploy: _require-version _require-gh
+	@head=$$(git rev-parse -q --verify "refs/tags/$(VERSION)^{commit}") \
+		|| { echo "ERROR: there's no tag $(VERSION)" >&2; exit 1; }; \
+	fail() { echo; echo "ERROR: $(VERSION) is released, but $$*" >&2; exit 1; }; \
+	printf 'Waiting for the docs build, to approve its deploy to jev4k.com'; \
+	tries=0; seen=no; approved=no; \
+	while :; do \
+		set -- $$(gh run list --workflow docs.yml --event release --branch "$(VERSION)" --commit "$$head" --limit 1 \
+			--json databaseId,url,status,conclusion \
+			--jq '.[] | "\(.databaseId) \(.url) \(.status) \(.conclusion)"' 2>/dev/null); \
+		[ -z "$$1" ] || { seen=yes; id=$$1; url=$$2; }; \
+		case "$$3" in \
+		completed) \
+			[ "$$4" = success ] || fail "its docs deploy ended in $$4: $$url. jev4k.com still shows the last" \
+				"release; re-run the failed jobs there, then run make release again, which approves the deploy"; \
+			echo " done"; echo "jev4k.com is deployed: $$url"; exit 0 ;; \
+		waiting) \
+			environment=$$(gh api "repos/{owner}/{repo}/actions/runs/$$id/pending_deployments" \
+				--jq '.[].environment | select(.name == "github-pages") | .id' 2>/dev/null) || environment=; \
+			if [ -n "$$environment" ] && [ $$approved = no ]; then \
+				gh api --silent -X POST "repos/{owner}/{repo}/actions/runs/$$id/pending_deployments" \
+					-F "environment_ids[]=$$environment" -f state=approved -f comment="Approved by make release" \
+					|| fail "gh couldn't approve its docs deploy. Run make release again, or approve it at $$url"; \
+				approved=yes; printf ' approved'; \
+			fi ;; \
+		esac; \
+		tries=$$((tries + 1)); \
+		[ $$seen = yes ] || [ $$tries -lt 12 ] \
+			|| fail "no docs.yml run for it has appeared. Look for one in the repository's Actions tab, then run make" \
+				"release again, which approves its deploy"; \
+		[ $$tries -lt 120 ] || fail "its docs run hasn't finished after 20 minutes: $$url. Run make release again to go on"; \
+		printf .; sleep 10; \
+	done
 
 # Gradle's documented upgrade procedure: the first run rewrites gradle-wrapper.properties using the *old*
 # wrapper jar; the second run regenerates the wrapper itself with the new version. Both runs carry the

@@ -7,10 +7,12 @@ on:
         branches:
             - develop
             - master
-    # The site is deployed only when a release is published, after its artifacts are on Maven Central, or on a
-    # manual run, so jev4k.com never shows install instructions for a version Central doesn't have yet. A release
-    # runs on its tag, so the github-pages environment allows release tags as well as master, which holds the last
-    # release and any hotfix since. It doesn't allow develop, so a manual run from there can't deploy unreleased pages.
+    # The site is deployed only when a release is published, after Maven Central has accepted its artifacts, or on a
+    # manual run, so jev4k.com never shows install instructions for an unpublished version. (Central can take 30
+    # minutes to serve a new one.) A release runs on its tag, so the github-pages environment allows release tags as
+    # well as master, which holds the last release and any hotfix since. It doesn't allow develop, so a manual run from
+    # there can't deploy unreleased pages. The environment holds each deploy until the maintainer approves it, which
+    # `make release` does for the run its release starts.
     release:
         types: [ published ]
     workflow_dispatch:
